@@ -206,3 +206,16 @@ if (verifyBox) {
       })
   }
 }
+
+
+// Nouveau mot de passe : le jeton arrive dans le fragment de l'adresse, jamais envoyé au serveur web.
+const resetToken = document.querySelector<HTMLInputElement>('[data-reset-token]')
+if (resetToken) {
+  const t = new URLSearchParams(location.hash.slice(1)).get('jeton')
+  history.replaceState(null, '', location.pathname)
+  if (t) resetToken.value = t
+  else {
+    document.querySelector<HTMLFormElement>('form[data-reset]')!.hidden = true
+    document.querySelector<HTMLElement>('[data-reset-missing]')!.hidden = false
+  }
+}

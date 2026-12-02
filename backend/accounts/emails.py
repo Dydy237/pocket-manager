@@ -33,3 +33,12 @@ def send_activated(user) -> None:
 
 def send_already_registered(user) -> None:
     _send(user, "Une inscription avec votre adresse", "already_registered", login=f"{settings.FRONTEND_URL}/connexion.html", reset=f"{settings.FRONTEND_URL}/mot-de-passe-oublie.html")
+
+
+def send_reset(user, raw_token: str) -> None:
+    link = f"{settings.FRONTEND_URL}/nouveau-mot-de-passe.html#jeton={raw_token}"
+    _send(user, "Choisir un nouveau mot de passe", "reset", link=link)
+
+
+def send_password_changed(user) -> None:
+    _send(user, "Votre mot de passe a été changé", "password_changed", login=f"{settings.FRONTEND_URL}/connexion.html", reset=f"{settings.FRONTEND_URL}/mot-de-passe-oublie.html")

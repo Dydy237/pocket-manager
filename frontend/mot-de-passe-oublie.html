@@ -28,7 +28,7 @@
               <p>Indiquez votre adresse e-mail. Nous vous enverrons un lien pour en choisir un nouveau.</p>
             </div>
 
-            <form class="form" data-endpoint="" data-offline="Rien n’a été envoyé : l’envoi du lien n’est pas encore relié au serveur." novalidate>
+            <form class="form" data-endpoint="/api/v1/auth/password-reset/" data-done="reset-sent" novalidate>
               <div class="field">
                 <label for="email">Adresse e-mail</label>
                 <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" aria-describedby="email-help" placeholder="nom@exemple.com" data-msg-required="Indiquez l’adresse de votre compte." data-msg-type="Cette adresse semble incomplète. Écrivez-la comme nom@exemple.com." />
@@ -37,6 +37,12 @@
               <button class="btn btn--primary" type="submit">Recevoir le lien</button>
               <p class="status" data-status role="status" aria-live="polite"></p>
             </form>
+
+            <div class="done" id="reset-sent" hidden>
+              <h2 tabindex="-1">Vérifiez votre boîte mail</h2>
+              <p data-detail></p>
+              <p class="help">Le lien reste valable une heure.</p>
+            </div>
 
             <p class="alt">Vous vous en souvenez&nbsp;? <a href="/connexion.html">Se connecter</a></p>
           </div>

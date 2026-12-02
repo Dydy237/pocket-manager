@@ -51,6 +51,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     currency = models.CharField(max_length=3, choices=Currency.choices, default=Currency.XAF)
     theme = models.CharField(max_length=6, choices=[("system", "Système"), ("light", "Clair"), ("dark", "Sombre")], default="system")
     remind_entry = models.BooleanField(default=True)
+    session_version = models.PositiveIntegerField(default=0)  # voir accounts/tokens.py
     is_email_verified = models.BooleanField(default=False)
     email_verified_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
@@ -110,6 +111,31 @@ class EmailVerificationToken(models.Model):
         return self.used_at is None and self.expires_at > timezone.now()
 
 
+class PasswordResetToken(models.Model):
+    """Lien de réinitialisation : usage unique, 1 heure, seule l'empreinte est stockée, un seul lien actif à la fois."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reset_tokens")
+    token_hash = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "password_reset_tokens"
+
+    @classmethod
+    def issue(cls, user) -> str:
+        now = timezone.now()
+        cls.objects.filter(user=user, used_at__isnull=True).update(used_at=now)
+        raw = secrets.token_urlsafe(32)
+        cls.objects.create(user=user, token_hash=EmailVerificationToken.hash(raw), expires_at=now + timedelta(hours=1))
+        return raw
+
+    @property
+    def is_usable(self) -> bool:
+        return self.used_at is None and self.expires_at > timezone.now()
+
+
 class SecurityEvent(models.Model):
     """Journal d'audit des opérations sensibles. Jamais de mot de passe, de jeton ni de donnée financière."""
 
@@ -123,6 +149,8 @@ class SecurityEvent(models.Model):
         LOGOUT = "logout"
         REFRESH_REUSE = "refresh_reuse"
         ADMIN_ACTION = "admin_action"
+        RESET_SENT = "reset_sent"
+        RESET_DONE = "reset_done"
         AVATAR = "avatar"
 
     kind = models.CharField(max_length=32, choices=Kind.choices)

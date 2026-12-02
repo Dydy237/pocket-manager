@@ -121,6 +121,7 @@ export function Settings() {
           <div className="stack">
             <div className="panel__row"><p>Télécharger toutes mes données (portefeuilles, opérations, budgets, objectifs, dettes).</p><button type="button" className="btn btn--quiet" onClick={exportJSON}>Exporter</button></div>
             <div className="panel__row"><p>Me déconnecter de cet appareil.</p><button type="button" className="btn btn--quiet" onClick={() => void api.logout()}>Se déconnecter</button></div>
+            <div className="panel__row"><p>Me déconnecter de tous mes appareils (téléphone perdu, ordinateur partagé).</p><button type="button" className="btn btn--quiet" onClick={async () => { await api.post('/auth/logout-all/').catch(() => undefined); location.assign('/connexion.html') }}>Déconnecter partout</button></div>
             <div className="panel__row"><p>Supprimer mon compte et toutes mes données. C’est définitif.</p><button type="button" className="btn btn--danger" onClick={() => setDel(true)}>Supprimer mon compte</button></div>
           </div>
         </section>

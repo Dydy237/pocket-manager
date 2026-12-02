@@ -37,7 +37,7 @@ class ChatView(APIView):
         question = request.data.get("message")
         if not isinstance(question, str) or not question.strip():
             return Response({"detail": "Posez une question.", "code": "invalid"}, status=status.HTTP_400_BAD_REQUEST)
-        question = question.strip()
+        question = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", question).strip()
         if len(question) > MAX_QUESTION:
             return Response({"detail": f"Question trop longue : {MAX_QUESTION} caractères au maximum.", "code": "invalid"}, status=status.HTTP_400_BAD_REQUEST)
 

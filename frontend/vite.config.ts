@@ -23,6 +23,7 @@ export default defineConfig({
         connexion: resolve(__dirname, 'connexion.html'),
         motDePasseOublie: resolve(__dirname, 'mot-de-passe-oublie.html'),
         verifierEmail: resolve(__dirname, 'verifier-email.html'),
+        nouveauMotDePasse: resolve(__dirname, 'nouveau-mot-de-passe.html'),
       },
     },
   },

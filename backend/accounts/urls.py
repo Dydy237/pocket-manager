@@ -13,6 +13,9 @@ urlpatterns = [
     path("me/", views.MeView.as_view(), name="me"),
     path("me/avatar/", avatar.AvatarUpload.as_view(), name="avatar-upload"),
     path("password/", views.PasswordChangeView.as_view(), name="password-change"),
+    path("password-reset/", views.PasswordResetRequestView.as_view(), name="password-reset"),
+    path("password-reset/confirm/", views.PasswordResetConfirmView.as_view(), name="password-reset-confirm"),
+    path("logout-all/", views.LogoutAllView.as_view(), name="logout-all"),
 ]
 
 admin_urlpatterns = [

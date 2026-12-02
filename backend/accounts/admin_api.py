@@ -75,7 +75,7 @@ class Overview(AdminView):
 
 class Users(AdminView):
     def get(self, request):
-        q = (request.query_params.get("q") or "").strip().lower()[:100]
+        q = (request.query_params.get("q") or "").replace("\x00", "").strip().lower()[:100]
         st = request.query_params.get("statut") or ""
         qs = User.objects.order_by("-date_joined")
         if q:
@@ -106,7 +106,9 @@ class UserStatus(AdminView):
         u.is_active = active
         u.save(update_fields=["is_active"])
         if not active:
-            revoke_all(u)  # ses sessions sont coupées tout de suite
+            from .tokens import end_all_sessions
+
+            end_all_sessions(u)  # ses sessions sont coupées tout de suite, jetons d'accès compris
         record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"{'Compte réactivé' if active else 'Compte suspendu'} : {u.email}")
         return Response({"status": status_of(u)})
 
@@ -137,7 +139,7 @@ class Activity(AdminView):
 
 class Audit(AdminView):
     def get(self, request):
-        q = (request.query_params.get("q") or "").strip()[:100]
+        q = (request.query_params.get("q") or "").replace("\x00", "").strip()[:100]
         qs = SecurityEvent.objects.select_related("user")
         if q:
             qs = qs.filter(Q(user__email__icontains=q) | Q(detail__icontains=q) | Q(kind__icontains=q))

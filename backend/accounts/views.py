@@ -27,8 +27,9 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from . import emails
-from .models import EmailVerificationToken, PlatformConfig, SecurityEvent, User
+from .models import EmailVerificationToken, PasswordResetToken, PlatformConfig, SecurityEvent, User
 from .serializers import EmailSerializer, LoginSerializer, RegisterSerializer, TokenSerializer, UserSerializer
+from .tokens import end_all_sessions, issue, version_ok
 
 log = logging.getLogger("pocketmanager.security")
 GENERIC_SENT = "Si cette adresse peut recevoir un e-mail, un message vient de lui être envoyé. Pensez à regarder vos courriers indésirables."
@@ -190,7 +191,7 @@ class LoginView(APIView):
                 {"detail": "Confirmez d’abord votre adresse e-mail grâce au lien reçu. Vous pouvez en demander un nouveau.", "code": "email_not_verified"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        refresh = RefreshToken.for_user(user)
+        refresh = issue(user)
         record(SecurityEvent.Kind.LOGIN_OK, request, user)
         response = Response({"access": str(refresh.access_token), "user": UserSerializer(user).data})
         set_refresh_cookie(response, refresh)
@@ -217,12 +218,12 @@ class RefreshView(APIView):
             clear_refresh_cookie(expired)
             return expired
         user = User.objects.filter(id=old.get(jwt_settings.USER_ID_CLAIM), is_active=True, is_email_verified=True).first()
-        if user is None:
+        if user is None or not version_ok(user, old):
             clear_refresh_cookie(expired)
             return expired
         with transaction.atomic():
             old.blacklist()
-            new = RefreshToken.for_user(user)
+            new = issue(user)
         response = Response({"access": str(new.access_token)})
         set_refresh_cookie(response, new)
         return response
@@ -317,8 +318,72 @@ class PasswordChangeView(APIView):
             return Response({"detail": " ".join(getattr(e, "messages", [str(e)])), "code": "invalid"}, status=status.HTTP_400_BAD_REQUEST)
         user.set_password(new)
         user.save(update_fields=["password"])
-        revoke_all(user)  # les autres appareils sont déconnectés
-        refresh = RefreshToken.for_user(user)
+        end_all_sessions(user)  # tous les appareils, y compris leurs jetons d'accès en cours
+        emails.send_password_changed(user)
+        refresh = issue(user)
         response = Response({"detail": "Mot de passe changé. Vos autres appareils ont été déconnectés.", "access": str(refresh.access_token)})
         set_refresh_cookie(response, refresh)
         return response
+
+
+class LogoutAllView(APIView):
+    """Se déconnecter de tous les appareils (téléphone perdu, ordinateur partagé…)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        end_all_sessions(request.user)
+        record(SecurityEvent.Kind.LOGOUT, request, request.user, "déconnexion de tous les appareils")
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        clear_refresh_cookie(response)
+        return response
+
+
+class PasswordResetRequestView(APIView):
+    """Mot de passe oublié : même réponse que l'adresse existe ou non."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_email"
+
+    def post(self, request):
+        s = EmailSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        user = User.objects.filter(email=s.validated_data["email"], is_active=True, is_email_verified=True).first()
+        if user:
+            emails.send_reset(user, PasswordResetToken.issue(user))
+            record(SecurityEvent.Kind.RESET_SENT, request, user)
+        return Response({"detail": GENERIC_SENT})
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_verify"
+
+    def post(self, request):
+        from django.contrib.auth import password_validation
+
+        raw = request.data.get("token")
+        password = request.data.get("password")
+        if not isinstance(raw, str) or not isinstance(password, str) or not 20 <= len(raw) <= 128 or len(password) > 128:
+            return Response({"detail": "Lien ou mot de passe invalide.", "code": "invalid"}, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            tok = PasswordResetToken.objects.select_for_update().select_related("user").filter(token_hash=EmailVerificationToken.hash(raw)).first()
+            if tok is None or not tok.is_usable or not tok.user.is_active:
+                return Response({"detail": "Ce lien n’est plus valable. Demandez-en un nouveau.", "code": "invalid_token"}, status=status.HTTP_400_BAD_REQUEST)
+            user = tok.user
+            try:
+                password_validation.validate_password(password, user=user)
+            except Exception as e:
+                msgs = list(getattr(e, "messages", [str(e)]))
+                return Response({"detail": " ".join(msgs), "code": "invalid", "fields": {"password": msgs}}, status=status.HTTP_400_BAD_REQUEST)
+            user.set_password(password)
+            user.save(update_fields=["password"])
+            PasswordResetToken.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
+            end_all_sessions(user)
+        emails.send_password_changed(user)
+        record(SecurityEvent.Kind.RESET_DONE, request, user)
+        return Response({"detail": "Mot de passe changé. Vous pouvez vous connecter avec le nouveau."})

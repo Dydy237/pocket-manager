@@ -1,0 +1,8 @@
+{% autoescape off %}Bonjour {{ name }},
+
+Vous avez demandé à choisir un nouveau mot de passe pour PocketManager :
+{{ link }}
+
+Ce lien est valable une heure et ne sert qu’une fois.
+Vous n’avez rien demandé ? Ignorez cet e-mail : votre mot de passe reste le même.
+{% endautoescape %}

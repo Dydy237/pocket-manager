@@ -12,6 +12,8 @@ log = logging.getLogger("pocketmanager.security")
 def exception_handler(exc, context):
     from django.core.exceptions import RequestDataTooBig
 
+    if isinstance(exc, RecursionError):  # JSON imbriqué à l'extrême : refusé proprement, sans planter
+        return Response({"detail": "Requête mal formée.", "code": "invalid"}, status=status.HTTP_400_BAD_REQUEST)
     if isinstance(exc, RequestDataTooBig):
         return Response({"detail": "Requête trop volumineuse.", "code": "too_large"}, status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
     response = drf_handler(exc, context)

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nouveau mot de passe, PocketManager</title>
+    <meta name="description" content="Choisissez un nouveau mot de passe pour votre compte PocketManager." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/auth/auth.css" />
+    <meta name="referrer" content="no-referrer" />
+  </head>
+  <body>
+    <div class="auth">
+      <header class="top">
+        <div class="container top__in">
+          <a class="wordmark" href="/" aria-label="PocketManager, accueil"><img src="/logo-light.svg" width="36" height="36" alt="" /><span>PocketManager</span></a>
+          <p class="top__link"><a href="/connexion.html">Se connecter</a></p>
+        </div>
+      </header>
+
+      <main class="main main--single" id="main">
+        <div class="container main__grid">
+          <div class="form-col">
+            <div class="intro">
+              <h1>Nouveau mot de passe</h1>
+              <p>Choisissez-le solide : tous vos appareils seront déconnectés par sécurité.</p>
+            </div>
+
+            <form class="form" data-endpoint="/api/v1/auth/password-reset/confirm/" data-done="reset-ok" data-reset novalidate>
+              <input type="hidden" name="token" data-reset-token />
+              <div class="field">
+                <label for="motdepasse">Nouveau mot de passe</label>
+                <div class="input-wrap">
+                  <input class="input input--pw" id="motdepasse" name="password" type="password" autocomplete="new-password" minlength="8" required aria-required="true" aria-describedby="mdp-help" data-msg-required="Choisissez un mot de passe." data-msg-short="Trop court : 8 caractères au minimum." />
+                  <button class="reveal" type="button" data-reveal aria-controls="motdepasse" aria-pressed="false" hidden>Afficher</button>
+                </div>
+                <p class="help" id="mdp-help">8 caractères au minimum.</p>
+              </div>
+              <button class="btn btn--primary" type="submit">Enregistrer le mot de passe</button>
+              <p class="status" data-status role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="done" id="reset-ok" hidden>
+              <h2 tabindex="-1">Mot de passe changé</h2>
+              <p data-detail></p>
+              <p><a class="btn btn--primary" href="/connexion.html">Se connecter</a></p>
+            </div>
+
+            <p class="alt" data-reset-missing hidden>Ce lien est incomplet. <a href="/mot-de-passe-oublie.html">Demandez-en un nouveau</a>.</p>
+          </div>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <div class="container">© 2026 PocketManager</div>
+      </footer>
+    </div>
+    <script type="module" src="./src/auth/auth.ts"></script>
+  </body>
+</html>

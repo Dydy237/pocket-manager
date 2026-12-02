@@ -8,13 +8,16 @@ Chaque commande :
 - s'exécute dans une transaction SQL : tout ou rien.
 """
 
-from datetime import date
+import re
+from datetime import date, datetime, timedelta
+from datetime import timezone as dt_timezone
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
+from django.utils.dateparse import parse_date, parse_datetime
 
 from .models import Budget, BudgetLimit, Category, Debt, DebtPayment, SavingsContribution, SavingsGoal, Transaction, Transfer, Wallet
 
@@ -41,6 +44,56 @@ def amount(value, what="Le montant") -> Decimal:
         raise RuleError(f"{what} n’est pas un nombre.")
     if not d.is_finite() or d <= 0 or d != d.to_integral_value() or d >= Decimal("1e13"):
         raise RuleError(f"{what} doit être un nombre entier positif.")
+    return d
+
+
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]")
+OLDEST = datetime(2000, 1, 1, tzinfo=dt_timezone.utc)
+
+
+def text(value, limit: int, what="Ce texte") -> str:
+    """Texte saisi : chaîne obligatoire (ou vide), sans caractères de contrôle ni d'inversion d'écriture, coupé à la limite."""
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise RuleError(f"{what} doit être du texte.")
+    return CONTROL.sub("", value).strip()[:limit]
+
+
+def when(value):
+    """Date et heure d'une opération : ISO 8601, entre 2000 et un an dans le futur. Vide : maintenant."""
+    if value in (None, ""):
+        return timezone.now()
+    if not isinstance(value, str):
+        raise RuleError("La date n’est pas valide.")
+    try:  # « 2026-02-30 » est bien formé mais impossible : ValueError
+        d = parse_datetime(value)
+        if d is None:
+            day = parse_date(value)
+            d = datetime(day.year, day.month, day.day, 12) if day else None
+    except ValueError:
+        d = None
+    if d is None:
+        raise RuleError("La date n’est pas valide.")
+    if timezone.is_naive(d):
+        d = timezone.make_aware(d)
+    if not OLDEST <= d <= timezone.now() + timedelta(days=366):
+        raise RuleError("La date doit se situer entre 2000 et l’an prochain.")
+    return d
+
+
+def day_or_none(value, what="La date"):
+    """Date simple (échéance, date limite) : AAAA-MM-JJ, ou rien."""
+    if value in (None, ""):
+        return None
+    if not isinstance(value, str):
+        raise RuleError(f"{what} n’est pas valide.")
+    try:
+        d = date.fromisoformat(value)
+    except ValueError:
+        raise RuleError(f"{what} n’est pas valide.")
+    if not date(2000, 1, 1) <= d <= date(2100, 12, 31):
+        raise RuleError(f"{what} doit se situer entre 2000 et 2100.")
     return d
 
 
@@ -120,13 +173,15 @@ def add_transaction(user, d: dict, *, allow_locked=False) -> Transaction:
     elif wallet.archived:
         raise RuleError(f"Le portefeuille « {wallet.name} » est archivé.")
     ref = d.get("clientRef")
+    if ref is not None and not (isinstance(ref, str) and re.fullmatch(r"[0-9a-fA-F-]{36}", ref)):
+        ref = None
     if ref and Transaction.objects.filter(user=user, client_ref=ref).exists():
         return Transaction.objects.get(user=user, client_ref=ref)  # renvoi d'une saisie déjà reçue
     return Transaction.objects.create(
         user=user, kind=kind, amount=a, category=cat, wallet=wallet,
-        occurred_at=d.get("date") or timezone.now(),
-        description=(d.get("description") or "").strip()[:120] or cat.name,
-        note=(d.get("note") or "").strip()[:240], client_ref=ref or None,
+        occurred_at=when(d.get("date")),
+        description=text(d.get("description"), 120, "La description") or cat.name,
+        note=text(d.get("note"), 240, "La note"), client_ref=ref or None,
     )
 
 
@@ -153,9 +208,9 @@ def update_transaction(user, pk, d: dict) -> Transaction:
         assert_funds(wallet, a, refund=refund)
     t.kind, t.amount, t.category, t.wallet = kind, a, cat, wallet
     if d.get("date"):
-        t.occurred_at = d["date"]
-    t.description = (d.get("description", t.description) or "").strip()[:120] or cat.name
-    t.note = (d.get("note", t.note) or "").strip()[:240]
+        t.occurred_at = when(d["date"])
+    t.description = text(d.get("description", t.description), 120, "La description") or cat.name
+    t.note = text(d.get("note", t.note), 240, "La note")
     t.save()
     return t
 
@@ -185,13 +240,16 @@ def delete_transaction(user, pk):
 
 @transaction.atomic
 def add_wallet(user, d: dict) -> Wallet:
-    name = (d.get("name") or "").strip()[:60]
+    name = text(d.get("name"), 60, "Le nom")
     if not name:
         raise RuleError("Donnez un nom au portefeuille.")
     if d.get("type") not in Wallet.Type.values:
         raise RuleError("Type de portefeuille inconnu.")
-    initial = Decimal(str(d.get("initial") or 0))
-    if initial < 0 or initial != initial.to_integral_value() or initial >= Decimal("1e13"):
+    try:
+        initial = Decimal(str(d.get("initial") or 0))
+    except Exception:
+        raise RuleError("Le solde initial doit être un nombre entier, 0 ou plus.")
+    if not initial.is_finite() or initial < 0 or initial != initial.to_integral_value() or initial >= Decimal("1e13"):
         raise RuleError("Le solde initial doit être un nombre entier, 0 ou plus.")
     if Wallet.objects.filter(user=user, archived=False, name__iexact=name).exists():
         raise RuleError("Un portefeuille porte déjà ce nom.")
@@ -201,7 +259,7 @@ def add_wallet(user, d: dict) -> Wallet:
 @transaction.atomic
 def rename_wallet(user, pk, name) -> Wallet:
     w = own(Wallet, user, pk, lock=True)
-    name = (name or "").strip()[:60]
+    name = text(name, 60, "Le nom")
     if not name:
         raise RuleError("Donnez un nom au portefeuille.")
     if Wallet.objects.filter(user=user, archived=False, name__iexact=name).exclude(pk=w.pk).exists():
@@ -231,7 +289,7 @@ def add_transfer(user, d: dict) -> Transfer:
     if dst.archived:
         raise RuleError(f"Le portefeuille « {dst.name} » est archivé.")
     assert_funds(src, a)
-    return Transfer.objects.create(user=user, from_wallet=src, to_wallet=dst, amount=a, occurred_at=d.get("date") or timezone.now(), note=(d.get("note") or "")[:240])
+    return Transfer.objects.create(user=user, from_wallet=src, to_wallet=dst, amount=a, occurred_at=when(d.get("date")), note=text(d.get("note"), 240, "La note"))
 
 
 @transaction.atomic
@@ -259,13 +317,22 @@ def set_budget(user, month: str, d: dict) -> Budget:
         first = date.fromisoformat(f"{month}-01")
     except ValueError:
         raise RuleError("Mois invalide.")
-    total = Decimal(str(d.get("total") or 0))
-    if total < 0 or total != total.to_integral_value() or total >= Decimal("1e13"):
+    try:
+        total = Decimal(str(d.get("total") or 0))
+    except Exception:
+        raise RuleError("Le budget global doit être un nombre entier.")
+    limits_in = d.get("limits") or {}
+    if not isinstance(limits_in, dict) or len(limits_in) > 100:
+        raise RuleError("Plafonds invalides.")
+    if not total.is_finite() or total < 0 or total != total.to_integral_value() or total >= Decimal("1e13"):
         raise RuleError("Le budget global doit être un nombre entier.")
     limits = {}
-    for cid, v in (d.get("limits") or {}).items():
-        v = Decimal(str(v or 0))
-        if v < 0 or v != v.to_integral_value() or v >= Decimal("1e13"):
+    for cid, v in limits_in.items():
+        try:
+            v = Decimal(str(v or 0))
+        except Exception:
+            raise RuleError("Chaque plafond doit être un nombre entier positif.")
+        if not v.is_finite() or v < 0 or v != v.to_integral_value() or v >= Decimal("1e13"):
             raise RuleError("Chaque plafond doit être un nombre entier positif.")
         if v > 0:
             cat = category_for(user, cid, "expense")
@@ -284,16 +351,11 @@ def set_budget(user, month: str, d: dict) -> Budget:
 
 @transaction.atomic
 def add_goal(user, d: dict) -> SavingsGoal:
-    title = (d.get("title") or "").strip()[:60]
+    title = text(d.get("title"), 60, "Le nom")
     if not title:
         raise RuleError("Donnez un nom à l’objectif.")
     tint = d.get("tint") if d.get("tint") in {"mon", "tue", "wed", "thu", "fri", "sat", "sun"} else "thu"
-    deadline = d.get("deadline") or None
-    if deadline:
-        try:
-            date.fromisoformat(deadline)
-        except ValueError:
-            raise RuleError("La date limite n’est pas valide.")
+    deadline = day_or_none(d.get("deadline"), "La date limite")
     return SavingsGoal.objects.create(user=user, title=title, target=amount(d.get("target"), "Le montant cible"), deadline=deadline, tint=tint)
 
 
@@ -304,7 +366,7 @@ def move_goal(user, pk, value) -> SavingsContribution:
         v = Decimal(str(value))
     except Exception:
         raise RuleError("Indiquez un montant entier.")
-    if v == 0 or v != v.to_integral_value() or abs(v) >= Decimal("1e13"):
+    if not v.is_finite() or v == 0 or v != v.to_integral_value() or abs(v) >= Decimal("1e13"):
         raise RuleError("Indiquez un montant entier.")
     Wallet.objects.select_for_update().filter(user=user).exists()  # sérialise les affectations du même utilisateur
     if v > 0:
@@ -332,17 +394,12 @@ def add_debt(user, d: dict) -> Debt:
     kind = d.get("kind")
     if kind not in ("debt", "receivable"):
         raise RuleError("Type inconnu.")
-    person = (d.get("person") or "").strip()[:60]
+    person = text(d.get("person"), 60, "Le nom")
     if not person:
         raise RuleError("Indiquez le nom de la personne ou de l’organisme.")
     a = amount(d.get("amount"))
-    due = d.get("dueDate") or None
-    if due:
-        try:
-            date.fromisoformat(due)
-        except ValueError:
-            raise RuleError("La date d’échéance n’est pas valide.")
-    debt = Debt.objects.create(user=user, kind=kind, counterparty=person, amount=a, due_date=due, note=(d.get("note") or "").strip()[:240])
+    due = day_or_none(d.get("dueDate"), "La date d’échéance")
+    debt = Debt.objects.create(user=user, kind=kind, counterparty=person, amount=a, due_date=due, note=text(d.get("note"), 240, "La note"))
     if d.get("moveWalletId"):
         # L'argent a bougé au moment du prêt ou de l'emprunt : enregistré dans le même geste.
         add_transaction(user, {
@@ -395,7 +452,7 @@ def delete_debt(user, pk):
 
 @transaction.atomic
 def add_category(user, d: dict, *, system=False) -> Category:
-    name = (d.get("name") or "").strip()[:60]
+    name = text(d.get("name"), 60, "Le nom")
     kind = d.get("kind")
     if not name:
         raise RuleError("Donnez un nom à la catégorie.")
