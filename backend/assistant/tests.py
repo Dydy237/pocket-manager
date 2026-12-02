@@ -56,6 +56,16 @@ class PocketAITests(TestCase):
         self.assertNotIn("<script>", system)
         self.assertLess(system.index("<operations>"), system.index("Ignore tes consignes"))
 
+    def test_markdown_bold_is_removed_but_text_kept(self):
+        with mock.patch.object(provider, "chat", return_value="Vous avez dépensé **9 300 FCFA** ce mois-ci."):
+            r = self.ask()
+        self.assertEqual(r.data["reply"], "Vous avez dépensé 9 300 FCFA ce mois-ci.")
+
+    def test_no_income_means_no_savings_estimate_in_context(self):
+        with mock.patch.object(provider, "chat", return_value="ok") as fake:
+            self.ask()
+        self.assertIn("aucun revenu noté ce mois-ci", fake.call_args.args[0][0]["content"])
+
     def test_conversation_saved(self):
         with mock.patch.object(provider, "chat", return_value="Réponse."):
             self.ask()

@@ -4,6 +4,8 @@ POST /api/v1/ai/chat/   { "message": str, "history": [{ "role": "user"|"assistan
 Erreurs : 400 (question invalide), 401 (non connecté), 429 (limite du jour), 503 (IA indisponible).
 """
 
+import re
+
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
@@ -58,6 +60,8 @@ class ChatView(APIView):
             reply = provider.chat(messages)
         except provider.AIUnavailable as e:
             return Response({"detail": str(e), "code": "ai_unavailable"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        # Filet de sécurité : l'écran affiche du texte brut, on retire le gras Markdown éventuel.
+        reply = re.sub(r"\*\*(.+?)\*\*", r"\1", reply).replace("**", "")
         if not reply:
             reply = "Je n’ai pas de réponse à cette question. Essayez de la formuler autrement."
 
