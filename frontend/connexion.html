@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Se connecter, PocketManager</title>
+    <meta name="description" content="Connectez-vous à votre espace PocketManager." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/auth/auth.css" />
+  </head>
+  <body>
+    <div class="auth">
+      <header class="top">
+        <div class="container top__in">
+          <a class="wordmark" href="/" aria-label="PocketManager, accueil"><img src="/logo-light.svg" width="36" height="36" alt="" /><span>PocketManager</span></a>
+          <p class="top__link"><span>Pas encore de compte&nbsp;? </span><a href="/inscription.html">Créer un compte</a></p>
+        </div>
+      </header>
+
+      <main class="main" id="main">
+        <div class="container main__grid">
+          <div class="form-col">
+            <div class="intro">
+              <h1>Bon retour</h1>
+              <p>Reprenez là où vous en étiez ce matin.</p>
+            </div>
+
+            <form class="form" data-endpoint="" data-next="/app.html" data-offline="Rien n’a été envoyé : la connexion n’est pas encore reliée au serveur." novalidate>
+              <div class="field">
+                <label for="email">Adresse e-mail</label>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" aria-describedby="email-help" placeholder="nom@exemple.com" data-msg-required="Indiquez votre adresse e-mail." data-msg-type="Cette adresse semble incomplète. Écrivez-la comme nom@exemple.com." />
+                <p class="help" id="email-help"></p>
+              </div>
+
+              <div class="field">
+                <div class="field__top">
+                  <label for="motdepasse">Mot de passe</label>
+                  <a href="/mot-de-passe-oublie.html">Mot de passe oublié&nbsp;?</a>
+                </div>
+                <div class="input-wrap">
+                  <input class="input input--pw" id="motdepasse" name="motdepasse" type="password" autocomplete="current-password" required aria-required="true" aria-describedby="mdp-help" data-msg-required="Saisissez votre mot de passe." />
+                  <button class="reveal" type="button" data-reveal aria-controls="motdepasse" aria-pressed="false" hidden>Afficher</button>
+                </div>
+                <p class="help" id="mdp-help"></p>
+              </div>
+
+              <button class="btn btn--primary" type="submit">Se connecter</button>
+              <p class="status" data-status role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="alt">Pas encore de compte&nbsp;? <a href="/inscription.html">Créer un compte gratuit</a></p>
+          </div>
+
+          <aside class="side" aria-label="Aperçu de votre espace">
+            <div class="tray" style="--t: var(--p-fri)" data-slot="connexion" data-kind="product" data-alt="Capture du tableau de bord PocketManager, solde total et portefeuilles">
+              <div class="screen">
+                <p class="screen__label">Solde total</p>
+                <p class="screen__total">57 500 <span class="unit">FCFA</span></p>
+                <ul class="screen__list">
+                  <li><span>Espèces</span><span class="mono">15 000</span></li>
+                  <li><span>Orange Money</span><span class="mono">42 500</span></li>
+                </ul>
+              </div>
+              <div class="receipt receipt--start">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Dernière dépense</span><time class="mono" datetime="12:30">12:30</time></p>
+                  <p class="receipt__title">Déjeuner</p>
+                  <p class="receipt__amount mono">2 500 FCFA</p>
+                  <p class="receipt__meta">Orange Money, catégorie Alimentation</p>
+                </div>
+                <p class="stamp">Noté</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <div class="container">© 2026 PocketManager</div>
+      </footer>
+    </div>
+    <script type="module" src="./src/auth/auth.ts"></script>
+  </body>
+</html>

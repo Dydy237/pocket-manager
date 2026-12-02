@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Créer mon compte, PocketManager</title>
+    <meta name="description" content="Créez gratuitement votre compte PocketManager pour suivre vos dépenses en FCFA." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/auth/auth.css" />
+  </head>
+  <body>
+    <div class="auth">
+      <header class="top">
+        <div class="container top__in">
+          <a class="wordmark" href="/" aria-label="PocketManager, accueil"><img src="/logo-light.svg" width="36" height="36" alt="" /><span>PocketManager</span></a>
+          <p class="top__link"><span>Déjà un compte&nbsp;? </span><a href="/connexion.html">Se connecter</a></p>
+        </div>
+      </header>
+
+      <main class="main" id="main">
+        <div class="container main__grid">
+          <div class="form-col">
+            <div class="intro">
+              <h1>Créer mon compte</h1>
+              <p>Gratuit, sans carte bancaire. Deux minutes suffisent.</p>
+            </div>
+
+            <form class="form" data-endpoint="" data-next="/bienvenue.html" data-offline="Rien n’a été envoyé : la création de compte n’est pas encore reliée au serveur." novalidate>
+              <div class="field">
+                <label for="nom">Votre nom</label>
+                <input class="input" id="nom" name="nom" type="text" autocomplete="name" required aria-required="true" aria-describedby="nom-help" data-msg-required="Indiquez votre nom, il s’affichera sur votre espace." />
+                <p class="help" id="nom-help">Comme vous voulez qu’on vous appelle.</p>
+              </div>
+
+              <div class="field">
+                <label for="email">Adresse e-mail</label>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" aria-describedby="email-help" placeholder="nom@exemple.com" data-msg-required="Indiquez votre adresse e-mail." data-msg-type="Cette adresse semble incomplète. Écrivez-la comme nom@exemple.com." />
+                <p class="help" id="email-help">Nous y enverrons un lien de confirmation.</p>
+              </div>
+
+              <div class="field">
+                <label for="motdepasse">Mot de passe</label>
+                <div class="input-wrap">
+                  <input class="input input--pw" id="motdepasse" name="motdepasse" type="password" autocomplete="new-password" minlength="8" required aria-required="true" aria-describedby="mdp-help" data-msg-required="Choisissez un mot de passe." data-msg-short="Trop court : 8 caractères au minimum." />
+                  <button class="reveal" type="button" data-reveal aria-controls="motdepasse" aria-pressed="false" hidden>Afficher</button>
+                </div>
+                <p class="help" id="mdp-help">8 caractères au minimum.</p>
+              </div>
+
+              <button class="btn btn--primary" type="submit">Créer mon compte</button>
+              <p class="status" data-status role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="alt">Vous avez déjà un compte&nbsp;? <a href="/connexion.html">Se connecter</a></p>
+          </div>
+
+          <aside class="side" aria-label="Aperçu de votre espace">
+            <div class="tray" data-slot="inscription" data-kind="product" data-alt="Capture de l'écran d'accueil d'un nouveau compte PocketManager">
+              <div class="screen">
+                <p class="screen__label">Bonjour</p>
+                <p class="screen__total" data-bind="nom">Votre nom</p>
+                <ul class="screen__list">
+                  <li><span>Devise</span><span>Franc CFA (XAF)</span></li>
+                  <li><span>Portefeuilles</span><span>à créer à l’étape suivante</span></li>
+                </ul>
+              </div>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Nouveau compte</span><span class="mono">0 FCFA</span></p>
+                  <p class="receipt__title" data-bind="email">nom@exemple.com</p>
+                  <p class="receipt__meta">Toutes les fonctions incluses</p>
+                </div>
+                <p class="stamp">Gratuit</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <div class="container">© 2026 PocketManager</div>
+      </footer>
+    </div>
+    <script type="module" src="./src/auth/auth.ts"></script>
+  </body>
+</html>

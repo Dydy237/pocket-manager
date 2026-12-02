@@ -238,3 +238,4 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
   .wordmark { font-size: var(--text-lg); }
   .wordmark img { width: 32px; height: 32px; }
 }
+

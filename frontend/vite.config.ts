@@ -11,6 +11,11 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         app: resolve(__dirname, 'app.html'),
+        commencer: resolve(__dirname, 'commencer.html'),
+        inscription: resolve(__dirname, 'inscription.html'),
+        connexion: resolve(__dirname, 'connexion.html'),
+        motDePasseOublie: resolve(__dirname, 'mot-de-passe-oublie.html'),
+        bienvenue: resolve(__dirname, 'bienvenue.html'),
       },
     },
   },
