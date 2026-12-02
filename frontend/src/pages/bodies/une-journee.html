@@ -1,0 +1,117 @@
+      <section class="page-head">
+        <div class="container page-head__in">
+          <h1>Jeudi, de 07:30 à 21:00</h1>
+          <p class="lead">Six reçus, et le soir chaque franc a sa place.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="La journée, heure par heure">
+        <div class="container" data-slot="journee" data-kind="product" data-alt="Captures de l'historique des transactions de PocketManager sur une journée">
+          <ol class="timeline">
+            <li class="moment">
+              <time class="moment__time" datetime="07:30">07:30</time>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Dépense</span><span class="tag">Transport</span></p>
+                  <p class="receipt__title">Moto-taxi pour le bureau</p>
+                  <p class="receipt__amount mono">1 000 FCFA</p>
+                  <p class="receipt__meta">Payé en espèces</p>
+                </div>
+                <p class="stamp mono">Noté</p>
+              </div>
+              <div class="moment__after"><p>Après</p><p>Espèces <strong class="mono">14 000</strong></p></div>
+            </li>
+            <li class="moment">
+              <time class="moment__time" datetime="09:15">09:15</time>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Dépense</span><span class="tag">Internet</span></p>
+                  <p class="receipt__title">Forfait internet de la semaine</p>
+                  <p class="receipt__amount mono">1 000 FCFA</p>
+                  <p class="receipt__meta">Payé par MTN MoMo</p>
+                </div>
+                <p class="stamp mono">Noté</p>
+              </div>
+              <div class="moment__after"><p>Après</p><p>MTN MoMo <strong class="mono">7 000</strong></p></div>
+            </li>
+            <li class="moment">
+              <time class="moment__time" datetime="12:30">12:30</time>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Dépense</span><span class="tag">Alimentation</span></p>
+                  <p class="receipt__title">Déjeuner près du bureau</p>
+                  <p class="receipt__amount mono">2 500 FCFA</p>
+                  <p class="receipt__meta">Payé par Orange Money</p>
+                </div>
+                <p class="stamp mono">Noté</p>
+              </div>
+              <div class="moment__after"><p>Après</p><p>Orange Money <strong class="mono">40 000</strong></p></div>
+            </li>
+            <li class="moment">
+              <time class="moment__time" datetime="17:00">17:00</time>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Transfert</span><span class="tag">Entre portefeuilles</span></p>
+                  <p class="receipt__title">Recharge MoMo avec du cash</p>
+                  <p class="receipt__amount mono">5 000 FCFA</p>
+                  <p class="receipt__meta">Espèces vers MTN MoMo</p>
+                </div>
+                <p class="stamp stamp--grey mono">Total<br />inchangé</p>
+              </div>
+              <div class="moment__after"><p>Après</p><p>Espèces <strong class="mono">9 000</strong>, MTN MoMo <strong class="mono">12 000</strong></p></div>
+            </li>
+            <li class="moment">
+              <time class="moment__time" datetime="18:30">18:30</time>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Dépense</span><span class="tag">Alimentation</span></p>
+                  <p class="receipt__title">Marché du soir</p>
+                  <p class="receipt__amount mono">4 000 FCFA</p>
+                  <p class="receipt__meta">Payé en espèces</p>
+                </div>
+                <p class="stamp mono">Noté</p>
+              </div>
+              <div class="moment__after"><p>Après</p><p>Espèces <strong class="mono">5 000</strong></p></div>
+            </li>
+            <li class="moment">
+              <time class="moment__time" datetime="21:00">21:00</time>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Point du soir</span><span class="tag">Jeudi</span></p>
+                  <p class="receipt__title">Dépensé aujourd’hui</p>
+                  <p class="receipt__amount mono">8 500 FCFA</p>
+                  <p class="receipt__meta">Quatre dépenses, un transfert</p>
+                </div>
+                <p class="stamp mono">Journée<br />close</p>
+              </div>
+              <div class="moment__after"><p>Après</p><p>Solde total <strong class="mono">57 000</strong></p></div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section section--tint">
+        <div class="container">
+          <div class="head">
+            <h2>Le bilan de jeudi</h2>
+          </div>
+          <div class="summary">
+            <table class="ledger">
+              <caption class="visually-hidden">Soldes du matin et du soir par portefeuille, exemple</caption>
+              <thead><tr><th scope="col">Portefeuille</th><th scope="col" class="r">Matin</th><th scope="col" class="r">Soir</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Espèces</th><td class="r mono">15 000</td><td class="r mono">5 000</td></tr>
+                <tr><th scope="row">Orange Money</th><td class="r mono">42 500</td><td class="r mono">40 000</td></tr>
+                <tr><th scope="row">MTN MoMo</th><td class="r mono">8 000</td><td class="r mono">12 000</td></tr>
+              </tbody>
+              <tfoot><tr><th scope="row">Total</th><td class="r mono">65 500</td><td class="r mono">57 000</td></tr></tfoot>
+            </table>
+            <div class="summary__side">
+              <p class="result__label">Transport ce mois</p>
+              <p class="summary__fig">18 000 <span>sur 30 000 FCFA</span></p>
+              <div class="meter" role="img" aria-label="Budget transport utilisé à 60 pour cent"><span style="--v: 0.6"></span></div>
+              <p>Le transfert de 17:00 n’entre dans aucune dépense : il change de poche, pas de total.</p>
+            </div>
+          </div>
+        </div>
+      </section>

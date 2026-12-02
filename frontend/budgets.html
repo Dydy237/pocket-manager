@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Budgets en FCFA, PocketManager</title>
+    <meta name="description" content="Répartissez votre revenu du mois par catégorie et recevez une alerte à 75 %, 90 % et 100 % de chaque plafond." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/pages/pages.css" />
+    <script>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <p class="banner"><span class="container">Gratuit pour tout le monde, sans abonnement ni publicité.</span></p>
+    <header class="bar" data-bar>
+      <div class="container bar__in">
+        <a class="wordmark" href="/" aria-label="PocketManager, accueil"><img src="/logo-light.svg" width="40" height="40" alt="" /><span>PocketManager</span></a>
+        <nav class="bar__nav" aria-label="Sections">
+          <a href="/une-journee.html">Une journée</a>
+          <a href="/budgets.html" aria-current="page">Budgets</a>
+          <a href="/pocket-ai.html">Pocket AI</a>
+          <a href="/questions.html">Questions</a>
+        </nav>
+        <a class="btn btn--quiet btn--sm" href="/commencer.html">Commencer</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="container page-head__in">
+          <h1>Un plafond par catégorie</h1>
+          <p class="lead">Répartissez le revenu du mois, puis laissez PocketManager compter à votre place.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="planner-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="planner-title">Essayez avec votre mois</h2>
+            <p class="lead">Rien n’est enregistré : le calcul se fait dans votre navigateur.</p>
+          </div>
+          <div class="planner" data-planner>
+            <form class="planner__form" onsubmit="return false">
+              <div class="field">
+                <label for="revenu">Revenu du mois</label>
+                <div class="input-wrap">
+                  <input class="input" id="revenu" name="revenu" type="number" inputmode="numeric" min="0" step="1000" value="150000" aria-describedby="revenu-help" />
+                  <span class="unit-tag">FCFA</span>
+                </div>
+                <p class="help" id="revenu-help">Salaire, commerce, tout ce qui rentre ce mois.</p>
+              </div>
+
+              <fieldset class="cat-rows">
+                <legend class="rows-legend">Plafonds par catégorie</legend>
+                <div class="cat"><label for="c-alim">Alimentation<span class="share" data-share="c-alim"></span></label><div class="input-wrap"><input class="input" id="c-alim" type="number" inputmode="numeric" min="0" step="1000" value="50000" data-cat="Alimentation" /><span class="unit-tag">FCFA</span></div></div>
+                <div class="cat"><label for="c-loyer">Loyer<span class="share" data-share="c-loyer"></span></label><div class="input-wrap"><input class="input" id="c-loyer" type="number" inputmode="numeric" min="0" step="1000" value="40000" data-cat="Loyer" /><span class="unit-tag">FCFA</span></div></div>
+                <div class="cat"><label for="c-transport">Transport<span class="share" data-share="c-transport"></span></label><div class="input-wrap"><input class="input" id="c-transport" type="number" inputmode="numeric" min="0" step="1000" value="25000" data-cat="Transport" /><span class="unit-tag">FCFA</span></div></div>
+                <div class="cat"><label for="c-net">Internet et téléphone<span class="share" data-share="c-net"></span></label><div class="input-wrap"><input class="input" id="c-net" type="number" inputmode="numeric" min="0" step="1000" value="10000" data-cat="Internet et téléphone" /><span class="unit-tag">FCFA</span></div></div>
+                <div class="cat"><label for="c-epargne">Épargne<span class="share" data-share="c-epargne"></span></label><div class="input-wrap"><input class="input" id="c-epargne" type="number" inputmode="numeric" min="0" step="1000" value="15000" data-cat="Épargne" /><span class="unit-tag">FCFA</span></div></div>
+              </fieldset>
+            </form>
+
+            <aside class="planner__result" aria-live="polite" data-slot="budget" data-kind="product" data-alt="Capture de l'écran Budget du mois de PocketManager">
+              <p class="result__label">Reste à répartir</p>
+              <p class="result__fig"><span class="figure" data-left>10 000</span> <span>FCFA</span></p>
+              <ul class="result__list">
+                <li><span>Revenu</span><span class="mono" data-income>150 000</span></li>
+                <li><span>Réparti</span><span class="mono" data-spent>140 000</span></li>
+              </ul>
+              <p class="result__state" data-state>Votre budget tient dans le revenu du mois.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tint">
+        <div class="container">
+          <div class="head head--split">
+            <h2>Trois alertes, jamais de surprise</h2>
+            <p class="lead">À 75 %, 90 % et 100 % de chaque plafond.</p>
+          </div>
+          <ul class="alerts" data-slot="alertes" data-kind="product" data-alt="Captures des notifications de budget de PocketManager">
+            <li>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Alerte</span><span class="mono">75 %</span></p>
+                  <p class="receipt__title">Transport</p>
+                  <p class="receipt__meta">18 750 sur 25 000 FCFA. Il reste 6 250.</p>
+                </div>
+                <p class="stamp mono">75 %</p>
+              </div>
+            </li>
+            <li>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Alerte</span><span class="mono">90 %</span></p>
+                  <p class="receipt__title">Internet et téléphone</p>
+                  <p class="receipt__meta">9 000 sur 10 000 FCFA. Il reste 1 000.</p>
+                </div>
+                <p class="stamp mono">90 %</p>
+              </div>
+            </li>
+            <li>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Alerte</span><span class="mono">100 %</span></p>
+                  <p class="receipt__title">Loyer</p>
+                  <p class="receipt__meta">40 000 sur 40 000 FCFA. Plafond atteint.</p>
+                </div>
+                <p class="stamp stamp--grey mono">Atteint</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="close" id="commencer">
+        <div class="container close__in">
+          <h2>Commencez avec le solde d’aujourd’hui</h2>
+          <div class="close__act">
+            <a class="btn btn--primary" href="/inscription.html">Créer mon compte gratuit</a>
+            <p class="terms">Un e-mail, un mot de passe, votre premier portefeuille.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="container foot__in">
+        <p class="foot__letter">Merci de nous confier vos comptes. Ils restent les vôtres.</p>
+        <p class="foot__sign">L’équipe PocketManager, <time datetime="2026-12">décembre 2026</time></p>
+        <nav class="foot__nav" aria-label="Pied de page">
+          <a href="/une-journee.html">Une journée</a>
+          <a href="/budgets.html">Budgets</a>
+          <a href="/pocket-ai.html">Pocket AI</a>
+          <a href="/questions.html">Questions</a>
+        </nav>
+        <p class="foot__legal">© 2026 PocketManager</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/landing/landing.ts"></script>
+    <script type="module" src="./src/pages/budgets.ts"></script>
+  </body>
+</html>

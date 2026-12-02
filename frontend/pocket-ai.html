@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pocket AI, l’assistant de PocketManager</title>
+    <meta name="description" content="Posez vos questions d’argent en français. Pocket AI répond avec les chiffres de votre propre compte." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/pages/pages.css" />
+    <script>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <p class="banner"><span class="container">Gratuit pour tout le monde, sans abonnement ni publicité.</span></p>
+    <header class="bar" data-bar>
+      <div class="container bar__in">
+        <a class="wordmark" href="/" aria-label="PocketManager, accueil"><img src="/logo-light.svg" width="40" height="40" alt="" /><span>PocketManager</span></a>
+        <nav class="bar__nav" aria-label="Sections">
+          <a href="/une-journee.html">Une journée</a>
+          <a href="/budgets.html">Budgets</a>
+          <a href="/pocket-ai.html" aria-current="page">Pocket AI</a>
+          <a href="/questions.html">Questions</a>
+        </nav>
+        <a class="btn btn--quiet btn--sm" href="/commencer.html">Commencer</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="container page-head__in">
+          <h1>Demandez, en français</h1>
+          <p class="lead">Il lit vos opérations et répond avec vos propres chiffres.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Discuter avec Pocket AI">
+        <div class="container ai">
+          <div class="chatbox" data-chat data-endpoint="" data-slot="chat" data-kind="product" data-alt="Capture d'une conversation avec Pocket AI">
+            <ol class="chatlog" role="log" aria-live="polite" aria-label="Conversation" data-chatlog>
+              <li class="msg msg--note">Exemple de conversation. Une fois relié, Pocket AI répondra avec les opérations de votre compte.</li>
+              <li class="msg msg--user">Combien j’ai dépensé en transport ce mois&nbsp;?</li>
+              <li class="msg msg--ai"><strong class="mono">18 000 FCFA</strong>, soit 60 % de votre budget transport. Les moto-taxis du matin en font 12 000.</li>
+            </ol>
+            <form class="composer" data-composer>
+              <div class="chips" aria-label="Questions à essayer">
+                <button class="chip" type="button" data-ask>Ma plus grosse dépense&nbsp;?</button>
+                <button class="chip" type="button" data-ask>Novembre ou décembre&nbsp;?</button>
+                <button class="chip" type="button" data-ask>Un budget de 100 000 FCFA</button>
+              </div>
+              <label class="visually-hidden" for="question">Votre question</label>
+              <div class="composer__row">
+                <input class="input" id="question" name="question" type="text" autocomplete="off" maxlength="500" placeholder="Posez votre question" required />
+                <button class="btn btn--primary" type="submit">Envoyer</button>
+              </div>
+            </form>
+          </div>
+
+          <dl class="ai__rules">
+            <div><dt>Il lit vos chiffres</dt><dd>Revenus, dépenses, budgets et objectifs de votre compte, rien d’autre.</dd></div>
+            <div><dt>Il ne devine pas</dt><dd>S’il manque une opération, il le dit au lieu d’inventer un solde.</dd></div>
+            <div><dt>Il ne voit que vous</dt><dd>Aucune donnée d’un autre utilisateur, jamais.</dd></div>
+            <div><dt>Il reste un assistant</dt><dd>Pour les décisions importantes, parlez à un conseiller financier.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="close" id="commencer">
+        <div class="container close__in">
+          <h2>Commencez avec le solde d’aujourd’hui</h2>
+          <div class="close__act">
+            <a class="btn btn--primary" href="/inscription.html">Créer mon compte gratuit</a>
+            <p class="terms">Un e-mail, un mot de passe, votre premier portefeuille.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="container foot__in">
+        <p class="foot__letter">Merci de nous confier vos comptes. Ils restent les vôtres.</p>
+        <p class="foot__sign">L’équipe PocketManager, <time datetime="2026-12">décembre 2026</time></p>
+        <nav class="foot__nav" aria-label="Pied de page">
+          <a href="/une-journee.html">Une journée</a>
+          <a href="/budgets.html">Budgets</a>
+          <a href="/pocket-ai.html">Pocket AI</a>
+          <a href="/questions.html">Questions</a>
+        </nav>
+        <p class="foot__legal">© 2026 PocketManager</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/landing/landing.ts"></script>
+    <script type="module" src="./src/pages/chat.ts"></script>
+  </body>
+</html>

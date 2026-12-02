@@ -1,0 +1,37 @@
+      <section class="page-head">
+        <div class="container page-head__in">
+          <h1>Demandez, en français</h1>
+          <p class="lead">Il lit vos opérations et répond avec vos propres chiffres.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Discuter avec Pocket AI">
+        <div class="container ai">
+          <div class="chatbox" data-chat data-endpoint="" data-slot="chat" data-kind="product" data-alt="Capture d'une conversation avec Pocket AI">
+            <ol class="chatlog" role="log" aria-live="polite" aria-label="Conversation" data-chatlog>
+              <li class="msg msg--note">Exemple de conversation. Une fois relié, Pocket AI répondra avec les opérations de votre compte.</li>
+              <li class="msg msg--user">Combien j’ai dépensé en transport ce mois&nbsp;?</li>
+              <li class="msg msg--ai"><strong class="mono">18 000 FCFA</strong>, soit 60 % de votre budget transport. Les moto-taxis du matin en font 12 000.</li>
+            </ol>
+            <form class="composer" data-composer>
+              <div class="chips" aria-label="Questions à essayer">
+                <button class="chip" type="button" data-ask>Ma plus grosse dépense&nbsp;?</button>
+                <button class="chip" type="button" data-ask>Novembre ou décembre&nbsp;?</button>
+                <button class="chip" type="button" data-ask>Un budget de 100 000 FCFA</button>
+              </div>
+              <label class="visually-hidden" for="question">Votre question</label>
+              <div class="composer__row">
+                <input class="input" id="question" name="question" type="text" autocomplete="off" maxlength="500" placeholder="Posez votre question" required />
+                <button class="btn btn--primary" type="submit">Envoyer</button>
+              </div>
+            </form>
+          </div>
+
+          <dl class="ai__rules">
+            <div><dt>Il lit vos chiffres</dt><dd>Revenus, dépenses, budgets et objectifs de votre compte, rien d’autre.</dd></div>
+            <div><dt>Il ne devine pas</dt><dd>S’il manque une opération, il le dit au lieu d’inventer un solde.</dd></div>
+            <div><dt>Il ne voit que vous</dt><dd>Aucune donnée d’un autre utilisateur, jamais.</dd></div>
+            <div><dt>Il reste un assistant</dt><dd>Pour les décisions importantes, parlez à un conseiller financier.</dd></div>
+          </dl>
+        </div>
+      </section>
