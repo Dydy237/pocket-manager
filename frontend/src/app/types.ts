@@ -139,6 +139,7 @@ export interface AuditEntry {
 export interface AdminConfig {
   thresholds: [number, number, number]
   aiDailyQuota: number
+  publicAiDailyLimit: number
   aiProvider: string
   registrationOpen: boolean
   maintenance: boolean

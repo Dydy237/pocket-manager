@@ -38,17 +38,15 @@
 
       <section class="section" aria-label="Discuter avec Pocket AI">
         <div class="container ai">
-          <div class="chatbox" data-chat data-endpoint="" data-slot="chat" data-kind="product" data-alt="Capture d'une conversation avec Pocket AI">
+          <div class="chatbox" data-chat data-endpoint="/api/v1/ai/public-chat/" data-slot="chat" data-kind="product" data-alt="Capture d'une conversation avec Pocket AI">
             <ol class="chatlog" role="log" aria-live="polite" aria-label="Conversation" data-chatlog>
-              <li class="msg msg--note">Exemple de conversation. Avec un compte, Pocket AI répond avec vos propres opérations.</li>
-              <li class="msg msg--user">Combien j’ai dépensé en transport ce mois&nbsp;?</li>
-              <li class="msg-row"><img class="ai-badge ai-badge--sm" src="/pocket-ai.png" width="28" height="28" alt="" /><span class="msg msg--ai"><strong class="mono">18 000 FCFA</strong>, soit 60 % de votre budget transport. Les moto-taxis du matin en font 12 000.</span></li>
+              <li class="msg msg--note">Posez une question sur PocketManager ou sur la gestion de votre argent. Avec un compte gratuit, Pocket AI répond aussi avec vos propres opérations.</li>
             </ol>
             <form class="composer" data-composer>
               <div class="chips" aria-label="Questions à essayer">
-                <button class="chip" type="button" data-ask>Ma plus grosse dépense&nbsp;?</button>
-                <button class="chip" type="button" data-ask>Novembre ou décembre&nbsp;?</button>
-                <button class="chip" type="button" data-ask>Un budget de 100 000 FCFA</button>
+                <button class="chip" type="button" data-ask>C’est vraiment gratuit&nbsp;?</button>
+                <button class="chip" type="button" data-ask>Comment faire un budget&nbsp;?</button>
+                <button class="chip" type="button" data-ask>Ça marche avec MoMo&nbsp;?</button>
               </div>
               <label class="visually-hidden" for="question">Votre question</label>
               <div class="composer__row">

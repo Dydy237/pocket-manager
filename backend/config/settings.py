@@ -150,6 +150,7 @@ REST_FRAMEWORK = {
         "writes": env("THROTTLE_WRITES", "120/min"),
         "avatar": env("THROTTLE_AVATAR", "10/hour"),
         "ai": env("THROTTLE_AI", "6/min"),
+        "ai_public": env("THROTTLE_AI_PUBLIC", "5/hour"),
     },
     "EXCEPTION_HANDLER": "accounts.errors.exception_handler",
     "UNAUTHENTICATED_USER": None,

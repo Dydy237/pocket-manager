@@ -1,15 +1,7 @@
-// Pocket AI : interface de conversation, prête à être reliée à l'API.
-//
-// BRANCHEMENT (à faire côté backend Django, jamais ici) :
-//   1. Créer l'endpoint POST /api/v1/ai/chat/ qui appelle le fournisseur d'IA.
-//      La clé API reste sur le serveur, dans une variable d'environnement.
-//   2. Renseigner data-endpoint="/api/v1/ai/chat/" sur [data-chat] dans
-//      src/pages/bodies/pocket-ai.html, puis relancer build-pages.mjs.
-//
-// Contrat attendu :
-//   requête  : { "message": string, "history": [{ "role": "user" | "assistant", "content": string }] }
-//   réponse  : { "reply": string }
-//   erreurs  : 401 (non connecté), 429 (limite de questions atteinte), 5xx
+// Pocket AI sur le site public : un visiteur, avec ou sans compte, peut poser une question.
+// Endpoint : POST /api/v1/ai/public-chat/ { message, history } -> { reply }
+// Le serveur ne voit aucun compte ici ; il limite à 5 questions par heure et par adresse,
+// avec un plafond global par jour. Les messages d'erreur viennent du serveur, en français.
 
 type Turn = { role: 'user' | 'assistant'; content: string }
 
@@ -20,13 +12,22 @@ const input = form?.querySelector<HTMLInputElement>('input[name="question"]')
 const send = form?.querySelector<HTMLButtonElement>('button[type="submit"]')
 const history: Turn[] = []
 
-function add(kind: 'user' | 'ai' | 'note', text: string): HTMLLIElement {
+/** Ajoute un message. Le texte passe toujours par textContent : jamais interprété comme du HTML. */
+function add(kind: 'user' | 'ai' | 'note', text: string): HTMLElement {
   const li = document.createElement('li')
-  li.className = `msg msg--${kind}`
-  li.textContent = text
+  let bubble: HTMLElement = li
+  if (kind === 'ai') {
+    li.className = 'msg-row'
+    const mark = Object.assign(document.createElement('img'), { src: '/pocket-ai.png', width: 28, height: 28, alt: '', className: 'ai-badge ai-badge--sm' })
+    bubble = Object.assign(document.createElement('span'), { className: 'msg msg--ai' })
+    li.append(mark, bubble)
+  } else {
+    li.className = `msg msg--${kind}`
+  }
+  bubble.textContent = text
   log?.append(li)
   log?.scrollTo({ top: log.scrollHeight })
-  return li
+  return bubble
 }
 
 function setBusy(on: boolean) {
@@ -36,41 +37,30 @@ function setBusy(on: boolean) {
   box?.querySelectorAll<HTMLButtonElement>('[data-ask]').forEach((b) => (b.disabled = on))
 }
 
-const errorText: Record<number, string> = {
-  401: 'Connectez-vous pour interroger Pocket AI sur votre compte.',
-  429: 'Vous avez atteint la limite de questions du jour. Réessayez demain.',
-}
-
 async function ask(question: string) {
   const q = question.trim()
-  if (!q || !box) return
+  const endpoint = box?.dataset.endpoint
+  if (!q || !box || !endpoint) return
   add('user', q)
-  const endpoint = box.dataset.endpoint
-  if (!endpoint) {
-    add('note', 'Pocket AI répond avec les chiffres de votre compte : créez un compte gratuit ou connectez-vous pour lui poser vos questions.')
-    return
-  }
-  history.push({ role: 'user', content: q })
   setBusy(true)
-  const pending = add('ai', 'Pocket AI regarde vos opérations…')
+  const pending = add('ai', 'Pocket AI réfléchit…')
   pending.classList.add('msg--pending')
   try {
     const r = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ message: q, history: history.slice(-10) }),
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'PocketManager' },
+      credentials: 'omit', // aucune session n'est envoyée : le site public ne touche à aucun compte
+      body: JSON.stringify({ message: q, history: history.slice(-4) }),
     })
-    if (!r.ok) throw r.status
-    const data = (await r.json()) as { reply?: string }
+    const data = (await r.json().catch(() => ({}))) as { reply?: string; detail?: string }
+    if (!r.ok) throw new Error(data.detail || 'Pocket AI ne répond pas pour le moment. Réessayez dans une minute.')
     const reply = data.reply?.trim() || 'Je n’ai pas de réponse à cette question.'
     pending.classList.remove('msg--pending')
     pending.textContent = reply
-    history.push({ role: 'assistant', content: reply })
-  } catch (status) {
-    pending.remove()
-    history.pop()
-    add('note', errorText[status as number] ?? 'Pocket AI ne répond pas pour le moment. Réessayez dans une minute.')
+    history.push({ role: 'user', content: q }, { role: 'assistant', content: reply })
+  } catch (e) {
+    pending.closest('li')?.remove()
+    add('note', e instanceof Error && !(e instanceof TypeError) ? e.message : 'Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.')
   } finally {
     setBusy(false)
     input?.focus()
@@ -88,6 +78,4 @@ form?.addEventListener('submit', (e) => {
   void ask(q)
 })
 
-box?.querySelectorAll<HTMLButtonElement>('[data-ask]').forEach((b) =>
-  b.addEventListener('click', () => void ask(b.textContent ?? '')),
-)
+box?.querySelectorAll<HTMLButtonElement>('[data-ask]').forEach((b) => b.addEventListener('click', () => void ask(b.textContent ?? '')))

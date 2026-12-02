@@ -157,6 +157,8 @@ class PlatformConfig(models.Model):
     threshold_2 = models.PositiveSmallIntegerField(default=90)
     threshold_3 = models.PositiveSmallIntegerField(default=100)
     ai_daily_quota = models.PositiveSmallIntegerField(default=20)
+    # Pocket AI sur le site public, sans compte : plafond pour toute la plateforme par jour (coût maîtrisé)
+    public_ai_daily_limit = models.PositiveIntegerField(default=300)
     ai_provider = models.CharField(max_length=80, default="Modèle open source (à brancher)")
     registration_open = models.BooleanField(default=True)
     maintenance = models.BooleanField(default=False)

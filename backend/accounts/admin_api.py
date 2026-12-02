@@ -53,7 +53,7 @@ def audit_row(e):
 
 
 def config_dict(c):
-    return {"thresholds": [c.threshold_1, c.threshold_2, c.threshold_3], "aiDailyQuota": c.ai_daily_quota, "aiProvider": c.ai_provider, "registrationOpen": c.registration_open, "maintenance": c.maintenance}
+    return {"thresholds": [c.threshold_1, c.threshold_2, c.threshold_3], "aiDailyQuota": c.ai_daily_quota, "publicAiDailyLimit": c.public_ai_daily_limit, "aiProvider": c.ai_provider, "registrationOpen": c.registration_open, "maintenance": c.maintenance}
 
 
 class Overview(AdminView):
@@ -177,12 +177,19 @@ class Config(AdminView):
             raise S.RuleError("Les seuils doivent être croissants, entre 1 et 100 (par exemple 75, 90, 100).")
         if not 0 <= quota <= 500:
             raise S.RuleError("La limite Pocket AI doit être un nombre entier entre 0 et 500.")
+        try:
+            public_limit = int(d.get("publicAiDailyLimit", PlatformConfig.get().public_ai_daily_limit))
+        except (TypeError, ValueError):
+            raise S.RuleError("Valeurs invalides.")
+        if not 0 <= public_limit <= 10000:
+            raise S.RuleError("La limite du site public doit être entre 0 et 10 000 questions par jour.")
         provider = str(d.get("aiProvider") or "").strip()[:80]
         if any(ch in provider for ch in "<>"):
             raise S.RuleError("Nom de fournisseur invalide.")
         c = PlatformConfig.get()
         c.threshold_1, c.threshold_2, c.threshold_3 = t
         c.ai_daily_quota = quota
+        c.public_ai_daily_limit = public_limit
         c.ai_provider = provider or c.ai_provider
         c.registration_open = bool(d.get("registrationOpen"))
         c.maintenance = bool(d.get("maintenance"))
@@ -197,6 +204,7 @@ class AIStats(AdminView):
     def get(self, request):
         from django.conf import settings
 
+        from assistant.models import PublicAIUsage
         from assistant.provider import configured
         from finance.models import AIMessage
 
@@ -213,6 +221,7 @@ class AIStats(AdminView):
             "configured": configured(),
             "model": settings.AI_MODEL,
             "daily": [{"day": (since + timedelta(days=i)).date().isoformat(), "count": per_day.get((since + timedelta(days=i)).date(), 0)} for i in range(14)],
-            "today": sum(t["c"] for t in top) if top else 0,
+            "today": AIMessage.objects.filter(role="user", created_at__gte=today).count(),
+            "publicToday": getattr(PublicAIUsage.objects.filter(day=timezone.localdate()).first(), "count", 0),
             "top": [{"email": t["conversation__user__email"], "count": t["c"]} for t in top],
         })

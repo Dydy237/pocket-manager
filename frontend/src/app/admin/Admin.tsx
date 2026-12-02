@@ -177,7 +177,7 @@ export function AdminActivity() {
   )
 }
 
-type AIStats = { configured: boolean; model: string; daily: { day: string; count: number }[]; today: number; top: { email: string; count: number }[] }
+type AIStats = { configured: boolean; model: string; daily: { day: string; count: number }[]; today: number; publicToday: number; top: { email: string; count: number }[] }
 
 export function AdminAI() {
   const cfg = useApi<AdminConfig>('/admin/config/')
@@ -187,10 +187,11 @@ export function AdminAI() {
       <PageHead title="Pocket AI" lead={cfg.data ? `Limite : ${cfg.data.aiDailyQuota} questions par utilisateur et par jour.` : undefined} actions={<a className="btn btn--quiet" href="#/admin/configuration">Modifier la limite</a>} />
       {!st.data ? <Loading error={st.error} retry={st.reload} /> : (
         <>
-          <dl className="stats stats--3">
+          <dl className="stats stats--4">
             <div><dt>Service</dt><dd>{st.data.configured ? 'Branché' : 'Clé manquante'}</dd></div>
             <div><dt>Modèle</dt><dd>{st.data.model}</dd></div>
-            <div><dt>Questions aujourd’hui</dt><dd className="num">{fmt(st.data.today)}</dd></div>
+            <div><dt>Questions des comptes aujourd’hui</dt><dd className="num">{fmt(st.data.today)}</dd></div>
+            <div><dt>Questions du site public aujourd’hui</dt><dd className="num">{fmt(st.data.publicToday)}{cfg.data ? ` / ${fmt(cfg.data.publicAiDailyLimit)}` : ''}</dd></div>
           </dl>
           <section className="panel"><DayBars label="Questions par jour, 14 jours" rows={st.data.daily.map((d) => ({ day: d.day, value: d.count }))} /></section>
           <section className="panel">
@@ -351,7 +352,8 @@ function ConfigForm({ initial }: { initial: AdminConfig }) {
         <h2 className="panel__title">Pocket AI</h2>
         <div className="form__row">
           <Field label="Questions par utilisateur et par jour" help="Garde le coût de l’IA sous contrôle, sans rendre l’application payante.">{(fid, d) => <input className="input input--num" id={fid} aria-describedby={d} inputMode="numeric" value={c.aiDailyQuota} onChange={(e) => setC({ ...c, aiDailyQuota: num(e.target.value) })} />}</Field>
-          <Field label="Fournisseur" help="Le modèle open source sera branché côté serveur.">{(fid, d) => <input className="input" id={fid} aria-describedby={d} maxLength={80} value={c.aiProvider} onChange={(e) => setC({ ...c, aiProvider: e.target.value })} />}</Field>
+          <Field label="Site public : questions par jour, tous visiteurs" help="Pocket AI sans compte, sur le site. 5 questions par heure et par visiteur en plus.">{(fid, d) => <input className="input input--num" id={fid} aria-describedby={d} inputMode="numeric" value={c.publicAiDailyLimit} onChange={(e) => setC({ ...c, publicAiDailyLimit: num(e.target.value) })} />}</Field>
+          <Field label="Fournisseur" help="Nom affiché ; le modèle se règle dans le fichier .env du serveur.">{(fid, d) => <input className="input" id={fid} aria-describedby={d} maxLength={80} value={c.aiProvider} onChange={(e) => setC({ ...c, aiProvider: e.target.value })} />}</Field>
         </div>
       </section>
       <section className="panel">
