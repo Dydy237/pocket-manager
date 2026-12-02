@@ -34,6 +34,9 @@ def chat(messages: list[dict]) -> str:
     except httpx.HTTPError as e:
         log.warning("Fournisseur IA injoignable : %s", type(e).__name__)
         raise AIUnavailable("Pocket AI ne répond pas pour le moment. Réessayez dans une minute.")
+    if r.status_code == 402:
+        log.error("Fournisseur IA : aucun abonnement ni budget d'API actif sur le compte (402)")
+        raise AIUnavailable("Pocket AI est momentanément indisponible.")
     if r.status_code in (401, 403):
         log.error("Clé d'API IA refusée par le fournisseur (%s)", r.status_code)
         raise AIUnavailable("Pocket AI est momentanément indisponible.")
