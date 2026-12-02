@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 $envFile = Join-Path (Split-Path $PSScriptRoot -Parent) ".env"
 if (-not (Test-Path $envFile)) { Write-Host "Fichier introuvable : $envFile" -ForegroundColor Red; exit 1 }
 
-$secure = Read-Host "Collez votre clé d'API Mistral (elle reste masquée), puis Entrée" -AsSecureString
+$secure = Read-Host "Collez votre clé d'API (Groq ou autre fournisseur, elle reste masquée), puis Entrée" -AsSecureString
 $key = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)).Trim().Trim('"').Trim("'")
 if ($key.Length -lt 20 -or $key -match '\s') { Write-Host "Cette clé semble incomplète. Rien n'a été modifié." -ForegroundColor Yellow; exit 1 }
 

@@ -244,3 +244,4 @@ AI_MODEL = env("AI_MODEL", "mistral-small-latest")
 AI_API_KEY = env("AI_API_KEY", "")
 AI_TIMEOUT = float(env("AI_TIMEOUT", "30"))
 AI_MAX_TOKENS = int(env("AI_MAX_TOKENS", "500"))
+AI_REASONING_EFFORT = env("AI_REASONING_EFFORT", "")  # « low » pour gpt-oss ; vide pour Mistral

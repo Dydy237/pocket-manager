@@ -24,11 +24,14 @@ def configured() -> bool:
 def chat(messages: list[dict]) -> str:
     if not configured():
         raise AIUnavailable("Pocket AI n’est pas encore configuré sur ce serveur.")
+    payload = {"model": settings.AI_MODEL, "messages": messages, "temperature": 0.2, "max_tokens": settings.AI_MAX_TOKENS}
+    if settings.AI_REASONING_EFFORT:  # modèles qui « réfléchissent » (gpt-oss…) : réflexion courte, la réponse garde sa place
+        payload["reasoning_effort"] = settings.AI_REASONING_EFFORT
     try:
         r = httpx.post(
             f"{settings.AI_BASE_URL.rstrip('/')}/chat/completions",
             headers={"Authorization": f"Bearer {settings.AI_API_KEY}", "Content-Type": "application/json"},
-            json={"model": settings.AI_MODEL, "messages": messages, "temperature": 0.2, "max_tokens": settings.AI_MAX_TOKENS},
+            json=payload,
             timeout=settings.AI_TIMEOUT,
         )
     except httpx.HTTPError as e:
