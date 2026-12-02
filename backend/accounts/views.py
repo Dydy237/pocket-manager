@@ -128,12 +128,15 @@ class VerifyEmailView(APIView):
                 .filter(token_hash=EmailVerificationToken.hash(s.validated_data["token"]))
                 .first()
             )
+            if tok is not None and tok.user.is_active and tok.user.is_email_verified:
+                # Lien d'un compte déjà activé (deuxième clic, ou e-mail plus ancien) : on le dit simplement.
+                return Response({"detail": "Votre compte est déjà activé. Vous pouvez vous connecter.", "code": "already_verified"})
             if tok is None or not tok.is_usable or not tok.user.is_active:
                 return invalid
             now = timezone.now()
-            tok.used_at = now
-            tok.save(update_fields=["used_at"])
             user = tok.user
+            # Le compte est activé : tous ses liens de vérification deviennent inutilisables.
+            EmailVerificationToken.objects.filter(user=user, used_at__isnull=True).update(used_at=now)
             first_time = not user.is_email_verified
             if first_time:
                 user.is_email_verified = True

@@ -155,3 +155,5 @@ select.input { appearance: none; padding-inline-end: var(--space-2xl); backgroun
 .done h2 { font-size: var(--text-title); max-width: none; }
 .done h2:focus-visible, .intro h1:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 .intro .btn--primary { width: auto; }
+/* Sous un lien non valable, le formulaire de renvoi s'affiche sans répéter le titre */
+[data-state="invalid"]:not([hidden]) + [data-state="resend"] > .intro { display: none; }

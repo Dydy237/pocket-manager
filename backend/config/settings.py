@@ -192,6 +192,8 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "PocketManager <no-reply@pocketmanager.local>")
+if not DEBUG and EMAIL_BACKEND.endswith(("DevMailboxBackend", "filebased.EmailBackend", "console.EmailBackend", "locmem.EmailBackend")):
+    raise ImproperlyConfigured("En production, les e-mails doivent vraiment partir : configurez EMAIL_BACKEND en SMTP.")
 
 # ---------------------------------------------------------------- CORS et CSRF
 

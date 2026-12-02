@@ -174,7 +174,7 @@ if (verifyBox) {
   const token = new URLSearchParams(location.hash.slice(1)).get('jeton')
   history.replaceState(null, '', location.pathname) // efface le jeton de la barre d'adresse et de l'historique
   const show = (id: string, text?: string) => {
-    document.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => (el.hidden = el.dataset.state !== id))
+    document.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => (el.hidden = !(el.dataset.state === id || (id === 'invalid' && el.dataset.state === 'resend'))))
     const el = document.querySelector<HTMLElement>(`[data-state="${id}"]`)
     if (el && text) {
       const p = el.querySelector('[data-detail]')
@@ -192,8 +192,18 @@ if (verifyBox) {
     })
       .then(async (r) => {
         const data = (await r.json().catch(() => ({}))) as { detail?: string }
-        show(r.ok ? 'ok' : 'invalid', data.detail)
+        if (r.ok) return show('ok', data.detail)
+        // Titre selon la vraie cause : un lien abîmé n'est pas un serveur indisponible.
+        const title = r.status === 429 ? 'Trop de tentatives' : r.status >= 500 ? 'Service indisponible' : 'Lien non valable'
+        const h1 = document.querySelector<HTMLElement>('[data-state="invalid"] h1')
+        if (h1) h1.textContent = title
+        show('invalid', data.detail)
+        document.querySelector<HTMLElement>('[data-state="resend"]')!.hidden = r.status === 429
       })
-      .catch(() => show('invalid', 'Pas de connexion au serveur. Vérifiez votre réseau, puis rouvrez le lien.'))
+      .catch(() => {
+        const h1 = document.querySelector<HTMLElement>('[data-state="invalid"] h1')
+        if (h1) h1.textContent = 'Serveur injoignable'
+        show('invalid', 'Le serveur ne répond pas. Vérifiez votre connexion, puis rouvrez le lien depuis l’e-mail.')
+      })
   }
 }

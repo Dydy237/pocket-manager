@@ -92,16 +92,36 @@ class HappyPathTests(AuthBase):
         self.assertEqual(out.status_code, 204)
         self.assertEqual(self.c.post("/api/v1/auth/refresh/", **APP).status_code, 401)
 
-    def test_resend_verification(self):
+    def test_resend_keeps_recent_links_valid(self):
+        # Cas réel : on demande un nouvel e-mail, puis on clique le lien du premier. Ça doit marcher.
         self.register()
         first = token_from_mail(mail.outbox[0])
         r = self.c.post("/api/v1/auth/resend-verification/", {"email": "awa@exemple.com"}, format="json")
         self.assertEqual(r.status_code, 200)
         second = token_from_mail(mail.outbox[-1])
         self.assertNotEqual(first, second)
-        # l'ancien lien ne marche plus
-        self.assertEqual(self.c.post("/api/v1/auth/verify-email/", {"token": first}, format="json").status_code, 400)
-        self.assertEqual(self.c.post("/api/v1/auth/verify-email/", {"token": second}, format="json").status_code, 200)
+        self.assertEqual(self.c.post("/api/v1/auth/verify-email/", {"token": first}, format="json").status_code, 200)
+        self.assertTrue(User.objects.get().is_email_verified)
+        # l'autre lien répond « déjà activé », sans erreur
+        again = self.c.post("/api/v1/auth/verify-email/", {"token": second}, format="json")
+        self.assertEqual((again.status_code, again.data["code"]), (200, "already_verified"))
+
+    def test_only_three_most_recent_links_stay_valid(self):
+        self.register()
+        tokens = [token_from_mail(mail.outbox[0])]
+        for _ in range(3):
+            self.c.post("/api/v1/auth/resend-verification/", {"email": "awa@exemple.com"}, format="json")
+            tokens.append(token_from_mail(mail.outbox[-1]))
+        self.assertEqual(self.c.post("/api/v1/auth/verify-email/", {"token": tokens[0]}, format="json").status_code, 400)
+        self.assertEqual(self.c.post("/api/v1/auth/verify-email/", {"token": tokens[1]}, format="json").status_code, 200)
+
+    def test_second_click_says_already_verified(self):
+        self.register()
+        tok = token_from_mail(mail.outbox[0])
+        self.c.post("/api/v1/auth/verify-email/", {"token": tok}, format="json")
+        r = self.c.post("/api/v1/auth/verify-email/", {"token": tok}, format="json")
+        self.assertEqual((r.status_code, r.data["code"]), (200, "already_verified"))
+        self.assertEqual(sum("activé" in m.subject for m in mail.outbox), 1)  # un seul e-mail d'activation
 
 
 # ---------------------------------------------------------------- Sécurité
@@ -149,10 +169,26 @@ class VerificationTokenTests(AuthBase):
         self.assertNotIn("access", r.data)
 
     def test_token_single_use(self):
+        # Après usage, le jeton n'active plus rien : il ne peut servir à réactiver un compte désactivé.
         self.register()
         tok = token_from_mail(mail.outbox[0])
         self.assertEqual(self.c.post("/api/v1/auth/verify-email/", {"token": tok}, format="json").status_code, 200)
+        User.objects.update(is_email_verified=False)
         self.assertEqual(self.c.post("/api/v1/auth/verify-email/", {"token": tok}, format="json").status_code, 400)
+        self.assertFalse(User.objects.get().is_email_verified)
+
+    def test_dev_mailbox_writes_clickable_link(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as d, self.settings(EMAIL_BACKEND="accounts.mail_dev.DevMailboxBackend", EMAIL_FILE_PATH=d):
+            self.register(email="dev@exemple.com")
+            files = list(Path(d).glob("*.html"))
+            self.assertEqual(len(files), 1)
+            content = files[0].read_text(encoding="utf-8")
+            self.assertNotIn("=3D", content)  # le défaut d'origine : lien abîmé par l'encodage
+            tok = re.search(r"#jeton=([A-Za-z0-9_\-]+)", content).group(1)
+            self.assertEqual(self.c.post("/api/v1/auth/verify-email/", {"token": tok}, format="json").status_code, 200)
 
     def test_token_expires(self):
         self.register()

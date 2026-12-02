@@ -90,13 +90,17 @@ class EmailVerificationToken(models.Model):
     def hash(raw: str) -> str:
         return hashlib.sha256(raw.encode()).hexdigest()
 
+    MAX_ACTIVE = 3  # les liens des derniers e-mails restent valables : cliquer un e-mail plus ancien marche aussi
+
     @classmethod
     def issue(cls, user) -> str:
-        """Invalide les anciens jetons de l'utilisateur et en crée un nouveau. Renvoie le jeton en clair, une seule fois."""
+        """Crée un nouveau jeton et renvoie sa valeur en clair, une seule fois.
+        Les 3 jetons les plus récents restent utilisables ; les plus anciens sont retirés."""
         now = timezone.now()
-        cls.objects.filter(user=user, used_at__isnull=True).update(used_at=now)
         raw = secrets.token_urlsafe(32)
         cls.objects.create(user=user, token_hash=cls.hash(raw), expires_at=now + timedelta(hours=settings.EMAIL_VERIFICATION_HOURS))
+        keep = cls.objects.filter(user=user, used_at__isnull=True).order_by("-created_at").values_list("id", flat=True)[: cls.MAX_ACTIVE]
+        cls.objects.filter(user=user, used_at__isnull=True).exclude(id__in=list(keep)).update(used_at=now)
         return raw
 
     @property
