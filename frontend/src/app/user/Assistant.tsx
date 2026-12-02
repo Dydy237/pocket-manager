@@ -14,7 +14,7 @@ type Msg = { role: 'user' | 'assistant' | 'note'; content: string }
 const SUGGESTIONS = ['Combien ai-je dépensé ce mois-ci ?', 'Quelle est ma plus grosse catégorie de dépenses ?', 'Combien puis-je économiser ce mois-ci ?', 'Aide-moi à construire un budget de 100 000 FCFA']
 
 export function Assistant() {
-  const { user, admin } = useStore()
+  const { user } = useStore()
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
@@ -54,7 +54,7 @@ export function Assistant() {
 
   return (
     <>
-      <PageHead title="Pocket AI" lead={`Jusqu’à ${admin.config.aiDailyQuota} questions par jour. Il répond avec vos chiffres et ne remplace pas un conseiller financier.`} />
+      <PageHead title="Pocket AI" lead={`Jusqu’à ${user.config.aiDailyQuota} questions par jour. Il répond avec vos chiffres et ne remplace pas un conseiller financier.`} />
       <div className="assistant">
         <section className="chat panel" aria-label="Conversation">
           <ol className="chatlog" role="log" aria-live="polite">

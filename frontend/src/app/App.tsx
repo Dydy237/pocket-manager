@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { StoreProvider } from './store'
+import { StoreProvider, useStore } from './store'
 import { useRoute, type Route } from './router'
 import { Shell, useUnread, type NavItem } from './Shell'
 import { Dashboard } from './user/Dashboard'
@@ -44,9 +44,12 @@ const ADMIN: Record<string, Page> = {
 function Router() {
   const route = useRoute()
   const unread = useUnread()
-  const isAdmin = route.path === '/admin' || route.path.startsWith('/admin/')
+  const { user } = useStore()
+  const wantsAdmin = route.path === '/admin' || route.path.startsWith('/admin/')
+  // Un utilisateur ordinaire n'entre jamais dans l'espace administrateur (le serveur refuse aussi : 403).
+  const isAdmin = wantsAdmin && user.profile.isStaff
   const pages = isAdmin ? ADMIN : USER
-  const page = pages[route.path]
+  const page = wantsAdmin && !isAdmin ? undefined : pages[route.path]
   const nav: NavItem[] = Object.entries(pages).map(([path, p]) => ({ path, label: p.label, badge: path === '/notifications' ? unread : undefined }))
 
   useEffect(() => {

@@ -49,12 +49,19 @@ class LoginSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    """Seuls le nom et la devise sont modifiables : impossible de se donner is_staff ou de changer d'e-mail par ici."""
+    """Seuls le nom, la devise, le thème et le rappel sont modifiables : impossible de se donner is_staff
+    ou de changer d'e-mail par ici."""
+
+    avatar = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "name", "currency", "is_email_verified", "date_joined"]
-        read_only_fields = ["id", "email", "is_email_verified", "date_joined"]
+        fields = ["id", "email", "name", "currency", "theme", "remind_entry", "is_email_verified", "is_staff", "date_joined", "avatar"]
+        read_only_fields = ["id", "email", "is_email_verified", "is_staff", "date_joined", "avatar"]
+
+    def get_avatar(self, obj):
+        a = getattr(obj, "avatar", None)
+        return f"/api/v1/avatars/{a.id}/" if a else None
 
     def validate_name(self, value):
         value = value.strip()

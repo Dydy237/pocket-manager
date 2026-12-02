@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
-import { catName, deleteTransaction, setTransactionStatus, setTransferStatus, walletName } from '../engine'
+import { cmd } from '../commands'
+import { catName, walletName } from '../engine'
 import type { Transaction } from '../types'
 import { dateShort, downloadCSV, fmt, time } from '../money'
 import { setQuery, type Route } from '../router'
@@ -10,7 +11,7 @@ import { TxForm } from './TxForm'
 const PATH = '/transactions'
 
 export function Transactions({ route }: { route: Route }) {
-  const { user, run, say } = useStore()
+  const { user, act, say } = useStore()
   const q = route.query
   const adding = q.get('ajouter') === '1'
   const [editing, setEditing] = useState<Transaction | null>(null)
@@ -47,9 +48,9 @@ export function Transactions({ route }: { route: Route }) {
     say(`${rows.length} opérations exportées en CSV.`)
   }
 
-  const toggle = (t: Transaction) => {
+  const toggle = async (t: Transaction) => {
     const next = t.status === 'valid' ? 'cancelled' : 'valid'
-    setErr(run((s) => setTransactionStatus(s, t.id, next), next === 'cancelled' ? 'Opération annulée. Elle ne compte plus dans les calculs.' : 'Opération rétablie.'))
+    setErr(await act(() => cmd.setTransactionStatus(t.id, next), next === 'cancelled' ? 'Opération annulée. Elle ne compte plus dans les calculs.' : 'Opération rétablie.'))
   }
 
   return (
@@ -154,7 +155,7 @@ export function Transactions({ route }: { route: Route }) {
                   <td>{walletName(user, t.toId)}</td>
                   <td className="r num">{fmt(t.amount)}</td>
                   <td className="actions">
-                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => setErr(run((s) => setTransferStatus(s, t.id, t.status === 'valid' ? 'cancelled' : 'valid'), t.status === 'valid' ? 'Transfert annulé, les deux mouvements ensemble.' : 'Transfert rétabli.'))}>
+                    <button type="button" className="btn btn--ghost btn--sm" onClick={async () => setErr(await act(() => cmd.setTransferStatus(t.id, t.status === 'valid' ? 'cancelled' : 'valid'), t.status === 'valid' ? 'Transfert annulé, les deux mouvements ensemble.' : 'Transfert rétabli.'))}>
                       {t.status === 'valid' ? 'Annuler' : 'Rétablir'}
                     </button>
                   </td>
@@ -174,7 +175,7 @@ export function Transactions({ route }: { route: Route }) {
           <div className="form">
             <p>« {confirmDel.description} », <Amount n={confirmDel.amount} kind={confirmDel.kind} unit="FCFA" />. Elle disparaît de l’historique et des calculs. Pour la garder en trace, choisissez plutôt « Annuler ».</p>
             <div className="form__actions">
-              <button type="button" className="btn btn--danger" onClick={() => { setErr(run((s) => deleteTransaction(s, confirmDel.id), 'Opération supprimée.')); setConfirmDel(null) }}>Supprimer définitivement</button>
+              <button type="button" className="btn btn--danger" onClick={async () => { setErr(await act(() => cmd.deleteTransaction(confirmDel.id), 'Opération supprimée.')); setConfirmDel(null) }}>Supprimer définitivement</button>
               <button type="button" className="btn btn--quiet" onClick={() => setConfirmDel(null)}>Garder</button>
             </div>
           </div>

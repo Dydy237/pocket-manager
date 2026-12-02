@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { activeWallets, addTransfer, addWallet, archiveWallet, balanceOf, renameWallet, totalBalance } from '../engine'
+import { cmd } from '../commands'
+import { activeWallets, balanceOf, totalBalance } from '../engine'
 import type { Wallet, WalletType } from '../types'
 import { fmt, parseAmount, toLocalInput } from '../money'
 import { Amount, Dialog, Field, FormError, PageHead } from '../ui'
@@ -15,7 +16,7 @@ const TYPES: [WalletType, string][] = [
 const typeLabel = (t: WalletType) => TYPES.find(([k]) => k === t)?.[1] ?? t
 
 export function Wallets() {
-  const { user, run } = useStore()
+  const { user, act } = useStore()
   const [creating, setCreating] = useState(false)
   const [moving, setMoving] = useState(false)
   const [renaming, setRenaming] = useState<Wallet | null>(null)
@@ -49,7 +50,7 @@ export function Wallets() {
               <div className="wallet__actions">
                 <a className="btn btn--ghost btn--sm" href={`#/transactions?pf=${w.id}`}>Opérations</a>
                 <button type="button" className="btn btn--ghost btn--sm" onClick={() => setRenaming(w)}>Renommer</button>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setErr(run((s) => archiveWallet(s, w.id, true), `« ${w.name} » archivé.`))}>Archiver</button>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={async () => setErr(await act(() => cmd.archiveWallet(w.id, true), `« ${w.name} » archivé.`))}>Archiver</button>
               </div>
             </li>
           )
@@ -63,7 +64,7 @@ export function Wallets() {
             {archived.map((w) => (
               <li key={w.id}>
                 <span>{w.name}</span>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setErr(run((s) => archiveWallet(s, w.id, false), `« ${w.name} » réactivé.`))}>Réactiver</button>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={async () => setErr(await act(() => cmd.archiveWallet(w.id, false), `« ${w.name} » réactivé.`))}>Réactiver</button>
               </li>
             ))}
           </ul>
@@ -84,7 +85,7 @@ export function Wallets() {
 }
 
 function NewWallet({ onDone }: { onDone: () => void }) {
-  const { run } = useStore()
+  const { act } = useStore()
   const [type, setType] = useState<WalletType>('cash')
   const [name, setName] = useState('Espèces')
   const [initial, setInitial] = useState('')
@@ -93,11 +94,11 @@ function NewWallet({ onDone }: { onDone: () => void }) {
     <form
       className="form"
       noValidate
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault()
         const n = initial.trim() === '' || initial.trim() === '0' ? 0 : parseAmount(initial)
         if (n === null) return setErr('Le solde initial doit être un nombre entier, par exemple 15000.')
-        const msg = run((s) => addWallet(s, { name, type, initial: n }), `Portefeuille « ${name.trim()} » créé.`)
+        const msg = await act(() => cmd.addWallet({ name, type, initial: n }), `Portefeuille « ${name.trim()} » créé.`)
         setErr(msg)
         if (!msg) onDone()
       }}
@@ -123,11 +124,11 @@ function NewWallet({ onDone }: { onDone: () => void }) {
 }
 
 function Rename({ w, onDone }: { w: Wallet; onDone: () => void }) {
-  const { run } = useStore()
+  const { act } = useStore()
   const [name, setName] = useState(w.name)
   const [err, setErr] = useState<string | null>(null)
   return (
-    <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); const m = run((s) => renameWallet(s, w.id, name), 'Portefeuille renommé.'); setErr(m); if (!m) onDone() }}>
+    <form className="form" noValidate onSubmit={async (e) => { e.preventDefault(); const m = await act(() => cmd.renameWallet(w.id, name), 'Portefeuille renommé.'); setErr(m); if (!m) onDone() }}>
       <Field label="Nom">{(id) => <input className="input" id={id} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} autoFocus />}</Field>
       <FormError msg={err} />
       <div className="form__actions">
@@ -139,7 +140,7 @@ function Rename({ w, onDone }: { w: Wallet; onDone: () => void }) {
 }
 
 export function TransferForm({ onDone }: { onDone: () => void }) {
-  const { user, run } = useStore()
+  const { user, act } = useStore()
   const ws = activeWallets(user)
   const [fromId, setFrom] = useState(ws[0]?.id ?? '')
   const [toId, setTo] = useState(ws[1]?.id ?? '')
@@ -151,11 +152,11 @@ export function TransferForm({ onDone }: { onDone: () => void }) {
     <form
       className="form"
       noValidate
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault()
         const n = parseAmount(amount)
         if (!n) return setErr('Indiquez un montant entier, par exemple 5000.')
-        const msg = run((s) => addTransfer(s, { fromId, toId, amount: n, date: new Date(date).toISOString(), note }), 'Transfert enregistré. Votre solde total ne change pas.')
+        const msg = await act(() => cmd.addTransfer({ fromId, toId, amount: n, date: new Date(date).toISOString(), note }), 'Transfert enregistré. Votre solde total ne change pas.')
         setErr(msg)
         if (!msg) onDone()
       }}

@@ -84,7 +84,6 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
         form.querySelector<Field>('[aria-invalid="true"]')?.focus()
       }
       if (r.ok && form.dataset.next) {
-        if (data.access) sessionStorage.setItem('pm_session', '1')
         location.assign(form.dataset.next)
         return
       }

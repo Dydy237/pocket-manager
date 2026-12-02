@@ -146,6 +146,8 @@ REST_FRAMEWORK = {
         "auth_register": env("THROTTLE_REGISTER", "5/hour"),
         "auth_email": env("THROTTLE_EMAIL", "5/hour"),
         "auth_verify": env("THROTTLE_VERIFY", "20/hour"),
+        "writes": env("THROTTLE_WRITES", "120/min"),
+        "avatar": env("THROTTLE_AVATAR", "10/hour"),
     },
     "EXCEPTION_HANDLER": "accounts.errors.exception_handler",
     "UNAUTHENTICATED_USER": None,
@@ -217,7 +219,8 @@ SECURE_HSTS_PRELOAD = not DEBUG
 if NUM_PROXIES:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024  # 1 Mo par requête : l'API n'accepte que du JSON court
+DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024  # 1 Mo par requête JSON
+FILE_UPLOAD_MAX_MEMORY_SIZE = 4 * 1024 * 1024  # photo de profil : 3 Mo acceptés, contrôlés dans la vue
 
 # ---------------------------------------------------------------- Journaux (sans données financières ni secrets)
 

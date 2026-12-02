@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <script>document.documentElement.classList.add('js'); try { const t = JSON.parse(localStorage.getItem('pocketmanager.demo.user.v1') || '{}').profile?.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.mode = t } catch {}</script>
+    <script>document.documentElement.classList.add('js'); try { const t = localStorage.getItem('pm_theme'); localStorage.removeItem('pocketmanager.demo.user.v1'); localStorage.removeItem('pocketmanager.demo.admin.v1'); if (t === 'light' || t === 'dark') document.documentElement.dataset.mode = t } catch {}</script>
   </head>
   <body>
     <div id="root">

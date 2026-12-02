@@ -1,6 +1,7 @@
 from django.urls import path
 
-from . import views
+from . import admin_api as a
+from . import avatar, views
 
 urlpatterns = [
     path("register/", views.RegisterView.as_view(), name="register"),
@@ -10,4 +11,18 @@ urlpatterns = [
     path("refresh/", views.RefreshView.as_view(), name="refresh"),
     path("logout/", views.LogoutView.as_view(), name="logout"),
     path("me/", views.MeView.as_view(), name="me"),
+    path("me/avatar/", avatar.AvatarUpload.as_view(), name="avatar-upload"),
+    path("password/", views.PasswordChangeView.as_view(), name="password-change"),
+]
+
+admin_urlpatterns = [
+    path("overview/", a.Overview.as_view()),
+    path("users/", a.Users.as_view()),
+    path("users/<str:pk>/status/", a.UserStatus.as_view()),
+    path("users/<str:pk>/resend-verification/", a.UserResend.as_view()),
+    path("activity/", a.Activity.as_view()),
+    path("audit/", a.Audit.as_view()),
+    path("categories/", a.SystemCategories.as_view()),
+    path("categories/<str:pk>/", a.SystemCategoryDetail.as_view()),
+    path("config/", a.Config.as_view()),
 ]

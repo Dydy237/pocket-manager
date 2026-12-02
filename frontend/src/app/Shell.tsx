@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useStore } from './store'
 import { notices } from './engine'
+import { cmd } from './commands'
+import { api } from './api'
 
 /** Mode réellement affiché : le choix de l'utilisateur, ou celui du téléphone. */
 function useMode(): 'light' | 'dark' {
@@ -17,7 +19,7 @@ function useMode(): 'light' | 'dark' {
 }
 
 function ThemeToggle({ compact }: { compact?: boolean }) {
-  const { run } = useStore()
+  const { act } = useStore()
   const mode = useMode()
   const next = mode === 'dark' ? 'light' : 'dark'
   return (
@@ -25,7 +27,7 @@ function ThemeToggle({ compact }: { compact?: boolean }) {
       type="button"
       className={`btn btn--ghost btn--sm theme-toggle${compact ? ' theme-toggle--compact' : ''}`}
       aria-label={next === 'dark' ? 'Passer en mode nuit' : 'Passer en mode clair'}
-      onClick={() => run((s) => ({ ...s, profile: { ...s.profile, theme: next } }))}
+      onClick={() => void act(() => cmd.updateProfile({ theme: next }))}
     >
       {next === 'dark' ? (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
@@ -40,6 +42,39 @@ function ThemeToggle({ compact }: { compact?: boolean }) {
 function Logo({ size }: { size: number }) {
   const mode = useMode()
   return <img src={mode === 'dark' ? '/logo.svg' : '/logo-light.svg'} width={size} height={size} alt="" />
+}
+
+/** Photo de profil, ou les initiales sur une pastille. */
+export function Avatar({ size = 40 }: { size?: number }) {
+  const { user } = useStore()
+  const [broken, setBroken] = useState(false)
+  const initials = user.profile.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?'
+  useEffect(() => setBroken(false), [user.profile.avatar])
+  return user.profile.avatar && !broken ? (
+    <img className="avatar" src={user.profile.avatar} width={size} height={size} alt="" onError={() => setBroken(true)} />
+  ) : (
+    <span className="avatar avatar--initials" style={{ width: size, height: size }} aria-hidden="true">{initials}</span>
+  )
+}
+
+function LogoutButton({ compact }: { compact?: boolean }) {
+  const [busy, setBusy] = useState(false)
+  return (
+    <button
+      type="button"
+      className={`btn btn--ghost btn--sm logout${compact ? ' theme-toggle--compact' : ''}`}
+      aria-label={compact ? 'Se déconnecter' : undefined}
+      disabled={busy}
+      aria-busy={busy}
+      onClick={() => {
+        setBusy(true)
+        void api.logout()
+      }}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>
+      {!compact && <span>Se déconnecter</span>}
+    </button>
+  )
 }
 
 export interface NavItem {
@@ -79,16 +114,16 @@ export function Shell({ space, nav, current, children }: { space: 'user' | 'admi
           </ul>
         </nav>
         <div className="side__foot">
-          {space === 'user' ? (
-            <>
-              <p className="side__who">{user.profile.name}</p>
-              <a href="#/admin">Espace administrateur</a>
-            </>
-          ) : (
-            <a href="#/">Revenir à mon espace</a>
-          )}
-          <a href="/">Site PocketManager</a>
+          <a className="who" href="#/parametres">
+            <Avatar size={40} />
+            <span className="who__text">
+              <span className="who__name">{user.profile.name}</span>
+              <span className="who__mail">{user.profile.email}</span>
+            </span>
+          </a>
+          {user.profile.isStaff && (space === 'user' ? <a href="#/admin">Espace administrateur</a> : <a href="#/">Revenir à mon espace</a>)}
           <ThemeToggle />
+          <LogoutButton />
         </div>
       </aside>
 
@@ -103,10 +138,13 @@ export function Shell({ space, nav, current, children }: { space: 'user' | 'admi
           </a>
           <ThemeToggle compact />
           {space === 'user' && (
-            <a className="btn btn--primary btn--sm" href="#/transactions?ajouter=1">
-              Nouvelle opération
+            <a className="btn btn--primary btn--sm" href="#/transactions?ajouter=1" aria-label="Nouvelle opération">
+              Ajouter
             </a>
           )}
+          <a className="topbar__me" href="#/parametres" aria-label="Mon profil">
+            <Avatar size={32} />
+          </a>
         </div>
         <main id="contenu" tabIndex={-1} className="content">
           {children}
@@ -121,6 +159,6 @@ export function Shell({ space, nav, current, children }: { space: 'user' | 'admi
 }
 
 export function useUnread() {
-  const { user, admin } = useStore()
-  return notices(user, admin.config.thresholds).filter((n) => !user.readNotifications.includes(n.id)).length
+  const { user } = useStore()
+  return notices(user, user.config.thresholds).filter((n) => !user.readNotifications.includes(n.id)).length
 }

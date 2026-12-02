@@ -1,4 +1,5 @@
 import { useStore } from '../store'
+import { cmd } from '../commands'
 import { notices } from '../engine'
 import { dateShort } from '../money'
 import { Empty, PageHead } from '../ui'
@@ -6,11 +7,11 @@ import { Empty, PageHead } from '../ui'
 const KIND = { budget: 'Budget', due: 'Échéance', overdue: 'Échéance passée', goal: 'Objectif', entry: 'Rappel' } as const
 
 export function Notifications() {
-  const { user, admin, run } = useStore()
-  const list = notices(user, admin.config.thresholds)
+  const { user, act } = useStore()
+  const list = notices(user, user.config.thresholds)
   const unread = list.filter((n) => !user.readNotifications.includes(n.id))
-  const markAll = () => run((s) => ({ ...s, readNotifications: [...new Set([...s.readNotifications, ...list.map((n) => n.id)])] }), 'Tout est marqué comme lu.')
-  const mark = (id: string) => run((s) => ({ ...s, readNotifications: [...s.readNotifications, id] }))
+  const markAll = () => void act(() => cmd.markRead(list.map((n) => n.id)), 'Tout est marqué comme lu.')
+  const mark = (id: string) => void act(() => cmd.markRead([id]))
 
   return (
     <>

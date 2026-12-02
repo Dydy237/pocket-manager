@@ -3,6 +3,9 @@ from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
 
+from accounts.avatar import AvatarImage
+from accounts.urls import admin_urlpatterns
+
 
 def health(_request):
     return JsonResponse({"status": "ok"})
@@ -11,6 +14,9 @@ def health(_request):
 urlpatterns = [
     path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/health/", health),
+    path("api/v1/avatars/<str:pk>/", AvatarImage.as_view()),
+    path("api/v1/admin/", include(admin_urlpatterns)),
+    path("api/v1/", include("finance.urls")),
 ]
 
 # L'administration Django n'est exposée qu'en développement, sous une adresse non devinable en production.

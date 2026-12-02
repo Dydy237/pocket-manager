@@ -21,6 +21,8 @@ export interface Category {
   name: string
   kind: TxKind
   system: boolean // catégorie par défaut, gérée par l'administrateur
+  locked?: boolean // réservée aux dettes et créances
+  code?: string
 }
 
 export interface Transaction {
@@ -94,10 +96,13 @@ export interface Profile {
   currency: 'XAF' | 'XOF' | 'EUR' | 'USD'
   theme: 'system' | 'light' | 'dark'
   remindEntry: boolean
+  avatar: string | null
+  isStaff: boolean
 }
 
 export interface UserState {
   version: 1
+  config: { thresholds: [number, number, number]; aiDailyQuota: number }
   profile: Profile
   wallets: Wallet[]
   categories: Category[]
@@ -117,31 +122,24 @@ export interface AdminUser {
   id: ID
   email: string
   createdAt: string
-  lastSeen: string
+  lastSeen: string | null
   status: 'active' | 'suspended' | 'unverified'
-  aiToday: number
+  isStaff: boolean
 }
 
 export interface AuditEntry {
-  id: ID
+  id: number
   at: string
   actor: string
   action: string
+  kind: string
   target: string
 }
 
 export interface AdminConfig {
-  aiDailyQuota: number
   thresholds: [number, number, number]
+  aiDailyQuota: number
+  aiProvider: string
   registrationOpen: boolean
   maintenance: boolean
-  aiProvider: string
-}
-
-export interface AdminState {
-  users: AdminUser[]
-  audit: AuditEntry[]
-  config: AdminConfig
-  aiDaily: { day: string; requests: number; errors: number }[]
-  signupsDaily: { day: string; count: number }[]
 }

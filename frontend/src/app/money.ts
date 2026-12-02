@@ -50,8 +50,10 @@ export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now(
 
 export function downloadCSV(name: string, rows: (string | number)[][]) {
   const esc = (v: string | number) => {
-    const s = String(v)
-    return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+    let s = String(v)
+    // Injection de formule : un texte saisi commençant par = + - @ serait exécuté par Excel. On le neutralise.
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`
+    return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
   // Point-virgule et BOM : s'ouvre correctement dans Excel en français.
   const csv = '﻿' + rows.map((r) => r.map(esc).join(';')).join('\r\n')

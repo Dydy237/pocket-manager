@@ -27,7 +27,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from . import emails
-from .models import EmailVerificationToken, SecurityEvent, User
+from .models import EmailVerificationToken, PlatformConfig, SecurityEvent, User
 from .serializers import EmailSerializer, LoginSerializer, RegisterSerializer, TokenSerializer, UserSerializer
 
 log = logging.getLogger("pocketmanager.security")
@@ -41,8 +41,8 @@ def client_ip(request):
     return BaseThrottle().get_ident(request)
 
 
-def record(kind, request, user=None):
-    SecurityEvent.objects.create(kind=kind, user=user, ip=client_ip(request))
+def record(kind, request, user=None, detail=""):
+    SecurityEvent.objects.create(kind=kind, user=user, ip=client_ip(request), detail=detail[:200])
 
 
 class LoginEmailThrottle(SimpleRateThrottle):
@@ -91,6 +91,8 @@ class RegisterView(APIView):
     throttle_scope = "auth_register"
 
     def post(self, request):
+        if not PlatformConfig.get().registration_open:
+            return Response({"detail": "Les inscriptions sont fermées pour le moment. Revenez bientôt.", "code": "registration_closed"}, status=status.HTTP_403_FORBIDDEN)
         s = RegisterSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         data = s.validated_data
@@ -267,12 +269,56 @@ class LogoutView(APIView):
 
 class MeView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "writes"
 
     def get(self, request):
         return Response(UserSerializer(request.user).data)
 
     def patch(self, request):
-        s = UserSerializer(request.user, data=request.data, partial=True)
+        s = UserSerializer(request.user, data=request.data, partial=True)  # seuls les champs modifiables passent
         s.is_valid(raise_exception=True)
         s.save()
         return Response(s.data)
+
+    def delete(self, request):
+        """Suppression définitive du compte et de toutes ses données. Le mot de passe est exigé."""
+        if not request.user.check_password(str(request.data.get("password", ""))):
+            return Response({"detail": "Mot de passe incorrect.", "code": "invalid_password"}, status=status.HTTP_400_BAD_REQUEST)
+        from finance.models import Transaction, Transfer
+
+        with transaction.atomic():
+            revoke_all(request.user)
+            # les opérations d'abord (elles protègent les portefeuilles), puis le compte et tout le reste en cascade
+            Transaction.objects.filter(user=request.user).delete()
+            Transfer.objects.filter(user=request.user).delete()
+            request.user.delete()
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        clear_refresh_cookie(response)
+        return response
+
+
+class PasswordChangeView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_login"
+
+    def post(self, request):
+        user = request.user
+        current = str(request.data.get("current_password", ""))
+        new = str(request.data.get("new_password", ""))
+        if not user.check_password(current):
+            return Response({"detail": "Mot de passe actuel incorrect.", "code": "invalid_password"}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            from django.contrib.auth import password_validation
+
+            password_validation.validate_password(new, user=user)
+        except Exception as e:
+            return Response({"detail": " ".join(getattr(e, "messages", [str(e)])), "code": "invalid"}, status=status.HTTP_400_BAD_REQUEST)
+        user.set_password(new)
+        user.save(update_fields=["password"])
+        revoke_all(user)  # les autres appareils sont déconnectés
+        refresh = RefreshToken.for_user(user)
+        response = Response({"detail": "Mot de passe changé. Vos autres appareils ont été déconnectés.", "access": str(refresh.access_token)})
+        set_refresh_cookie(response, refresh)
+        return response

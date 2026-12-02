@@ -1,9 +1,12 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { allocated, activeWallets, balanceOf, budgetUsage, byCategory, catName, debtRemaining, goalSaved, monthlySeries, periodOf, sums, totalBalance, unallocated, walletName, type Period } from '../engine'
 import { dateShort, fmt, shiftMonth, thisMonth, time } from '../money'
 import { setQuery, type Route } from '../router'
-import { Amount, Meter, PageHead, Seg } from '../ui'
+import { Amount, Field, FormError, Meter, PageHead, Seg } from '../ui'
+import { cmd } from '../commands'
+import { parseAmount } from '../money'
+import type { WalletType } from '../types'
 import { CatBars, MonthBars } from '../charts'
 
 type Key = 'today' | 'week' | 'month' | 'year' | 'custom'
@@ -20,6 +23,8 @@ export function Dashboard({ route }: { route: Route }) {
   const debts = user.debts.filter((d) => d.kind === 'debt').reduce((a, d) => a + debtRemaining(user, d), 0)
   const recv = user.debts.filter((d) => d.kind === 'receivable').reduce((a, d) => a + debtRemaining(user, d), 0)
   const recent = user.transactions.filter((t) => t.status === 'valid').slice(0, 6)
+
+  if (user.wallets.length === 0) return <FirstWallet />
 
   const go = (patch: Record<string, string | undefined>) => setQuery('/', { periode: key, du: route.query.get('du') ?? undefined, au: route.query.get('au') ?? undefined, ...patch })
 
@@ -146,5 +151,49 @@ export function Dashboard({ route }: { route: Route }) {
         </table>
       </section>
     </>
+  )
+}
+
+const FIRST: [WalletType, string][] = [['cash', 'Espèces'], ['orange', 'Orange Money'], ['mtn', 'MTN MoMo'], ['bank', 'Compte bancaire']]
+
+/** Premier passage : l'espace est vide, on commence par le premier portefeuille. */
+function FirstWallet() {
+  const { user, act } = useStore()
+  const [type, setType] = useState<WalletType>('cash')
+  const [initial, setInitial] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const first = user.profile.name.split(/\s+/)[0]
+  return (
+    <div className="welcome">
+      <PageHead title={`Bienvenue, ${first}`} lead="Commencez par le portefeuille où se trouve votre argent aujourd’hui." />
+      <form
+        className="panel form welcome__form"
+        noValidate
+        onSubmit={async (e) => {
+          e.preventDefault()
+          const n = initial.trim() === '' || initial.trim() === '0' ? 0 : parseAmount(initial)
+          if (n === null) return setErr('Indiquez un montant entier, par exemple 15000.')
+          const name = FIRST.find(([k]) => k === type)![1]
+          setErr(await act(() => cmd.addWallet({ name, type, initial: n }), `Portefeuille « ${name} » créé.`))
+        }}
+      >
+        <fieldset className="chips-field">
+          <legend>Le portefeuille</legend>
+          <div className="chips">
+            {FIRST.map(([k, l]) => (
+              <label key={k} className="chip">
+                <input type="radio" name="wtype" checked={type === k} onChange={() => setType(k)} />
+                <span>{l}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Field label="Son solde aujourd’hui (FCFA)" help="Comptez ce que vous avez vraiment, au franc près. Vous pourrez ajouter d’autres portefeuilles ensuite.">
+          {(fid, d) => <input className="input input--num" id={fid} aria-describedby={d} inputMode="numeric" value={initial} placeholder="0" onChange={(e) => setInitial(e.target.value)} />}
+        </Field>
+        <FormError msg={err} />
+        <div className="form__actions"><button className="btn btn--primary" type="submit">Créer mon premier portefeuille</button></div>
+      </form>
+    </div>
   )
 }

@@ -1,107 +1,120 @@
-// État de l'application, gardé sur cet appareil (localStorage) tant que l'API n'est pas branchée.
-// Pour brancher le backend : remplacer load/save par des appels à /api/v1/…,
-// les règles de engine.ts restent la référence des contrôles côté serveur.
+// État de l'application, chargé depuis l'API. Le serveur fait foi :
+// après chaque modification, on relit l'état complet (GET /state/), sans rien supposer côté navigateur.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { AdminState, UserState } from './types'
-import { RuleError } from './engine'
-import { seedAdmin, seedUser } from './seed'
+import type { UserState } from './types'
+import { api, ApiError, goToLogin, refreshSession } from './api'
 
-const KEY_USER = 'pocketmanager.demo.user.v1'
-const KEY_ADMIN = 'pocketmanager.demo.admin.v1'
+type Raw = Omit<UserState, 'version' | 'profile'> & {
+  profile: { name: string; email: string; currency: UserState['profile']['currency']; theme: UserState['profile']['theme']; remind_entry: boolean; avatar: string | null; is_staff: boolean }
+}
 
-function load<T>(key: string, make: () => T): T {
-  try {
-    const raw = localStorage.getItem(key)
-    if (raw) return JSON.parse(raw) as T
-  } catch {
-    /* données illisibles : on repart de la démo */
+function adapt(r: Raw): UserState {
+  const p = r.profile
+  return {
+    ...r,
+    version: 1,
+    profile: { name: p.name, email: p.email, currency: p.currency, theme: p.theme, remindEntry: p.remind_entry, avatar: p.avatar, isStaff: p.is_staff },
+    transactions: r.transactions.map((t) => ({ ...t, note: t.note || undefined })),
+    goals: r.goals.map((g) => ({ ...g, deadline: g.deadline || undefined })),
+    debts: r.debts.map((d) => ({ ...d, dueDate: d.dueDate || undefined, note: d.note || undefined })),
   }
-  return make()
 }
 
 interface Ctx {
   user: UserState
-  admin: AdminState
-  /** Applique une commande du moteur. Renvoie le message d'erreur, ou null si tout s'est bien passé. */
-  run: (fn: (s: UserState) => UserState, done?: string) => string | null
-  runAdmin: (fn: (s: AdminState) => AdminState, done?: string) => void
+  /** Lance un appel d'API, puis recharge l'état. Renvoie le message d'erreur, ou null si tout s'est bien passé. */
+  act: (call: () => Promise<unknown>, done?: string) => Promise<string | null>
+  busy: boolean
   toast: string | null
   say: (msg: string) => void
-  resetDemo: () => void
-  wipe: () => void
+  reload: () => Promise<void>
 }
 
 const StoreCtx = createContext<Ctx | null>(null)
 
+type Boot = { phase: 'loading' } | { phase: 'error'; message: string; maintenance?: boolean } | { phase: 'ready'; user: UserState }
+
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserState>(() => load(KEY_USER, () => seedUser()))
-  const [admin, setAdmin] = useState<AdminState>(() => load(KEY_ADMIN, () => seedAdmin()))
+  const [boot, setBoot] = useState<Boot>({ phase: 'loading' })
+  const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
-  useEffect(() => {
-    localStorage.setItem(KEY_USER, JSON.stringify(user))
-  }, [user])
-  useEffect(() => {
-    localStorage.setItem(KEY_ADMIN, JSON.stringify(admin))
-  }, [admin])
+  const reload = useCallback(async () => {
+    const raw = await api.get<Raw>('/state/')
+    setBoot({ phase: 'ready', user: adapt(raw) })
+  }, [])
 
-  // Thème : clair, sombre ou celui du système.
+  // Ouverture : on récupère une session à partir du cookie, sinon retour à la connexion.
   useEffect(() => {
-    const t = user.profile.theme
-    if (t === 'system') delete document.documentElement.dataset.mode
-    else document.documentElement.dataset.mode = t
-  }, [user.profile.theme])
+    ;(async () => {
+      if (!(await refreshSession())) return goToLogin()
+      try {
+        await reload()
+      } catch (e) {
+        const err = e as ApiError
+        setBoot({ phase: 'error', message: err.message, maintenance: err.status === 503 })
+      }
+    })()
+  }, [reload])
+
+  const theme = boot.phase === 'ready' ? boot.user.profile.theme : 'system'
+  useEffect(() => {
+    if (theme === 'system') delete document.documentElement.dataset.mode
+    else document.documentElement.dataset.mode = theme
+    try {
+      localStorage.setItem('pm_theme', theme) // seul réglage gardé localement : éviter un flash de couleur au chargement
+    } catch {
+      /* stockage indisponible */
+    }
+  }, [theme])
 
   useEffect(() => {
     if (!toast) return
-    const id = setTimeout(() => setToast(null), 4000)
-    return () => clearTimeout(id)
+    const t = setTimeout(() => setToast(null), 4000)
+    return () => clearTimeout(t)
   }, [toast])
 
-  const run = useCallback(
-    (fn: (s: UserState) => UserState, done?: string) => {
+  const act = useCallback(
+    async (call: () => Promise<unknown>, done?: string) => {
+      setBusy(true)
       try {
-        // Le moteur valide d'abord : si la règle échoue, rien n'est modifié (tout ou rien).
-        const next = fn(user)
-        setUser(next)
+        await call()
+        await reload()
         if (done) setToast(done)
         return null
       } catch (e) {
-        if (e instanceof RuleError) return e.message
-        throw e
+        return e instanceof ApiError ? e.message : 'Une erreur inattendue est survenue.'
+      } finally {
+        setBusy(false)
       }
     },
-    [user],
+    [reload],
   )
 
-  const runAdmin = useCallback((fn: (s: AdminState) => AdminState, done?: string) => {
-    setAdmin((s) => fn(s))
-    if (done) setToast(done)
-  }, [])
-
-  const value = useMemo<Ctx>(
-    () => ({
-      user,
-      admin,
-      run,
-      runAdmin,
-      toast,
-      say: setToast,
-      resetDemo: () => {
-        setUser(seedUser())
-        setAdmin(seedAdmin())
-        setToast('Les données de démonstration ont été remises à zéro.')
-      },
-      wipe: () => {
-        localStorage.removeItem(KEY_USER)
-        localStorage.removeItem(KEY_ADMIN)
-        location.assign('/')
-      },
-    }),
-    [user, admin, run, runAdmin, toast],
+  const value = useMemo<Ctx | null>(
+    () => (boot.phase === 'ready' ? { user: boot.user, act, busy, toast, say: setToast, reload } : null),
+    [boot, act, busy, toast, reload],
   )
 
+  if (boot.phase === 'loading')
+    return (
+      <div className="boot" role="status" aria-live="polite">
+        <img src="/logo-light.svg" width="48" height="48" alt="" />
+        <p>Chargement de votre espace…</p>
+      </div>
+    )
+  if (boot.phase === 'error')
+    return (
+      <div className="boot" role="alert">
+        <img src="/logo-light.svg" width="48" height="48" alt="" />
+        <p className="boot__title">{boot.maintenance ? 'Maintenance en cours' : 'Votre espace n’a pas pu se charger'}</p>
+        <p>{boot.message}</p>
+        <button type="button" className="btn btn--primary" onClick={() => location.reload()}>
+          Réessayer
+        </button>
+      </div>
+    )
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
 }
 

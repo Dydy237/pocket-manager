@@ -49,6 +49,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField("adresse e-mail", max_length=254, unique=True)
     name = models.CharField("nom", max_length=120)
     currency = models.CharField(max_length=3, choices=Currency.choices, default=Currency.XAF)
+    theme = models.CharField(max_length=6, choices=[("system", "Système"), ("light", "Clair"), ("dark", "Sombre")], default="system")
+    remind_entry = models.BooleanField(default=True)
     is_email_verified = models.BooleanField(default=False)
     email_verified_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
@@ -120,13 +122,56 @@ class SecurityEvent(models.Model):
         LOGIN_UNVERIFIED = "login_unverified"
         LOGOUT = "logout"
         REFRESH_REUSE = "refresh_reuse"
+        ADMIN_ACTION = "admin_action"
+        AVATAR = "avatar"
 
     kind = models.CharField(max_length=32, choices=Kind.choices)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
     ip = models.GenericIPAddressField(null=True, blank=True)
+    detail = models.CharField(max_length=200, blank=True)  # jamais de secret ni de donnée financière
     at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = "security_events"
         indexes = [models.Index(fields=["kind", "at"])]
         ordering = ["-at"]
+
+
+class Avatar(models.Model):
+    """Photo de profil, toujours ré-encodée par le serveur (WebP 256 px, sans métadonnées).
+    Servie à une adresse aléatoire non devinable, changée à chaque nouvelle photo."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="avatar")
+    data = models.BinaryField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "user_avatars"
+
+
+class PlatformConfig(models.Model):
+    """Réglages globaux modifiables par l'administrateur (une seule ligne)."""
+
+    threshold_1 = models.PositiveSmallIntegerField(default=75)
+    threshold_2 = models.PositiveSmallIntegerField(default=90)
+    threshold_3 = models.PositiveSmallIntegerField(default=100)
+    ai_daily_quota = models.PositiveSmallIntegerField(default=20)
+    ai_provider = models.CharField(max_length=80, default="Modèle open source (à brancher)")
+    registration_open = models.BooleanField(default=True)
+    maintenance = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "platform_config"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(threshold_1__gt=0) & models.Q(threshold_1__lt=models.F("threshold_2")) & models.Q(threshold_2__lt=models.F("threshold_3")) & models.Q(threshold_3__lte=100),
+                name="config_thresholds_increasing",
+            )
+        ]
+
+    @classmethod
+    def get(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj

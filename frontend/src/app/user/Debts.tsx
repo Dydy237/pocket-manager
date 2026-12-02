@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { activeWallets, addDebt, balanceOf, debtPaid, debtRemaining, deleteDebt, payDebt, undoDebtPayment, walletName } from '../engine'
+import { cmd } from '../commands'
+import { activeWallets, balanceOf, debtPaid, debtRemaining, walletName } from '../engine'
 import type { Debt } from '../types'
 import { dateLong, dateShort, fmt, parseAmount, toLocalInput } from '../money'
 import { setQuery, type Route } from '../router'
 import { Dialog, Disclose, Empty, Field, FormError, Meter, PageHead, Seg } from '../ui'
 
 export function Debts({ route }: { route: Route }) {
-  const { user, run } = useStore()
+  const { user, act } = useStore()
   const tab = (route.query.get('vue') as 'debt' | 'receivable') || 'debt'
   const [creating, setCreating] = useState(false)
   const [paying, setPaying] = useState<Debt | null>(null)
@@ -55,7 +56,7 @@ export function Debts({ route }: { route: Route }) {
                 {d.note && <p className="muted">{d.note}</p>}
                 <div className="wallet__actions">
                   <button type="button" className="btn btn--quiet btn--sm" onClick={() => setPaying(d)}>{tab === 'debt' ? 'Enregistrer un remboursement' : 'Enregistrer une rentrée'}</button>
-                  {paid === 0 && <button type="button" className="btn btn--ghost btn--sm" onClick={() => setErr(run((s) => deleteDebt(s, d.id), 'Supprimée.'))}>Supprimer</button>}
+                  {paid === 0 && <button type="button" className="btn btn--ghost btn--sm" onClick={async () => setErr(await act(() => cmd.deleteDebt(d.id), 'Supprimée.'))}>Supprimer</button>}
                 </div>
                 <Payments debtId={d.id} onError={setErr} />
               </li>
@@ -84,7 +85,7 @@ export function Debts({ route }: { route: Route }) {
 }
 
 function Payments({ debtId, onError }: { debtId: string; onError: (m: string | null) => void }) {
-  const { user, run } = useStore()
+  const { user, act } = useStore()
   const list = user.debtPayments.filter((p) => p.debtId === debtId)
   if (!list.length) return null
   return (
@@ -94,7 +95,7 @@ function Payments({ debtId, onError }: { debtId: string; onError: (m: string | n
           <li key={p.id}>
             <span>{dateShort(p.date)}, {walletName(user, p.walletId)}</span>
             <span className="num">{fmt(p.amount)}</span>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => onError(run((s) => undoDebtPayment(s, p.id), 'Remboursement annulé, avec son opération.'))}>Annuler</button>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={async () => onError(await act(() => cmd.undoDebtPayment(p.id), 'Remboursement annulé, avec son opération.'))}>Annuler</button>
           </li>
         ))}
       </ul>
@@ -103,7 +104,7 @@ function Payments({ debtId, onError }: { debtId: string; onError: (m: string | n
 }
 
 function NewDebt({ kind, onDone }: { kind: Debt['kind']; onDone: () => void }) {
-  const { user, run } = useStore()
+  const { user, act } = useStore()
   const ws = activeWallets(user)
   const [person, setPerson] = useState('')
   const [amount, setAmount] = useState('')
@@ -113,7 +114,7 @@ function NewDebt({ kind, onDone }: { kind: Debt['kind']; onDone: () => void }) {
   const [walletId, setWallet] = useState(ws[0]?.id ?? '')
   const [err, setErr] = useState<string | null>(null)
   return (
-    <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); const n = parseAmount(amount); if (!n) return setErr('Indiquez un montant entier.'); const m = run((s) => addDebt(s, { kind, person, amount: n, dueDate, note, moveWalletId: moved ? walletId : undefined }), kind === 'debt' ? 'Dette enregistrée.' : 'Créance enregistrée.'); setErr(m); if (!m) onDone() }}>
+    <form className="form" noValidate onSubmit={async (e) => { e.preventDefault(); const n = parseAmount(amount); if (!n) return setErr('Indiquez un montant entier.'); const m = await act(() => cmd.addDebt({ kind, person, amount: n, dueDate, note, moveWalletId: moved ? walletId : undefined }), kind === 'debt' ? 'Dette enregistrée.' : 'Créance enregistrée.'); setErr(m); if (!m) onDone() }}>
       <Field label={kind === 'debt' ? 'À qui je dois' : 'Qui me doit'}>{(id) => <input className="input" id={id} value={person} maxLength={60} onChange={(e) => setPerson(e.target.value)} autoFocus />}</Field>
       <div className="form__row">
         <Field label="Montant (FCFA)">{(id) => <input className="input input--num" id={id} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />}</Field>
@@ -136,7 +137,7 @@ function NewDebt({ kind, onDone }: { kind: Debt['kind']; onDone: () => void }) {
 }
 
 function PayForm({ d, onDone }: { d: Debt; onDone: () => void }) {
-  const { user, run } = useStore()
+  const { user, act } = useStore()
   const ws = activeWallets(user)
   const rest = debtRemaining(user, d)
   const [amount, setAmount] = useState(String(rest))
@@ -144,7 +145,7 @@ function PayForm({ d, onDone }: { d: Debt; onDone: () => void }) {
   const [date, setDate] = useState(toLocalInput(new Date().toISOString()))
   const [err, setErr] = useState<string | null>(null)
   return (
-    <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); const n = parseAmount(amount); if (!n) return setErr('Indiquez un montant entier.'); const m = run((s) => payDebt(s, d.id, { amount: n, walletId, date: new Date(date).toISOString() }), n === rest ? 'Soldé. L’opération a été ajoutée à vos transactions.' : 'Remboursement enregistré, avec son opération.'); setErr(m); if (!m) onDone() }}>
+    <form className="form" noValidate onSubmit={async (e) => { e.preventDefault(); const n = parseAmount(amount); if (!n) return setErr('Indiquez un montant entier.'); const m = await act(() => cmd.payDebt(d.id, { amount: n, walletId, date: new Date(date).toISOString() }), n === rest ? 'Soldé. L’opération a été ajoutée à vos transactions.' : 'Remboursement enregistré, avec son opération.'); setErr(m); if (!m) onDone() }}>
       <p className="muted">Reste {fmt(rest)} FCFA{d.dueDate ? `, échéance le ${dateLong(d.dueDate)}` : ''}. Une opération sera ajoutée à vos transactions dans le même geste.</p>
       <Field label="Montant (FCFA)">{(id) => <input className="input input--num" id={id} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />}</Field>
       <div className="form__row">

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { addGoal, allocated, archiveGoal, goalSaved, moveGoal, totalBalance, unallocated } from '../engine'
+import { cmd } from '../commands'
+import { allocated, goalSaved, totalBalance, unallocated } from '../engine'
 import type { Goal } from '../types'
 import { dateLong, dateShort, fmt, parseAmount } from '../money'
 import { Dialog, Disclose, Empty, Field, FormError, Meter, PageHead, Seg } from '../ui'
@@ -78,7 +79,7 @@ function History({ goalId }: { goalId: string }) {
 }
 
 function ArchiveBtn({ g }: { g: Goal }) {
-  const { run } = useStore()
+  const { act } = useStore()
   const [ask, setAsk] = useState(false)
   return (
     <>
@@ -87,7 +88,7 @@ function ArchiveBtn({ g }: { g: Goal }) {
         <div className="form">
           <p>L’argent réservé pour « {g.title} » redevient disponible. Rien ne quitte vos portefeuilles.</p>
           <div className="form__actions">
-            <button type="button" className="btn btn--primary" onClick={() => { run((s) => archiveGoal(s, g.id), 'Objectif archivé.'); setAsk(false) }}>Archiver</button>
+            <button type="button" className="btn btn--primary" onClick={async () => { await act(() => cmd.archiveGoal(g.id), 'Objectif archivé.'); setAsk(false) }}>Archiver</button>
             <button type="button" className="btn btn--quiet" onClick={() => setAsk(false)}>Garder</button>
           </div>
         </div>
@@ -97,14 +98,14 @@ function ArchiveBtn({ g }: { g: Goal }) {
 }
 
 function NewGoal({ onDone }: { onDone: () => void }) {
-  const { run } = useStore()
+  const { act } = useStore()
   const [title, setTitle] = useState('')
   const [target, setTarget] = useState('')
   const [deadline, setDeadline] = useState('')
   const [tint, setTint] = useState<Goal['tint']>('thu')
   const [err, setErr] = useState<string | null>(null)
   return (
-    <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); const n = parseAmount(target); if (!n) return setErr('Indiquez un montant cible entier, par exemple 350000.'); const m = run((s) => addGoal(s, { title, target: n, deadline: deadline || undefined, tint }), 'Objectif créé.'); setErr(m); if (!m) onDone() }}>
+    <form className="form" noValidate onSubmit={async (e) => { e.preventDefault(); const n = parseAmount(target); if (!n) return setErr('Indiquez un montant cible entier, par exemple 350000.'); const m = await act(() => cmd.addGoal({ title, target: n, deadline: deadline || undefined, tint }), 'Objectif créé.'); setErr(m); if (!m) onDone() }}>
       <Field label="Nom de l’objectif">{(id) => <input className="input" id={id} value={title} maxLength={60} placeholder="Ordinateur portable" onChange={(e) => setTitle(e.target.value)} autoFocus />}</Field>
       <div className="form__row">
         <Field label="Montant cible (FCFA)">{(id) => <input className="input input--num" id={id} inputMode="numeric" value={target} onChange={(e) => setTarget(e.target.value)} />}</Field>
@@ -129,12 +130,12 @@ function NewGoal({ onDone }: { onDone: () => void }) {
 }
 
 function MoveForm({ g, onDone }: { g: Goal; onDone: () => void }) {
-  const { user, run } = useStore()
+  const { user, act } = useStore()
   const [dir, setDir] = useState<'in' | 'out'>('in')
   const [amount, setAmount] = useState('')
   const [err, setErr] = useState<string | null>(null)
   return (
-    <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); const n = parseAmount(amount); if (!n) return setErr('Indiquez un montant entier.'); const m = run((s) => moveGoal(s, g.id, dir === 'in' ? n : -n), dir === 'in' ? 'Montant mis de côté.' : 'Montant retiré de l’objectif.'); setErr(m); if (!m) onDone() }}>
+    <form className="form" noValidate onSubmit={async (e) => { e.preventDefault(); const n = parseAmount(amount); if (!n) return setErr('Indiquez un montant entier.'); const m = await act(() => cmd.moveGoal(g.id, dir === 'in' ? n : -n), dir === 'in' ? 'Montant mis de côté.' : 'Montant retiré de l’objectif.'); setErr(m); if (!m) onDone() }}>
       <Seg label="Sens" value={dir} onChange={setDir} options={[['in', 'Mettre de côté'], ['out', 'Retirer']]} />
       <Field label="Montant (FCFA)" help={dir === 'in' ? `Disponible non affecté : ${fmt(unallocated(user))}` : `Dans cet objectif : ${fmt(goalSaved(user, g.id))}`}>
         {(id, d) => <input className="input input--num" id={id} aria-describedby={d} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />}

@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { budgetOf, budgetUsage, setBudget } from '../engine'
+import { cmd } from '../commands'
+import { budgetOf, budgetUsage } from '../engine'
 import { fmt, monthLabel, parseAmount, shiftMonth, thisMonth } from '../money'
 import { setQuery, type Route } from '../router'
 import { Dialog, Empty, Field, FormError, Meter, PageHead } from '../ui'
 
 export function Budgets({ route }: { route: Route }) {
-  const { user, admin } = useStore()
+  const { user } = useStore()
   const month = route.query.get('mois') || thisMonth()
   const usage = budgetUsage(user, month)
   const prev = budgetUsage(user, shiftMonth(month, -1))
   const [editing, setEditing] = useState(false)
-  const [t1, t2, t3] = admin.config.thresholds
+  const [t1, t2, t3] = user.config.thresholds
   const level = (pct: number) => (pct >= t3 ? 'Plafond atteint' : pct >= t2 ? `Plus de ${t2} %` : pct >= t1 ? `Plus de ${t1} %` : '')
 
   return (
@@ -74,7 +75,7 @@ export function Budgets({ route }: { route: Route }) {
 }
 
 function BudgetForm({ month, onDone }: { month: string; onDone: () => void }) {
-  const { user, run } = useStore()
+  const { user, act } = useStore()
   const existing = budgetOf(user, month) ?? budgetOf(user, shiftMonth(month, -1))
   const cats = user.categories.filter((c) => c.kind === 'expense' && !['cat-pret-accorde', 'cat-remb-dette'].includes(c.id))
   const [total, setTotal] = useState(existing ? String(existing.total) : '')
@@ -87,13 +88,13 @@ function BudgetForm({ month, onDone }: { month: string; onDone: () => void }) {
     <form
       className="form"
       noValidate
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault()
         if (!tot) return setErr('Indiquez le budget global du mois.')
         const bad = Object.entries(limits).find(([, v]) => v.trim() && parseAmount(v) === null)
         if (bad) return setErr('Chaque plafond doit être un nombre entier.')
         const l = Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, parseAmount(v) ?? 0]))
-        const msg = run((s) => setBudget(s, { month, total: tot, limits: l }), 'Budget enregistré.')
+        const msg = await act(() => cmd.setBudget({ month, total: tot, limits: l }), 'Budget enregistré.')
         setErr(msg)
         if (!msg) onDone()
       }}

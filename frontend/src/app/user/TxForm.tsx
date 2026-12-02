@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
-import { activeWallets, addTransaction, balanceOf, isLocked, updateTransaction } from '../engine'
+import { cmd } from '../commands'
+import { activeWallets, balanceOf } from '../engine'
 import type { Transaction } from '../types'
 import { fmt, parseAmount, toLocalInput } from '../money'
 import { Field, FormError, Seg } from '../ui'
 
 /** Ajouter ou modifier une opération, en deux ou trois gestes. */
 export function TxForm({ edit, onDone }: { edit?: Transaction; onDone: () => void }) {
-  const { user, run } = useStore()
+  const { user, act } = useStore()
   const wallets = activeWallets(user)
   const [kind, setKind] = useState<'income' | 'expense'>(edit?.kind ?? 'expense')
-  const cats = useMemo(() => user.categories.filter((c) => c.kind === kind && !isLocked(c.id)), [user.categories, kind])
+  const cats = useMemo(() => user.categories.filter((c) => c.kind === kind && !c.locked), [user.categories, kind])
   const [amount, setAmount] = useState(edit ? String(edit.amount) : '')
   const [categoryId, setCategoryId] = useState(edit?.categoryId ?? '')
   const [walletId, setWalletId] = useState(edit?.walletId ?? wallets[0]?.id ?? '')
@@ -22,7 +23,7 @@ export function TxForm({ edit, onDone }: { edit?: Transaction; onDone: () => voi
 
   const catValid = cats.some((c) => c.id === categoryId)
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     const n = parseAmount(amount)
     setAmountErr(n ? null : 'Indiquez un montant entier, par exemple 2500.')
@@ -35,9 +36,9 @@ export function TxForm({ edit, onDone }: { edit?: Transaction; onDone: () => voi
       return
     }
     const input = { kind, amount: n, categoryId, walletId, date: new Date(date).toISOString(), description, note }
-    const msg = edit
-      ? run((s) => updateTransaction(s, edit.id, input), 'Opération modifiée.')
-      : run((s) => addTransaction(s, input), kind === 'income' ? 'Revenu enregistré.' : 'Dépense enregistrée.')
+    const msg = await (edit
+      ? act(() => cmd.updateTransaction(edit.id, input), 'Opération modifiée.')
+      : act(() => cmd.addTransaction(input), kind === 'income' ? 'Revenu enregistré.' : 'Dépense enregistrée.'))
     setErr(msg)
     if (!msg) onDone()
   }

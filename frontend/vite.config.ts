@@ -1,11 +1,12 @@
 import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
+import { csp } from './csp-plugin.ts'
 
 // Deux pages : le site public (index.html, HTML statique lisible sans JavaScript)
 // et l'application React (app.html).
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), csp()],
   // En développement, /api part vers Django : même origine, donc le cookie SameSite=Strict fonctionne sans CORS.
   server: { proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false } } },
   build: {
@@ -21,7 +22,6 @@ export default defineConfig({
         inscription: resolve(__dirname, 'inscription.html'),
         connexion: resolve(__dirname, 'connexion.html'),
         motDePasseOublie: resolve(__dirname, 'mot-de-passe-oublie.html'),
-        bienvenue: resolve(__dirname, 'bienvenue.html'),
         verifierEmail: resolve(__dirname, 'verifier-email.html'),
       },
     },
