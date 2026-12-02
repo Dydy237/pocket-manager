@@ -1,0 +1,9 @@
+{% autoescape off %}
+Bonjour {{ name }},
+
+Pour activer votre compte PocketManager, confirmez votre adresse en ouvrant ce lien :
+{{ link }}
+
+Ce lien est valable {{ hours }} heures et ne sert qu’une fois.
+Vous n’avez pas créé de compte ? Ignorez cet e-mail : rien ne sera activé.
+{% endautoescape %}

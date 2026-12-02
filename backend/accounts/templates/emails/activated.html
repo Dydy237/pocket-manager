@@ -1,0 +1,6 @@
+{% include "emails/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Bonjour {{ name }},</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">Votre adresse est confirmée : votre compte PocketManager est activé. Vous pouvez vous connecter et créer votre premier portefeuille.</p>
+<p style="margin:0 0 24px"><a href="{{ login }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Se connecter</a></p>
+<p style="margin:0;font-size:14px;color:#4d6159">Ce n’était pas vous ? Répondez à cet e-mail pour nous prévenir.</p>
+{% include "emails/_layout_end.html" %}

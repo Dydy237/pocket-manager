@@ -149,3 +149,9 @@ select.input { appearance: none; padding-inline-end: var(--space-2xl); backgroun
 .choice__title { font: 700 var(--text-title)/1.2 var(--font-display); letter-spacing: var(--tracking-display); }
 .choice__line { color: var(--color-ink-2); }
 @media (prefers-reduced-motion: reduce) { .choice { transition: none; } }
+
+/* Message de réussite confirmé par le serveur */
+.done { display: grid; gap: var(--space-sm); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-accent-soft); }
+.done h2 { font-size: var(--text-title); max-width: none; }
+.done h2:focus-visible, .intro h1:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+.intro .btn--primary { width: auto; }

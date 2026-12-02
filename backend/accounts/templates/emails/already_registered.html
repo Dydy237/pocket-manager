@@ -1,0 +1,6 @@
+{% include "emails/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Bonjour {{ name }},</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">Quelqu’un a voulu créer un compte PocketManager avec votre adresse, alors que vous en avez déjà un. Aucun nouveau compte n’a été créé.</p>
+<p style="margin:0 0 24px"><a href="{{ login }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Se connecter</a></p>
+<p style="margin:0;font-size:14px;color:#4d6159">Mot de passe oublié ? <a href="{{ reset }}" style="color:#0b6b4b">Choisissez-en un nouveau</a>. Ce n’était pas vous ? Vous pouvez ignorer cet e-mail.</p>
+{% include "emails/_layout_end.html" %}

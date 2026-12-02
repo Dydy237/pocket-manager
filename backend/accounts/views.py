@@ -1,0 +1,275 @@
+"""
+Authentification : inscription, vérification d'e-mail, connexion JWT, rafraîchissement, déconnexion.
+
+Principes :
+- réponses identiques que l'adresse existe ou non (pas d'énumération des comptes) ;
+- jeton d'accès court (dans la réponse JSON, gardé en mémoire par le client) ;
+- jeton de rafraîchissement dans un cookie HttpOnly, SameSite=Strict, tourné à chaque usage,
+  et sa réutilisation après rotation révoque toutes les sessions (signe de vol) ;
+- connexion refusée tant que l'adresse n'est pas confirmée.
+"""
+
+import logging
+
+from django.conf import settings
+from django.contrib.auth import authenticate
+from django.contrib.auth.hashers import make_password
+from django.db import transaction
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import BaseThrottle, ScopedRateThrottle, SimpleRateThrottle
+from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.settings import api_settings as jwt_settings
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from . import emails
+from .models import EmailVerificationToken, SecurityEvent, User
+from .serializers import EmailSerializer, LoginSerializer, RegisterSerializer, TokenSerializer, UserSerializer
+
+log = logging.getLogger("pocketmanager.security")
+GENERIC_SENT = "Si cette adresse peut recevoir un e-mail, un message vient de lui être envoyé. Pensez à regarder vos courriers indésirables."
+BAD_LOGIN = "E-mail ou mot de passe incorrect."
+# Empreinte factice : un e-mail inconnu coûte le même temps de calcul qu'un vrai, pour ne rien trahir par la durée.
+DUMMY_HASH = make_password("pocketmanager-dummy-password")
+
+
+def client_ip(request):
+    return BaseThrottle().get_ident(request)
+
+
+def record(kind, request, user=None):
+    SecurityEvent.objects.create(kind=kind, user=user, ip=client_ip(request))
+
+
+class LoginEmailThrottle(SimpleRateThrottle):
+    """Limite par adresse visée : freine la force brute répartie sur beaucoup d'IP."""
+
+    scope = "auth_login_email"
+    rate = "20/hour"
+
+    def get_cache_key(self, request, view):
+        email = str(request.data.get("email", "")).strip().lower() if hasattr(request, "data") else ""
+        return self.cache_format % {"scope": self.scope, "ident": email} if email else None
+
+
+class RequireAppHeader:
+    """Les points utilisant le cookie exigent un en-tête que seul notre front ajoute (défense CSRF en plus de SameSite)."""
+
+    def check(self, request):
+        return request.headers.get("X-Requested-With") == "PocketManager"
+
+
+def set_refresh_cookie(response, refresh: RefreshToken):
+    response.set_cookie(
+        settings.REFRESH_COOKIE_NAME,
+        str(refresh),
+        max_age=int(jwt_settings.REFRESH_TOKEN_LIFETIME.total_seconds()),
+        path=settings.REFRESH_COOKIE_PATH,
+        secure=settings.REFRESH_COOKIE_SECURE,
+        httponly=True,
+        samesite=settings.REFRESH_COOKIE_SAMESITE,
+    )
+
+
+def clear_refresh_cookie(response):
+    response.delete_cookie(settings.REFRESH_COOKIE_NAME, path=settings.REFRESH_COOKIE_PATH, samesite=settings.REFRESH_COOKIE_SAMESITE)
+
+
+def revoke_all(user):
+    for t in OutstandingToken.objects.filter(user=user):
+        BlacklistedToken.objects.get_or_create(token=t)
+
+
+class RegisterView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_register"
+
+    def post(self, request):
+        s = RegisterSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        data = s.validated_data
+        existing = User.objects.filter(email=data["email"]).first()
+        if existing is None:
+            with transaction.atomic():
+                user = User.objects.create_user(email=data["email"], password=data["password"], name=data["name"])
+                raw = EmailVerificationToken.issue(user)
+            emails.send_verification(user, raw)
+            record(SecurityEvent.Kind.REGISTER, request, user)
+        else:
+            make_password(data["password"])  # même coût de calcul que la création
+            if existing.is_email_verified:
+                emails.send_already_registered(existing)
+            elif existing.is_active:
+                emails.send_verification(existing, EmailVerificationToken.issue(existing))
+            log.info("Inscription demandée sur une adresse existante")
+        return Response({"detail": GENERIC_SENT}, status=status.HTTP_201_CREATED)
+
+
+class VerifyEmailView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_verify"
+
+    def post(self, request):
+        s = TokenSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        invalid = Response({"detail": "Ce lien n’est plus valable. Demandez un nouvel e-mail de confirmation.", "code": "invalid_token"}, status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            tok = (
+                EmailVerificationToken.objects.select_for_update()
+                .select_related("user")
+                .filter(token_hash=EmailVerificationToken.hash(s.validated_data["token"]))
+                .first()
+            )
+            if tok is None or not tok.is_usable or not tok.user.is_active:
+                return invalid
+            now = timezone.now()
+            tok.used_at = now
+            tok.save(update_fields=["used_at"])
+            user = tok.user
+            first_time = not user.is_email_verified
+            if first_time:
+                user.is_email_verified = True
+                user.email_verified_at = now
+                user.save(update_fields=["is_email_verified", "email_verified_at"])
+        if first_time:
+            emails.send_activated(user)
+            record(SecurityEvent.Kind.VERIFIED, request, user)
+        return Response({"detail": "Adresse confirmée : votre compte est activé. Vous pouvez vous connecter."})
+
+
+class ResendVerificationView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_email"
+
+    def post(self, request):
+        s = EmailSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        user = User.objects.filter(email=s.validated_data["email"], is_active=True, is_email_verified=False).first()
+        if user:
+            emails.send_verification(user, EmailVerificationToken.issue(user))
+            record(SecurityEvent.Kind.VERIFY_SENT, request, user)
+        return Response({"detail": GENERIC_SENT})
+
+
+class LoginView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle, LoginEmailThrottle]
+    throttle_scope = "auth_login"
+
+    def post(self, request):
+        s = LoginSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        email, password = s.validated_data["email"], s.validated_data["password"]
+        user = authenticate(request, email=email, password=password)
+        if user is None:
+            if not User.objects.filter(email=email).exists():
+                from django.contrib.auth.hashers import check_password
+
+                check_password(password, DUMMY_HASH)
+            record(SecurityEvent.Kind.LOGIN_FAIL, request)
+            return Response({"detail": BAD_LOGIN, "code": "invalid_credentials"}, status=status.HTTP_401_UNAUTHORIZED)
+        if not user.is_email_verified:
+            record(SecurityEvent.Kind.LOGIN_UNVERIFIED, request, user)
+            return Response(
+                {"detail": "Confirmez d’abord votre adresse e-mail grâce au lien reçu. Vous pouvez en demander un nouveau.", "code": "email_not_verified"},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        refresh = RefreshToken.for_user(user)
+        record(SecurityEvent.Kind.LOGIN_OK, request, user)
+        response = Response({"access": str(refresh.access_token), "user": UserSerializer(user).data})
+        set_refresh_cookie(response, refresh)
+        return response
+
+
+class RefreshView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_login"
+
+    def post(self, request):
+        if not RequireAppHeader().check(request):
+            return Response({"detail": "Requête refusée.", "code": "forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
+        expired = Response({"detail": "Session expirée. Reconnectez-vous.", "code": "session_expired"}, status=status.HTTP_401_UNAUTHORIZED)
+        if not raw:
+            return expired
+        try:
+            old = RefreshToken(raw)
+        except TokenError:
+            self._detect_reuse(raw, request)
+            clear_refresh_cookie(expired)
+            return expired
+        user = User.objects.filter(id=old.get(jwt_settings.USER_ID_CLAIM), is_active=True, is_email_verified=True).first()
+        if user is None:
+            clear_refresh_cookie(expired)
+            return expired
+        with transaction.atomic():
+            old.blacklist()
+            new = RefreshToken.for_user(user)
+        response = Response({"access": str(new.access_token)})
+        set_refresh_cookie(response, new)
+        return response
+
+    @staticmethod
+    def _detect_reuse(raw, request):
+        """Un jeton valide mais déjà tourné qui revient = il a été copié. On coupe toutes les sessions du compte."""
+        from rest_framework_simplejwt.backends import TokenBackend
+
+        backend = TokenBackend(jwt_settings.ALGORITHM, jwt_settings.SIGNING_KEY, audience=jwt_settings.AUDIENCE, issuer=jwt_settings.ISSUER, leeway=jwt_settings.LEEWAY)
+        try:
+            payload = backend.decode(raw, verify=True)
+        except Exception:
+            return
+        if payload.get("token_type") != "refresh":
+            return
+        if BlacklistedToken.objects.filter(token__jti=payload.get("jti")).exists():
+            user = User.objects.filter(id=payload.get(jwt_settings.USER_ID_CLAIM)).first()
+            if user:
+                revoke_all(user)
+                record(SecurityEvent.Kind.REFRESH_REUSE, request, user)
+                log.warning("Réutilisation d'un jeton de rafraîchissement : toutes les sessions révoquées")
+
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        if not RequireAppHeader().check(request):
+            return Response({"detail": "Requête refusée.", "code": "forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        raw = request.COOKIES.get(settings.REFRESH_COOKIE_NAME)
+        if raw:
+            try:
+                t = RefreshToken(raw)
+                t.blacklist()
+                record(SecurityEvent.Kind.LOGOUT, request, User.objects.filter(id=t.get(jwt_settings.USER_ID_CLAIM)).first())
+            except TokenError:
+                pass
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        clear_refresh_cookie(response)
+        return response
+
+
+class MeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(UserSerializer(request.user).data)
+
+    def patch(self, request):
+        s = UserSerializer(request.user, data=request.data, partial=True)
+        s.is_valid(raise_exception=True)
+        s.save()
+        return Response(s.data)

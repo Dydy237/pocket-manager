@@ -28,10 +28,10 @@
               <p>Gratuit, sans carte bancaire. Deux minutes suffisent.</p>
             </div>
 
-            <form class="form" data-endpoint="" data-next="/bienvenue.html" data-offline="Rien n’a été envoyé : la création de compte n’est pas encore reliée au serveur." novalidate>
+            <form class="form" data-endpoint="/api/v1/auth/register/" data-done="inscription-ok" novalidate>
               <div class="field">
                 <label for="nom">Votre nom</label>
-                <input class="input" id="nom" name="nom" type="text" autocomplete="name" required aria-required="true" aria-describedby="nom-help" data-msg-required="Indiquez votre nom, il s’affichera sur votre espace." />
+                <input class="input" id="nom" name="name" type="text" autocomplete="name" required aria-required="true" aria-describedby="nom-help" data-msg-required="Indiquez votre nom, il s’affichera sur votre espace." />
                 <p class="help" id="nom-help">Comme vous voulez qu’on vous appelle.</p>
               </div>
 
@@ -44,7 +44,7 @@
               <div class="field">
                 <label for="motdepasse">Mot de passe</label>
                 <div class="input-wrap">
-                  <input class="input input--pw" id="motdepasse" name="motdepasse" type="password" autocomplete="new-password" minlength="8" required aria-required="true" aria-describedby="mdp-help" data-msg-required="Choisissez un mot de passe." data-msg-short="Trop court : 8 caractères au minimum." />
+                  <input class="input input--pw" id="motdepasse" name="password" type="password" autocomplete="new-password" minlength="8" required aria-required="true" aria-describedby="mdp-help" data-msg-required="Choisissez un mot de passe." data-msg-short="Trop court : 8 caractères au minimum." />
                   <button class="reveal" type="button" data-reveal aria-controls="motdepasse" aria-pressed="false" hidden>Afficher</button>
                 </div>
                 <p class="help" id="mdp-help">8 caractères au minimum.</p>
@@ -54,6 +54,12 @@
               <p class="status" data-status role="status" aria-live="polite"></p>
             </form>
 
+            <div class="done" id="inscription-ok" hidden>
+              <h2 tabindex="-1">Vérifiez votre boîte mail</h2>
+              <p data-detail></p>
+              <p class="alt">Rien reçu après quelques minutes&nbsp;? <a href="/verifier-email.html">Renvoyer l’e-mail</a></p>
+            </div>
+
             <p class="alt">Vous avez déjà un compte&nbsp;? <a href="/connexion.html">Se connecter</a></p>
           </div>
 
@@ -61,7 +67,7 @@
             <div class="tray" data-slot="inscription" data-kind="product" data-alt="Capture de l'écran d'accueil d'un nouveau compte PocketManager">
               <div class="screen">
                 <p class="screen__label">Bonjour</p>
-                <p class="screen__total" data-bind="nom">Votre nom</p>
+                <p class="screen__total" data-bind="name">Votre nom</p>
                 <ul class="screen__list">
                   <li><span>Devise</span><span>Franc CFA (XAF)</span></li>
                   <li><span>Portefeuilles</span><span>à créer à l’étape suivante</span></li>

@@ -60,9 +60,50 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
     submit?.setAttribute('aria-busy', 'true')
     if (submit) submit.disabled = true
     try {
-      const r = await fetch(form.dataset.endpoint, { method: 'POST', body: new FormData(form) })
-      if (status) status.textContent = r.ok ? '' : 'Cela n’a pas abouti. Réessayez dans une minute.'
-      if (r.ok && form.dataset.next) location.assign(form.dataset.next)
+      // L'API n'accepte que du JSON ; le cookie de session (HttpOnly) est géré par le navigateur.
+      const body: Record<string, string> = {}
+      new FormData(form).forEach((v, k) => (body[k] = String(v)))
+      const r = await fetch(form.dataset.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'PocketManager' },
+        credentials: 'same-origin',
+        body: JSON.stringify(body),
+      })
+      const data = (await r.json().catch(() => ({}))) as { detail?: string; code?: string; fields?: Record<string, string[]>; access?: string }
+      // Erreurs de champ renvoyées par le serveur : affichées sous le champ concerné.
+      if (data.fields) {
+        for (const [name, msgs] of Object.entries(data.fields)) {
+          const f = form.querySelector<Field>(`[name="${name}"]`)
+          const help = f && document.getElementById(f.getAttribute('aria-describedby')?.split(' ')[0] ?? '')
+          if (f && help) {
+            f.setAttribute('aria-invalid', 'true')
+            help.textContent = msgs.join(' ')
+            help.classList.add('is-error')
+          }
+        }
+        form.querySelector<Field>('[aria-invalid="true"]')?.focus()
+      }
+      if (r.ok && form.dataset.next) {
+        if (data.access) sessionStorage.setItem('pm_session', '1')
+        location.assign(form.dataset.next)
+        return
+      }
+      if (status) {
+        status.textContent = data.detail ?? (r.ok ? '' : 'Cela n’a pas abouti. Réessayez dans une minute.')
+        status.dataset.code = data.code ?? (r.ok ? 'ok' : '')
+      }
+      if (r.ok && form.dataset.done) {
+        // Succès confirmé par le serveur : on remplace le formulaire par le message.
+        form.hidden = true
+        const done = document.getElementById(form.dataset.done)
+        if (done) {
+          done.hidden = false
+          const msg = done.querySelector('[data-detail]')
+          if (msg && data.detail) msg.textContent = data.detail
+          done.querySelector<HTMLElement>('h2, [tabindex]')?.focus()
+        }
+      }
+      form.dispatchEvent(new CustomEvent('pm:result', { detail: { ok: r.ok, code: data.code } }))
     } catch {
       if (status) status.textContent = 'Pas de connexion au serveur. Vérifiez votre réseau, puis réessayez.'
     } finally {
@@ -117,4 +158,42 @@ if (balance || walletOut) {
   document.querySelectorAll('[name="portefeuille"]').forEach((r) => r.addEventListener('change', syncWelcome))
   balance?.addEventListener('input', syncWelcome)
   syncWelcome()
+}
+
+// Connexion refusée car l'adresse n'est pas confirmée : proposer un nouveau lien.
+document.querySelectorAll<HTMLFormElement>('form[data-login]').forEach((form) => {
+  form.addEventListener('pm:result', (e) => {
+    const hint = form.querySelector<HTMLElement>('[data-unverified]')
+    if (hint) hint.hidden = (e as CustomEvent<{ code?: string }>).detail.code !== 'email_not_verified'
+  })
+})
+
+// Page de vérification : le jeton arrive dans le fragment (#jeton=…), jamais envoyé dans l'URL au serveur.
+const verifyBox = document.querySelector<HTMLElement>('[data-verify]')
+if (verifyBox) {
+  const token = new URLSearchParams(location.hash.slice(1)).get('jeton')
+  history.replaceState(null, '', location.pathname) // efface le jeton de la barre d'adresse et de l'historique
+  const show = (id: string, text?: string) => {
+    document.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => (el.hidden = el.dataset.state !== id))
+    const el = document.querySelector<HTMLElement>(`[data-state="${id}"]`)
+    if (el && text) {
+      const p = el.querySelector('[data-detail]')
+      if (p) p.textContent = text
+    }
+    el?.querySelector<HTMLElement>('h1')?.focus()
+  }
+  if (!token) show('resend')
+  else {
+    show('checking')
+    fetch('/api/v1/auth/verify-email/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'PocketManager' },
+      body: JSON.stringify({ token }),
+    })
+      .then(async (r) => {
+        const data = (await r.json().catch(() => ({}))) as { detail?: string }
+        show(r.ok ? 'ok' : 'invalid', data.detail)
+      })
+      .catch(() => show('invalid', 'Pas de connexion au serveur. Vérifiez votre réseau, puis rouvrez le lien.'))
+  }
 }

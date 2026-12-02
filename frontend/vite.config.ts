@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 // et l'application React (app.html).
 export default defineConfig({
   plugins: [react()],
+  // En développement, /api part vers Django : même origine, donc le cookie SameSite=Strict fonctionne sans CORS.
+  server: { proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false } } },
   build: {
     rollupOptions: {
       input: {
@@ -20,6 +22,7 @@ export default defineConfig({
         connexion: resolve(__dirname, 'connexion.html'),
         motDePasseOublie: resolve(__dirname, 'mot-de-passe-oublie.html'),
         bienvenue: resolve(__dirname, 'bienvenue.html'),
+        verifierEmail: resolve(__dirname, 'verifier-email.html'),
       },
     },
   },

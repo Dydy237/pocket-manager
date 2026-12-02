@@ -1,0 +1,9 @@
+{% autoescape off %}
+Bonjour {{ name }},
+
+Quelqu’un a voulu créer un compte PocketManager avec votre adresse, alors que vous en avez déjà un. Aucun nouveau compte n’a été créé.
+
+Se connecter : {{ login }}
+Mot de passe oublié : {{ reset }}
+Ce n’était pas vous ? Vous pouvez ignorer cet e-mail.
+{% endautoescape %}
