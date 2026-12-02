@@ -25,4 +25,5 @@ admin_urlpatterns = [
     path("categories/", a.SystemCategories.as_view()),
     path("categories/<str:pk>/", a.SystemCategoryDetail.as_view()),
     path("config/", a.Config.as_view()),
+    path("ai/", a.AIStats.as_view()),
 ]

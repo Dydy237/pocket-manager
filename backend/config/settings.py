@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "accounts",
     "finance",
+    "assistant",
 ]
 
 MIDDLEWARE = [
@@ -148,6 +149,7 @@ REST_FRAMEWORK = {
         "auth_verify": env("THROTTLE_VERIFY", "20/hour"),
         "writes": env("THROTTLE_WRITES", "120/min"),
         "avatar": env("THROTTLE_AVATAR", "10/hour"),
+        "ai": env("THROTTLE_AI", "6/min"),
     },
     "EXCEPTION_HANDLER": "accounts.errors.exception_handler",
     "UNAUTHENTICATED_USER": None,
@@ -234,3 +236,11 @@ LOGGING = {
     },
 }
 ADMIN_URL = env("DJANGO_ADMIN_URL", "")
+
+# ---------------------------------------------------------------- Pocket AI (fournisseur au format OpenAI)
+
+AI_BASE_URL = env("AI_BASE_URL", "https://api.mistral.ai/v1")
+AI_MODEL = env("AI_MODEL", "mistral-small-latest")
+AI_API_KEY = env("AI_API_KEY", "")
+AI_TIMEOUT = float(env("AI_TIMEOUT", "30"))
+AI_MAX_TOKENS = int(env("AI_MAX_TOKENS", "500"))

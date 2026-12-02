@@ -189,3 +189,30 @@ class Config(AdminView):
         c.save()
         record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"Configuration : seuils {t[0]}/{t[1]}/{t[2]}, IA {quota}/jour")
         return Response(config_dict(c))
+
+
+class AIStats(AdminView):
+    """Usage de Pocket AI : des nombres de questions seulement, jamais leur contenu."""
+
+    def get(self, request):
+        from django.conf import settings
+
+        from assistant.provider import configured
+        from finance.models import AIMessage
+
+        now = timezone.now()
+        since = now - timedelta(days=13)
+        q = AIMessage.objects.filter(role="user", created_at__date__gte=since.date())
+        per_day = dict(q.annotate(d=TruncDate("created_at")).values_list("d").annotate(c=Count("id")).values_list("d", "c"))
+        today = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+        top = (
+            AIMessage.objects.filter(role="user", created_at__gte=today)
+            .values("conversation__user__email").annotate(c=Count("id")).order_by("-c")[:5]
+        )
+        return Response({
+            "configured": configured(),
+            "model": settings.AI_MODEL,
+            "daily": [{"day": (since + timedelta(days=i)).date().isoformat(), "count": per_day.get((since + timedelta(days=i)).date(), 0)} for i in range(14)],
+            "today": sum(t["c"] for t in top) if top else 0,
+            "top": [{"email": t["conversation__user__email"], "count": t["c"]} for t in top],
+        })

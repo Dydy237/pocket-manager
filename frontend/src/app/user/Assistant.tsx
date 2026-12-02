@@ -1,13 +1,13 @@
 // Pocket AI dans l'application. Le backend recevra la question et calculera lui-même les
 // indicateurs depuis PostgreSQL ; l'IA ne reçoit que ces indicateurs, jamais un accès SQL.
-// Contrat de l'endpoint : voir src/pages/chat.ts (POST { message, history } -> { reply }).
+// Endpoint : POST /api/v1/ai/chat/ { message, history } -> { reply, remaining }.
 import { useEffect, useRef, useState } from 'react'
+import { api, ApiError } from '../api'
 import { useStore } from '../store'
 import { budgetUsage, byCategory, periodOf, sums } from '../engine'
 import { fmt, thisMonth } from '../money'
 import { PageHead } from '../ui'
 
-const ENDPOINT = '' // à renseigner : '/api/v1/ai/chat/'
 
 type Msg = { role: 'user' | 'assistant' | 'note'; content: string }
 
@@ -18,6 +18,7 @@ export function Assistant() {
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
+  const [remaining, setRemaining] = useState<number | null>(null)
   const end = useRef<HTMLLIElement>(null)
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' })
@@ -33,20 +34,16 @@ export function Assistant() {
     const question = text.trim()
     if (!question || busy) return
     setQ('')
+    const history = msgs.filter((x) => x.role !== 'note').slice(-10).map((x) => ({ role: x.role, content: x.content }))
     setMsgs((m) => [...m, { role: 'user', content: question }])
-    if (!ENDPOINT) {
-      setMsgs((m) => [...m, { role: 'note', content: 'Pocket AI n’est pas encore relié à son modèle : votre question n’a pas été envoyée.' }])
-      return
-    }
     setBusy(true)
     try {
-      const history = msgs.filter((x) => x.role !== 'note').slice(-10)
-      const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ message: question, history }) })
-      if (!r.ok) throw r.status
-      const data = (await r.json()) as { reply?: string }
-      setMsgs((m) => [...m, { role: 'assistant', content: data.reply?.trim() || 'Je n’ai pas de réponse à cette question.' }])
-    } catch (status) {
-      setMsgs((m) => [...m, { role: 'note', content: status === 429 ? 'Limite de questions du jour atteinte. Réessayez demain.' : 'Pocket AI ne répond pas pour le moment. Réessayez dans une minute.' }])
+      const r = await api.post<{ reply: string; remaining: number }>('/ai/chat/', { message: question, history })
+      setMsgs((m) => [...m, { role: 'assistant', content: r.reply }])
+      setRemaining(r.remaining)
+    } catch (e) {
+      setMsgs((m) => [...m, { role: 'note', content: e instanceof ApiError ? e.message : 'Pocket AI ne répond pas pour le moment.' }])
+      if (e instanceof ApiError && e.status === 429) setRemaining(0)
     } finally {
       setBusy(false)
     }
@@ -54,7 +51,7 @@ export function Assistant() {
 
   return (
     <>
-      <PageHead title="Pocket AI" lead={`Jusqu’à ${user.config.aiDailyQuota} questions par jour. Il répond avec vos chiffres et ne remplace pas un conseiller financier.`} />
+      <PageHead title="Pocket AI" lead={`${remaining === null ? `Jusqu’à ${user.config.aiDailyQuota}` : remaining} question${remaining === 1 ? '' : 's'} ${remaining === null ? 'par jour' : 'restante' + (remaining === 1 ? '' : 's') + ' aujourd’hui'}. Il répond avec vos chiffres et ne remplace pas un conseiller financier.`} />
       <div className="assistant">
         <section className="chat panel" aria-label="Conversation">
           <ol className="chatlog" role="log" aria-live="polite">

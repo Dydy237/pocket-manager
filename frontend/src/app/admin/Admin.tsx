@@ -177,13 +177,28 @@ export function AdminActivity() {
   )
 }
 
+type AIStats = { configured: boolean; model: string; daily: { day: string; count: number }[]; today: number; top: { email: string; count: number }[] }
+
 export function AdminAI() {
-  const { data, error, reload } = useApi<AdminConfig>('/admin/config/')
+  const cfg = useApi<AdminConfig>('/admin/config/')
+  const st = useApi<AIStats>('/admin/ai/')
   return (
     <>
-      <PageHead title="Pocket AI" lead={data ? `Fournisseur : ${data.aiProvider}. Limite : ${data.aiDailyQuota} questions par utilisateur et par jour.` : undefined} actions={<a className="btn btn--quiet" href="#/admin/configuration">Modifier la limite</a>} />
-      {!data ? <Loading error={error} retry={reload} /> : (
-        <Empty title="Aucune question enregistrée" text="Les statistiques d’usage apparaîtront ici dès que le modèle d’IA sera branché sur le serveur. Seul le nombre de questions sera visible, jamais leur contenu." />
+      <PageHead title="Pocket AI" lead={cfg.data ? `Limite : ${cfg.data.aiDailyQuota} questions par utilisateur et par jour.` : undefined} actions={<a className="btn btn--quiet" href="#/admin/configuration">Modifier la limite</a>} />
+      {!st.data ? <Loading error={st.error} retry={st.reload} /> : (
+        <>
+          <dl className="stats stats--3">
+            <div><dt>Service</dt><dd>{st.data.configured ? 'Branché' : 'Clé manquante'}</dd></div>
+            <div><dt>Modèle</dt><dd>{st.data.model}</dd></div>
+            <div><dt>Questions aujourd’hui</dt><dd className="num">{fmt(st.data.today)}</dd></div>
+          </dl>
+          <section className="panel"><DayBars label="Questions par jour, 14 jours" rows={st.data.daily.map((d) => ({ day: d.day, value: d.count }))} /></section>
+          <section className="panel">
+            <h2 className="panel__title">Plus gros usage aujourd’hui</h2>
+            <p className="muted">Le nombre de questions seulement, jamais leur contenu.</p>
+            {st.data.top.length ? <ul className="mini">{st.data.top.map((u) => <li key={u.email}><span>{u.email}</span><span className="num">{u.count}{cfg.data ? ` / ${cfg.data.aiDailyQuota}` : ''}</span></li>)}</ul> : <p className="muted">Aucune question aujourd’hui.</p>}
+          </section>
+        </>
       )}
     </>
   )

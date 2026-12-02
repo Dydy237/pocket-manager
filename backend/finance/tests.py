@@ -222,7 +222,7 @@ class AdminTests(Base):
         self.adm = self.client_for(self.boss)
 
     def test_regular_user_has_no_admin_access(self):
-        for url in ["/api/v1/admin/overview/", "/api/v1/admin/users/", "/api/v1/admin/audit/", "/api/v1/admin/config/", "/api/v1/admin/activity/", "/api/v1/admin/categories/"]:
+        for url in ["/api/v1/admin/ai/", "/api/v1/admin/overview/", "/api/v1/admin/users/", "/api/v1/admin/audit/", "/api/v1/admin/config/", "/api/v1/admin/activity/", "/api/v1/admin/categories/"]:
             self.assertEqual(self.a.get(url).status_code, 403, url)
         self.assertEqual(self.a.put("/api/v1/admin/config/", {"thresholds": [1, 2, 3], "aiDailyQuota": 0}, format="json").status_code, 403)
         self.assertEqual(self.a.post(f"/api/v1/admin/users/{self.bob.id}/status/", {"active": False}, format="json").status_code, 403)

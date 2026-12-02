@@ -4,6 +4,7 @@ from django.http import JsonResponse
 from django.urls import include, path
 
 from accounts.avatar import AvatarImage
+from assistant.views import ChatView
 from accounts.urls import admin_urlpatterns
 
 
@@ -15,6 +16,7 @@ urlpatterns = [
     path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/health/", health),
     path("api/v1/avatars/<str:pk>/", AvatarImage.as_view()),
+    path("api/v1/ai/chat/", ChatView.as_view()),
     path("api/v1/admin/", include(admin_urlpatterns)),
     path("api/v1/", include("finance.urls")),
 ]
