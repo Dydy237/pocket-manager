@@ -1,4 +1,4 @@
-# Enregistre la clé d'API de Pocket AI dans backend/.env, sans l'afficher ni l'envoyer nulle part.
+﻿# Enregistre la clé d'API de Pocket AI dans backend/.env, sans l'afficher ni l'envoyer nulle part.
 # Usage (PowerShell normal, pas besoin d'administrateur) :
 #   powershell -ExecutionPolicy Bypass -File "C:\Users\Gedeon\Desktop\pocket manager\backend\scripts\cle_ia.ps1"
 
