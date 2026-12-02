@@ -1,0 +1,147 @@
+// Modèle de données de PocketManager.
+// Tous les montants sont des entiers en unité de la devise (FCFA n'a pas de centimes) :
+// jamais de nombres à virgule flottante pour l'argent. Côté PostgreSQL : NUMERIC(15,2).
+
+export type ID = string
+export type WalletType = 'cash' | 'orange' | 'mtn' | 'bank' | 'savings'
+export type TxKind = 'income' | 'expense'
+export type Status = 'valid' | 'cancelled'
+
+export interface Wallet {
+  id: ID
+  name: string
+  type: WalletType
+  initial: number
+  createdAt: string
+  archived?: boolean
+}
+
+export interface Category {
+  id: ID
+  name: string
+  kind: TxKind
+  system: boolean // catégorie par défaut, gérée par l'administrateur
+}
+
+export interface Transaction {
+  id: ID
+  kind: TxKind
+  amount: number
+  categoryId: ID
+  walletId: ID
+  date: string // ISO 8601
+  description: string
+  note?: string
+  status: Status
+  origin?: { type: 'debt'; debtId: ID } // opération générée par un remboursement
+}
+
+export interface Transfer {
+  id: ID
+  fromId: ID
+  toId: ID
+  amount: number
+  date: string
+  note?: string
+  status: Status
+}
+
+export interface Budget {
+  month: string // AAAA-MM
+  total: number
+  limits: Record<ID, number> // plafond par catégorie de dépense
+}
+
+export interface Goal {
+  id: ID
+  title: string
+  target: number
+  deadline?: string
+  tint: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
+  archived?: boolean
+  createdAt: string
+}
+
+export interface GoalMove {
+  id: ID
+  goalId: ID
+  amount: number // > 0 dépôt (affectation), < 0 retrait
+  date: string
+}
+
+export interface Debt {
+  id: ID
+  kind: 'debt' | 'receivable' // dette : je dois ; créance : on me doit
+  person: string
+  amount: number
+  createdAt: string
+  dueDate?: string
+  note?: string
+}
+
+export interface DebtPayment {
+  id: ID
+  debtId: ID
+  amount: number
+  date: string
+  walletId: ID
+  txId: ID // la transaction générée dans le même geste
+}
+
+export interface Profile {
+  name: string
+  email: string
+  currency: 'XAF' | 'XOF' | 'EUR' | 'USD'
+  theme: 'system' | 'light' | 'dark'
+  remindEntry: boolean
+}
+
+export interface UserState {
+  version: 1
+  profile: Profile
+  wallets: Wallet[]
+  categories: Category[]
+  transactions: Transaction[]
+  transfers: Transfer[]
+  budgets: Budget[]
+  goals: Goal[]
+  goalMoves: GoalMove[]
+  debts: Debt[]
+  debtPayments: DebtPayment[]
+  readNotifications: ID[]
+}
+
+// ---------- Administration (données de plateforme, jamais les finances des utilisateurs) ----------
+
+export interface AdminUser {
+  id: ID
+  email: string
+  createdAt: string
+  lastSeen: string
+  status: 'active' | 'suspended' | 'unverified'
+  aiToday: number
+}
+
+export interface AuditEntry {
+  id: ID
+  at: string
+  actor: string
+  action: string
+  target: string
+}
+
+export interface AdminConfig {
+  aiDailyQuota: number
+  thresholds: [number, number, number]
+  registrationOpen: boolean
+  maintenance: boolean
+  aiProvider: string
+}
+
+export interface AdminState {
+  users: AdminUser[]
+  audit: AuditEntry[]
+  config: AdminConfig
+  aiDaily: { day: string; requests: number; errors: number }[]
+  signupsDaily: { day: string; count: number }[]
+}

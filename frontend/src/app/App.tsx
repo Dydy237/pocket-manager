@@ -1,0 +1,72 @@
+import { useEffect } from 'react'
+import { StoreProvider } from './store'
+import { useRoute, type Route } from './router'
+import { Shell, useUnread, type NavItem } from './Shell'
+import { Dashboard } from './user/Dashboard'
+import { Transactions } from './user/Transactions'
+import { Wallets } from './user/Wallets'
+import { Budgets } from './user/Budgets'
+import { Savings } from './user/Savings'
+import { Debts } from './user/Debts'
+import { Reports } from './user/Reports'
+import { Assistant } from './user/Assistant'
+import { Notifications } from './user/Notifications'
+import { Settings } from './user/Settings'
+import { AdminActivity, AdminAI, AdminAudit, AdminCategories, AdminConfigPage, AdminOverview, AdminSystem, AdminUsers } from './admin/Admin'
+import { Empty } from './ui'
+
+type Page = { label: string; render: (r: Route) => React.ReactNode }
+
+const USER: Record<string, Page> = {
+  '/': { label: 'Tableau de bord', render: (r) => <Dashboard route={r} /> },
+  '/transactions': { label: 'Transactions', render: (r) => <Transactions route={r} /> },
+  '/portefeuilles': { label: 'Portefeuilles', render: () => <Wallets /> },
+  '/budgets': { label: 'Budgets', render: (r) => <Budgets route={r} /> },
+  '/epargne': { label: 'Épargne', render: () => <Savings /> },
+  '/dettes': { label: 'Dettes et créances', render: (r) => <Debts route={r} /> },
+  '/rapports': { label: 'Rapports', render: (r) => <Reports route={r} /> },
+  '/assistant': { label: 'Pocket AI', render: () => <Assistant /> },
+  '/notifications': { label: 'Notifications', render: () => <Notifications /> },
+  '/parametres': { label: 'Paramètres', render: () => <Settings /> },
+}
+
+const ADMIN: Record<string, Page> = {
+  '/admin': { label: 'Vue d’ensemble', render: () => <AdminOverview /> },
+  '/admin/utilisateurs': { label: 'Utilisateurs', render: (r) => <AdminUsers route={r} /> },
+  '/admin/activite': { label: 'Activité', render: () => <AdminActivity /> },
+  '/admin/ia': { label: 'Pocket AI', render: () => <AdminAI /> },
+  '/admin/systeme': { label: 'État du système', render: () => <AdminSystem /> },
+  '/admin/journal': { label: 'Journal d’audit', render: (r) => <AdminAudit route={r} /> },
+  '/admin/categories': { label: 'Catégories', render: () => <AdminCategories /> },
+  '/admin/configuration': { label: 'Configuration', render: () => <AdminConfigPage /> },
+}
+
+function Router() {
+  const route = useRoute()
+  const unread = useUnread()
+  const isAdmin = route.path === '/admin' || route.path.startsWith('/admin/')
+  const pages = isAdmin ? ADMIN : USER
+  const page = pages[route.path]
+  const nav: NavItem[] = Object.entries(pages).map(([path, p]) => ({ path, label: p.label, badge: path === '/notifications' ? unread : undefined }))
+
+  useEffect(() => {
+    document.title = `${page?.label ?? 'Page introuvable'}, PocketManager${isAdmin ? ' administration' : ''}`
+    document.getElementById('contenu')?.focus({ preventScroll: true })
+    scrollTo(0, 0)
+    document.querySelector('.main')?.scrollTo(0, 0)
+  }, [route.path, page, isAdmin])
+
+  return (
+    <Shell space={isAdmin ? 'admin' : 'user'} nav={nav} current={route.path}>
+      {page ? page.render(route) : <Empty title="Page introuvable" text="Cette adresse ne mène à aucun écran." action={<a className="btn btn--primary" href="#/">Revenir au tableau de bord</a>} />}
+    </Shell>
+  )
+}
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <Router />
+    </StoreProvider>
+  )
+}

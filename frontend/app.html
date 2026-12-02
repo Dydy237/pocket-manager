@@ -2,12 +2,19 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PocketManager, l’application</title>
+    <title>PocketManager</title>
+    <meta name="description" content="Votre espace PocketManager : portefeuilles, transactions, budgets, épargne, dettes et rapports en FCFA." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script>document.documentElement.classList.add('js'); try { const t = JSON.parse(localStorage.getItem('pocketmanager.demo.user.v1') || '{}').profile?.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.mode = t } catch {}</script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <noscript><p style="padding:24px">PocketManager a besoin de JavaScript pour afficher votre espace.</p></noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
