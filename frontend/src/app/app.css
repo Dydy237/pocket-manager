@@ -433,3 +433,14 @@ select.input { cursor: pointer; }
 .wallet h2, .goal h2, .debt h2, .notice__title, .table th[scope="row"] { overflow-wrap: anywhere; min-width: 0; }
 .wallet__top > *, .goal__top > *, .debt__top > * { min-width: 0; }
 .wallet__top .tag, .goal__top .tag, .debt__top .tag { flex-shrink: 0; }
+
+/* ---------- Logo Pocket AI ---------- */
+.ai-mark { display: inline-block; flex-shrink: 0; object-fit: contain; }
+.side__label { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.phead__title { display: flex; align-items: center; gap: var(--space-sm); }
+.msg-row { display: flex; align-items: flex-end; gap: var(--space-xs); align-self: flex-start; max-width: 46ch; }
+.msg-row .msg--ai { align-self: auto; }
+.msg-row__mark { margin-bottom: var(--space-2xs); }
+.msg-row__mark.is-thinking { animation: ai-breathe 1.6s var(--ease-in-out) infinite; }
+@keyframes ai-breathe { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .msg-row__mark.is-thinking { animation: none; } }

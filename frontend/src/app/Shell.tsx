@@ -5,7 +5,7 @@ import { cmd } from './commands'
 import { api } from './api'
 
 /** Mode réellement affiché : le choix de l'utilisateur, ou celui du téléphone. */
-function useMode(): 'light' | 'dark' {
+export function useMode(): 'light' | 'dark' {
   const { user } = useStore()
   const [mq] = useState(() => (typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null))
   const [sys, setSys] = useState(mq?.matches ? 'dark' : 'light')
@@ -42,6 +42,12 @@ function ThemeToggle({ compact }: { compact?: boolean }) {
 function Logo({ size }: { size: number }) {
   const mode = useMode()
   return <img src={mode === 'dark' ? '/logo.svg' : '/logo-light.svg'} width={size} height={size} alt="" />
+}
+
+/** Le logo de Pocket AI, dans la couleur du mode affiché. */
+export function AiMark({ size = 24, className = '' }: { size?: number; className?: string }) {
+  const mode = useMode()
+  return <img className={`ai-mark ${className}`} src={mode === 'dark' ? '/pocket-ai-light.png' : '/pocket-ai.png'} width={size} height={size} alt="" />
 }
 
 /** Photo de profil, ou les initiales sur une pastille. */
@@ -81,6 +87,7 @@ export interface NavItem {
   path: string
   label: string
   badge?: number
+  ai?: boolean
 }
 
 export function Shell({ space, nav, current, children }: { space: 'user' | 'admin'; nav: NavItem[]; current: string; children: ReactNode }) {
@@ -106,7 +113,7 @@ export function Shell({ space, nav, current, children }: { space: 'user' | 'admi
             {nav.map((n) => (
               <li key={n.path}>
                 <a href={`#${n.path}`} aria-current={current === n.path ? 'page' : undefined}>
-                  <span>{n.label}</span>
+                  <span className="side__label">{n.ai && <AiMark size={20} />}{n.label}</span>
                   {!!n.badge && <span className="badge" aria-label={`${n.badge} non lues`}>{n.badge}</span>}
                 </a>
               </li>

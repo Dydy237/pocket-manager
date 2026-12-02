@@ -7,6 +7,7 @@ import { useStore } from '../store'
 import { budgetUsage, byCategory, periodOf, sums } from '../engine'
 import { fmt, thisMonth } from '../money'
 import { PageHead } from '../ui'
+import { AiMark } from '../Shell'
 
 
 type Msg = { role: 'user' | 'assistant' | 'note'; content: string }
@@ -51,13 +52,15 @@ export function Assistant() {
 
   return (
     <>
-      <PageHead title="Pocket AI" lead={`${remaining === null ? `Jusqu’à ${user.config.aiDailyQuota}` : remaining} question${remaining === 1 ? '' : 's'} ${remaining === null ? 'par jour' : 'restante' + (remaining === 1 ? '' : 's') + ' aujourd’hui'}. Il répond avec vos chiffres et ne remplace pas un conseiller financier.`} />
+      <PageHead title="Pocket AI" icon={<AiMark size={44} />} lead={`${remaining === null ? `Jusqu’à ${user.config.aiDailyQuota}` : remaining} question${remaining === 1 ? '' : 's'} ${remaining === null ? 'par jour' : 'restante' + (remaining === 1 ? '' : 's') + ' aujourd’hui'}. Il répond avec vos chiffres et ne remplace pas un conseiller financier.`} />
       <div className="assistant">
         <section className="chat panel" aria-label="Conversation">
           <ol className="chatlog" role="log" aria-live="polite">
             {msgs.length === 0 && <li className="msg msg--note">Posez une question sur votre argent, en français. Pocket AI distingue ce qu’il sait de ce qu’il estime.</li>}
-            {msgs.map((m, i) => <li key={i} className={`msg msg--${m.role === 'assistant' ? 'ai' : m.role}`}>{m.content}</li>)}
-            {busy && <li className="msg msg--ai msg--pending">Pocket AI regarde vos opérations…</li>}
+            {msgs.map((m, i) => m.role === 'assistant'
+              ? <li key={i} className="msg-row"><AiMark size={28} className="msg-row__mark" /><span className="msg msg--ai">{m.content}</span></li>
+              : <li key={i} className={`msg msg--${m.role}`}>{m.content}</li>)}
+            {busy && <li className="msg-row"><AiMark size={28} className="msg-row__mark is-thinking" /><span className="msg msg--ai msg--pending">Pocket AI regarde vos opérations…</span></li>}
             <li ref={end} aria-hidden="true" />
           </ol>
           <form className="composer" onSubmit={(e) => { e.preventDefault(); void ask(q) }}>

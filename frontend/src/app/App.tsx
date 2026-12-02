@@ -50,7 +50,7 @@ function Router() {
   const isAdmin = wantsAdmin && user.profile.isStaff
   const pages = isAdmin ? ADMIN : USER
   const page = wantsAdmin && !isAdmin ? undefined : pages[route.path]
-  const nav: NavItem[] = Object.entries(pages).map(([path, p]) => ({ path, label: p.label, badge: path === '/notifications' ? unread : undefined }))
+  const nav: NavItem[] = Object.entries(pages).map(([path, p]) => ({ path, label: p.label, badge: path === '/notifications' ? unread : undefined, ai: path === '/assistant' || path === '/admin/ia' }))
 
   useEffect(() => {
     document.title = `${page?.label ?? 'Page introuvable'}, PocketManager${isAdmin ? ' administration' : ''}`

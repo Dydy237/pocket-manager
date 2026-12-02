@@ -239,3 +239,6 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
   .wordmark img { width: 32px; height: 32px; }
 }
 
+
+/* Logo Pocket AI */
+.ai-badge { display: block; width: 64px; height: 64px; object-fit: contain; }

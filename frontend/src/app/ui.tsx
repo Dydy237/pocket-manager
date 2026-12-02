@@ -2,11 +2,11 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { fmt } from './money'
 
-export function PageHead({ title, lead, actions }: { title: string; lead?: ReactNode; actions?: ReactNode }) {
+export function PageHead({ title, lead, actions, icon }: { title: string; lead?: ReactNode; actions?: ReactNode; icon?: ReactNode }) {
   return (
     <header className="phead">
       <div>
-        <h1>{title}</h1>
+        <h1 className={icon ? 'phead__title' : undefined}>{icon}{title}</h1>
         {lead && <p className="phead__lead">{lead}</p>}
       </div>
       {actions && <div className="phead__actions">{actions}</div>}

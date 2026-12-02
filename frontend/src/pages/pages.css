@@ -127,3 +127,10 @@
   .composer { padding: var(--space-md); }
 }
 @media (prefers-reduced-motion: reduce) { .input, .chip { transition: none; } }
+
+/* Logo Pocket AI */
+.ai-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.ai-badge { display: block; flex-shrink: 0; width: 64px; height: 64px; object-fit: contain; }
+.ai-badge--sm { width: 28px; height: 28px; margin-bottom: var(--space-2xs); }
+.msg-row { display: flex; align-items: flex-end; gap: var(--space-xs); align-self: flex-start; max-width: 44ch; }
+.msg-row .msg--ai { align-self: auto; }

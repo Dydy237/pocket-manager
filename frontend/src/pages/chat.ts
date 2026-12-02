@@ -47,7 +47,7 @@ async function ask(question: string) {
   add('user', q)
   const endpoint = box.dataset.endpoint
   if (!endpoint) {
-    add('note', 'Pocket AI n’est pas encore relié à son service : votre question n’a pas été envoyée.')
+    add('note', 'Pocket AI répond avec les chiffres de votre compte : créez un compte gratuit ou connectez-vous pour lui poser vos questions.')
     return
   }
   history.push({ role: 'user', content: q })
