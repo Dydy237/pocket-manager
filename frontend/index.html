@@ -7,6 +7,7 @@
     <meta name="description" content="PocketManager suit gratuitement vos dépenses en FCFA, du cash à Orange Money et MTN MoMo, avec budgets, épargne et dettes." />
     <meta name="theme-color" content="#f9fcfa" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/logo-light.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -20,7 +21,7 @@
 
     <header class="bar" data-bar>
       <div class="container bar__in">
-        <a class="wordmark" href="/" aria-label="PocketManager, accueil">PocketManager</a>
+        <a class="wordmark" href="/" aria-label="PocketManager, accueil"><img src="/logo-light.svg" width="40" height="40" alt="" /><span>PocketManager</span></a>
         <nav class="bar__nav" aria-label="Sections">
           <a href="#journee">Une journée</a>
           <a href="#organiser">Budgets</a>
@@ -34,6 +35,9 @@
     <main id="main">
       <!-- 1. Hero&nbsp;: le plateau des portefeuilles, l'action est le visuel -->
       <section class="hero">
+        <div class="hero__bg" data-slot="hero-bg" data-alt="Une photo lumineuse du quotidien au Cameroun : un marché, une rue de Douala ou Yaoundé, de jour" aria-hidden="true">
+          <img src="/photos/fish-market-in-nouakchott-mauritania-1920.jpg" width="1920" height="1280" alt="" fetchpriority="high" style="object-position: 50% 60%" />
+        </div>
         <div class="container hero__grid">
           <div class="hero__text">
             <h1>Où passe votre argent, au franc près.</h1>
@@ -247,6 +251,7 @@
           <a href="#questions">Questions</a>
         </nav>
         <p class="foot__legal">© 2026 PocketManager</p>
+        <p class="foot__credits" data-credits>Photographie : <a href="https://commons.wikimedia.org/wiki/File:Fish_market_in_Nouakchott_-_Mauritania.jpg">Uzabiaga</a> (CC BY-SA 4.0, Wikimedia Commons)</p>
       </div>
     </footer>
 

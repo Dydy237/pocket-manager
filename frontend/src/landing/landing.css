@@ -220,3 +220,21 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
   .phone { padding: var(--space-lg); }
   .phone__list li { flex-wrap: wrap; }
 }
+
+/* Logo beside the wordmark */
+.wordmark { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.wordmark img { width: 40px; height: 40px; flex-shrink: 0; }
+
+/* Hero background photograph, at reduced opacity: the user asked for it. A paper veil keeps text at full contrast. */
+.hero { position: relative; isolation: isolate; }
+.hero__bg { position: absolute; inset: 0; z-index: -1; background: var(--color-paper); }
+.hero__bg > img { opacity: 0.34; filter: saturate(0.7) contrast(0.9); }
+.hero__bg::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, color-mix(in oklab, var(--color-paper) 80%, transparent) 0%, color-mix(in oklab, var(--color-paper) 45%, transparent) 50%, transparent 100%), linear-gradient(0deg, var(--color-paper) 0%, transparent 18%); }
+.foot__credits { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--color-muted); }
+.foot__credits a { color: inherit; }
+@media (max-width: 60rem) { .hero__bg::after { background: color-mix(in oklab, var(--color-paper) 70%, transparent); } }
+@media (max-width: 40rem) {
+  .bar__in { gap: var(--space-sm); }
+  .wordmark { font-size: var(--text-lg); }
+  .wordmark img { width: 32px; height: 32px; }
+}
