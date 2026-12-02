@@ -73,6 +73,10 @@ code { font-family: var(--font-outlier); font-size: var(--text-sm); }
 .side__foot a { color: var(--color-ink-2); border-radius: var(--space-2xs); }
 .side__foot a:hover { color: var(--color-link); }
 .side__who { font-weight: 500; }
+.theme-toggle { justify-self: start; margin-left: calc(-1 * var(--space-sm)); color: var(--color-ink-2); }
+.theme-toggle svg { flex-shrink: 0; }
+.theme-toggle--compact { margin-left: 0; width: 40px; padding: 0; }
+.theme-toggle--compact::before { inset: -2px; }
 
 .main { min-width: 0; display: flex; flex-direction: column; }
 .topbar { display: none; }
