@@ -1,0 +1,31 @@
+[
+ {
+  "shape": "Workbench",
+  "theme": "dose",
+  "axes": "light/grotesk-sans/chromatic-green",
+  "hero": "Counter",
+  "nav": "banner over a retracting bar",
+  "footer": "letter close",
+  "imagery": "product sample in hero, day, budgets, epargne, dettes, assistant",
+  "photos": [],
+  "entry": "none",
+  "fingerprint": "Hanging|Asymmetric spans|Negative space|Solid|Tightly cropped|None",
+  "sections": [
+   "hero",
+   "pinned",
+   "switcher",
+   "statement",
+   "split",
+   "rows",
+   "band",
+   "footer"
+  ],
+  "signature": "green-stamped receipt on the wallet tray",
+  "waived": [],
+  "prompt": "PocketManager landing, free personal finance PWA, Cameroon FCFA, white and green",
+  "scope": "page",
+  "job": "sign up",
+  "date": "2026-12-02",
+  "mode": "build"
+ }
+]

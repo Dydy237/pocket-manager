@@ -1,13 +1,257 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>PocketManager, vos dépenses en FCFA au franc près</title>
+    <meta name="description" content="PocketManager suit gratuitement vos dépenses en FCFA, du cash à Orange Money et MTN MoMo, avec budgets, épargne et dettes." />
+    <meta name="theme-color" content="#f9fcfa" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/landing/landing.css" />
+    <script>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip" href="#main">Aller au contenu</a>
+
+    <p class="banner"><span class="container">Gratuit pour tout le monde, sans abonnement ni publicité.</span></p>
+
+    <header class="bar" data-bar>
+      <div class="container bar__in">
+        <a class="wordmark" href="/" aria-label="PocketManager, accueil">PocketManager</a>
+        <nav class="bar__nav" aria-label="Sections">
+          <a href="#journee">Une journée</a>
+          <a href="#organiser">Budgets</a>
+          <a href="#assistant">Pocket AI</a>
+          <a href="#questions">Questions</a>
+        </nav>
+        <a class="btn btn--quiet btn--sm" href="#commencer">Commencer</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- 1. Hero&nbsp;: le plateau des portefeuilles, l'action est le visuel -->
+      <section class="hero">
+        <div class="container hero__grid">
+          <div class="hero__text">
+            <h1>Où passe votre argent, au franc près.</h1>
+            <p class="lead">Chaque franc suivi, du cash à Orange Money et MTN MoMo.</p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#commencer">Créer mon compte gratuit</a>
+              <a class="btn btn--quiet" href="#journee">Voir une journée</a>
+            </div>
+            <p class="terms">Installable sur Android et iPhone depuis le navigateur.</p>
+          </div>
+
+          <div class="tray" data-slot="hero" data-kind="product" data-alt="Capture de l'écran Portefeuilles de PocketManager, quatre portefeuilles et le solde total">
+            <fieldset class="tray__keys">
+              <legend>Vos portefeuilles</legend>
+              <button type="button" class="key" style="--t: var(--p-wed)" aria-pressed="true" data-wallet="cash" data-amount="15000">Espèces</button>
+              <button type="button" class="key" style="--t: var(--p-tue)" aria-pressed="true" data-wallet="om" data-amount="42500">Orange Money</button>
+              <button type="button" class="key" style="--t: var(--p-fri)" aria-pressed="false" data-wallet="momo" data-amount="8000">MTN MoMo</button>
+              <button type="button" class="key" style="--t: var(--p-sat)" aria-pressed="false" data-wallet="bank" data-amount="120000">Banque</button>
+            </fieldset>
+
+            <div class="screen">
+              <p class="screen__label">Solde total</p>
+              <p class="screen__total"><span class="mono" data-total>57 500</span> <span class="unit">FCFA</span></p>
+              <ul class="screen__list" data-list>
+                <li data-row="cash"><span>Espèces</span><span class="mono">15 000</span></li>
+                <li data-row="om"><span>Orange Money</span><span class="mono">42 500</span></li>
+                <li data-row="momo" hidden><span>MTN MoMo</span><span class="mono">8 000</span></li>
+                <li data-row="bank" hidden><span>Banque</span><span class="mono">120 000</span></li>
+              </ul>
+            </div>
+
+            <div class="receipt">
+              <div class="receipt__body">
+                <p class="receipt__head"><span>Dépense</span><time class="mono" datetime="08:40">08:40</time></p>
+                <p class="receipt__title">Moto-taxi</p>
+                <p class="receipt__amount mono">1 000 FCFA</p>
+                <p class="receipt__meta">Espèces, catégorie Transport</p>
+              </div>
+              <p class="stamp mono" aria-label="Noté, budget transport restant 29 000 francs">Noté<br />reste 29 000</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Une journée&nbsp;: écran épinglé, quatre reçus qui défilent -->
+      <section class="day" id="journee">
+        <div class="container">
+          <div class="head">
+            <h2>Une journée, reçu par reçu</h2>
+            <p class="lead">Quatre gestes, et le soir vous savez où en est le mois.</p>
+          </div>
+          <div class="day__grid">
+            <div class="day__pin">
+              <div class="phone" data-slot="day" data-kind="product" data-alt="Capture de l'écran Transactions de PocketManager sur téléphone">
+                <p class="phone__date">Jeudi</p>
+                <ol class="phone__list" data-day-list>
+                  <li data-step="0"><span>Moto-taxi</span><span class="mono">−1 000</span></li>
+                  <li data-step="1"><span>Déjeuner</span><span class="mono">−2 500</span></li>
+                  <li data-step="2"><span>Espèces vers MoMo</span><span class="mono">5 000</span></li>
+                  <li data-step="3"><span>Transport, ce mois</span><span class="mono">18 000 / 30 000</span></li>
+                </ol>
+                <div class="meter" role="img" aria-label="Budget transport utilisé à 60 pour cent"><span style="--v: 0.6"></span></div>
+              </div>
+            </div>
+            <ol class="day__steps">
+              <li data-day="0">
+                <time class="mono" datetime="07:30">07:30</time>
+                <h3>Le moto-taxi du matin</h3>
+                <p>1 000 FCFA en espèces, rangés dans Transport en deux touches.</p>
+              </li>
+              <li data-day="1">
+                <time class="mono" datetime="12:30">12:30</time>
+                <h3>Le déjeuner, payé par Orange Money</h3>
+                <p>Le solde Orange Money baisse, celui des espèces ne bouge pas.</p>
+              </li>
+              <li data-day="2">
+                <time class="mono" datetime="17:00">17:00</time>
+                <h3>Une recharge MoMo</h3>
+                <p>Un transfert, pas une dépense&nbsp;: votre total reste le même.</p>
+              </li>
+              <li data-day="3">
+                <time class="mono" datetime="21:00">21:00</time>
+                <h3>Le point du soir</h3>
+                <p>Transport à 60&nbsp;% du budget, avec dix jours devant vous.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Budgets, épargne, dettes&nbsp;: un écran, trois onglets -->
+      <section class="organise" id="organiser">
+        <div class="container">
+          <div class="head head--split">
+            <h2>Budgets, épargne et dettes</h2>
+            <p class="lead">Des alertes à 75&nbsp;%, 90&nbsp;% et 100&nbsp;% de chaque plafond.</p>
+          </div>
+          <div class="switch" data-switch>
+            <div class="seg" role="tablist" aria-label="Rubriques">
+              <button type="button" role="tab" id="tab-b" aria-selected="true" aria-controls="pan-b">Budgets</button>
+              <button type="button" role="tab" id="tab-e" aria-selected="false" aria-controls="pan-e" tabindex="-1">Épargne</button>
+              <button type="button" role="tab" id="tab-d" aria-selected="false" aria-controls="pan-d" tabindex="-1">Dettes</button>
+            </div>
+
+            <div class="panel" role="tabpanel" id="pan-b" aria-labelledby="tab-b" data-slot="budgets" data-kind="product" data-alt="Capture de l'écran Budgets de PocketManager pour un mois">
+              <table class="ledger">
+                <caption class="visually-hidden">Budget du mois par catégorie, exemple</caption>
+                <thead><tr><th scope="col">Catégorie</th><th scope="col" class="r">Dépensé</th><th scope="col" class="r">Plafond</th><th scope="col">Avancement</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Alimentation</th><td class="r mono">55 000</td><td class="r mono">80 000</td><td><span class="bar-v" style="--v: 0.69"></span></td></tr>
+                  <tr><th scope="row">Transport</th><td class="r mono">18 000</td><td class="r mono">30 000</td><td><span class="bar-v" style="--v: 0.6"></span></td></tr>
+                  <tr><th scope="row">Internet</th><td class="r mono">12 000</td><td class="r mono">15 000</td><td><span class="bar-v" style="--v: 0.8"></span></td></tr>
+                  <tr><th scope="row">Loyer</th><td class="r mono">50 000</td><td class="r mono">50 000</td><td><span class="bar-v is-full" style="--v: 1"></span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="panel" role="tabpanel" id="pan-e" aria-labelledby="tab-e" data-slot="epargne" data-kind="product" data-alt="Capture de l'écran Épargne de PocketManager avec deux objectifs">
+              <ul class="goals">
+                <li class="goal" style="--t: var(--p-thu)">
+                  <h3>Ordinateur portable</h3>
+                  <p class="goal__fig mono">25 000 <span>sur 350 000 FCFA</span></p>
+                  <div class="meter"><span style="--v: 0.07"></span></div>
+                  <p class="goal__note">7&nbsp;% atteint, 325 000 FCFA restants</p>
+                </li>
+                <li class="goal" style="--t: var(--p-fri)">
+                  <h3>Fonds d’urgence</h3>
+                  <p class="goal__fig mono">60 000 <span>sur 150 000 FCFA</span></p>
+                  <div class="meter"><span style="--v: 0.4"></span></div>
+                  <p class="goal__note">40&nbsp;% atteint, 90 000 FCFA restants</p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="panel" role="tabpanel" id="pan-d" aria-labelledby="tab-d" data-slot="dettes" data-kind="product" data-alt="Capture de l'écran Dettes et créances de PocketManager">
+              <table class="ledger">
+                <caption class="visually-hidden">Dettes et créances, exemple</caption>
+                <thead><tr><th scope="col">Qui</th><th scope="col" class="r">Montant</th><th scope="col" class="r">Remboursé</th><th scope="col" class="r">Reste</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Prêt à un ami</th><td class="r mono">100 000</td><td class="r mono">50 000</td><td class="r mono">50 000</td></tr>
+                  <tr><th scope="row">Avance sur salaire</th><td class="r mono">40 000</td><td class="r mono">10 000</td><td class="r mono">30 000</td></tr>
+                  <tr><th scope="row">Cotisation de tontine</th><td class="r mono">25 000</td><td class="r mono">25 000</td><td class="r"><span class="stamp stamp--flat mono">Soldé</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Déclaration sur la bande d'encre -->
+      <section class="band band--ink">
+        <div class="container">
+          <p class="statement">Vos chiffres ne regardent que vous.</p>
+          <p class="statement__line">Aucune publicité, aucune revente de données, aucun abonnement.</p>
+        </div>
+      </section>
+
+      <!-- 5. Pocket AI&nbsp;: une question, une réponse chiffrée -->
+      <section class="ask" id="assistant">
+        <div class="container ask__grid">
+          <div class="ask__text">
+            <h2>Demandez, en français</h2>
+            <p class="lead">Pocket AI lit vos opérations et répond avec vos propres chiffres.</p>
+            <p class="ask__rule">S’il manque une opération, il le dit au lieu de deviner.</p>
+          </div>
+          <div class="chat" data-slot="assistant" data-kind="product" data-alt="Capture d'une conversation avec Pocket AI">
+            <p class="chat__q">Combien j’ai dépensé en transport ce mois&nbsp;?</p>
+            <div class="chat__a">
+              <p class="chat__fig mono">18 000 FCFA</p>
+              <p>60&nbsp;% de votre budget transport. Les moto-taxis du matin en font 12 000.</p>
+            </div>
+            <p class="chat__q">Je peux en économiser combien&nbsp;?</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Questions, en rangées -->
+      <section class="faq" id="questions">
+        <div class="container faq__grid">
+          <h2>Vos questions</h2>
+          <dl class="faq__rows">
+            <div><dt>C’est vraiment gratuit&nbsp;?</dt><dd>Oui. Toutes les fonctions sont gratuites, sans période d’essai.</dd></div>
+            <div><dt>Orange Money se met à jour seul&nbsp;?</dt><dd>Pas encore. Vous notez chaque opération à la main, en quelques secondes.</dd></div>
+            <div><dt>Faut-il télécharger une application&nbsp;?</dt><dd>Non. Ouvrez le site, puis ajoutez-le à l’écran d’accueil.</dd></div>
+            <div><dt>Qui voit mes opérations&nbsp;?</dt><dd>Vous seul. L’équipe technique n’a pas accès à vos transactions.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- 7. Clôture&nbsp;: l'action du hero, une dernière fois -->
+      <section class="close" id="commencer">
+        <div class="container close__in">
+          <h2>Commencez avec le solde d’aujourd’hui</h2>
+          <div class="close__act">
+            <a class="btn btn--primary" href="/app.html">Créer mon compte gratuit</a>
+            <p class="terms">Un e-mail, un mot de passe, votre premier portefeuille.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 8. Pied de page&nbsp;: une fin de lettre -->
+    <footer class="foot">
+      <div class="container foot__in">
+        <p class="foot__letter">Merci de nous confier vos comptes. Ils restent les vôtres.</p>
+        <p class="foot__sign">L’équipe PocketManager, <time datetime="2026-12">décembre 2026</time></p>
+        <nav class="foot__nav" aria-label="Pied de page">
+          <a href="#journee">Une journée</a>
+          <a href="#organiser">Budgets</a>
+          <a href="#assistant">Pocket AI</a>
+          <a href="#questions">Questions</a>
+        </nav>
+        <p class="foot__legal">© 2026 PocketManager</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/landing/landing.ts"></script>
+    <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
   </body>
 </html>

@@ -28,3 +28,6 @@ npm-debug.log*
 
 # Claude local settings
 .claude/settings.local.json
+
+# Hallmark render screenshots
+frontend/.hallmark/shots/
