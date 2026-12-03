@@ -131,6 +131,16 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# ---------------------------------------------------------------- Cache (limites de débit, alertes)
+# En production, plusieurs processus doivent partager les mêmes compteurs : REDIS_URL=redis://127.0.0.1:6379/0
+# Sans REDIS_URL (développement, tests), chaque processus garde ses compteurs en mémoire.
+
+REDIS_URL = env("REDIS_URL", "")
+if REDIS_URL:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL, "KEY_PREFIX": "pm"}}
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "pocketmanager"}}
+
 # ---------------------------------------------------------------- API
 
 REST_FRAMEWORK = {

@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path, re_path
+from django.views.decorators.csrf import csrf_exempt
 
 from accounts.avatar import AvatarImage
 from assistant.public import PublicChatView
@@ -9,6 +10,7 @@ from assistant.views import ChatView
 from accounts.urls import admin_urlpatterns
 
 
+@csrf_exempt  # ne fait rien : refuser en JSON, pas avec la page HTML de Django
 def api_not_found(_request, *_args, **_kwargs):
     """Route d'API inconnue : réponse JSON courte, jamais la liste des routes."""
     return JsonResponse({"detail": "Introuvable.", "code": "not_found"}, status=404)

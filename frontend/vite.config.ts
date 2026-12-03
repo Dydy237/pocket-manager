@@ -24,6 +24,8 @@ export default defineConfig({
         motDePasseOublie: resolve(__dirname, 'mot-de-passe-oublie.html'),
         verifierEmail: resolve(__dirname, 'verifier-email.html'),
         nouveauMotDePasse: resolve(__dirname, 'nouveau-mot-de-passe.html'),
+        confidentialite: resolve(__dirname, 'confidentialite.html'),
+        conditions: resolve(__dirname, 'conditions.html'),
       },
     },
   },

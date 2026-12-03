@@ -165,6 +165,23 @@ class SecurityEvent(models.Model):
         ordering = ["-at"]
 
 
+class DeviceSession(models.Model):
+    """Un appareil connecté (une connexion réussie). Le révoquer coupe aussitôt ses jetons, accès compris."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="devices")
+    label = models.CharField(max_length=80)  # « Chrome sur Android » : jamais l'en-tête brut
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField(default=timezone.now)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "device_sessions"
+        indexes = [models.Index(fields=["user", "revoked_at"])]
+        ordering = ["-last_seen"]
+
+
 class Avatar(models.Model):
     """Photo de profil, toujours ré-encodée par le serveur (WebP 256 px, sans métadonnées).
     Servie à une adresse aléatoire non devinable, changée à chaque nouvelle photo."""

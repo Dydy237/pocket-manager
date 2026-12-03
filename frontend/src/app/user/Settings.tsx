@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { cmd } from '../commands'
 import { api, ApiError } from '../api'
 import type { Profile } from '../types'
 import { Dialog, Field, FormError, PageHead, Seg } from '../ui'
 import { Avatar } from '../Shell'
+import { dateLong, dateShort, time } from '../money'
+import { canInstall, install, onInstallChange } from '../../pwa'
 
 const MAX_PHOTO = 3 * 1024 * 1024
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -89,6 +91,8 @@ export function Settings() {
           <h2 className="panel__title">Mot de passe</h2>
           <PasswordForm />
         </section>
+
+        <DevicesPanel />
 
         <section className="panel">
           <h2 className="panel__title">Mes catégories</h2>
@@ -208,5 +212,65 @@ function PasswordForm() {
       <p className={msg?.ok ? 'form-ok' : 'form-error'} role="status">{msg?.text ?? ''}</p>
       <div className="form__actions"><button className="btn btn--quiet" type="submit" disabled={busy} aria-busy={busy}>Changer le mot de passe</button></div>
     </form>
+  )
+}
+
+interface Device {
+  id: string
+  label: string
+  createdAt: string
+  lastSeen: string
+  current: boolean
+}
+
+function DevicesPanel() {
+  const { say } = useStore()
+  const [rows, setRows] = useState<Device[] | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [installable, setInstallable] = useState(canInstall())
+
+  const load = () => api.get<Device[]>('/auth/devices/').then(setRows, (e) => setErr(e instanceof ApiError ? e.message : 'Liste indisponible.'))
+  useEffect(() => {
+    void load()
+    return onInstallChange(() => setInstallable(canInstall()))
+  }, [])
+
+  const out = async (d: Device) => {
+    try {
+      await api.del(`/auth/devices/${d.id}/`)
+      say(`${d.label} est déconnecté.`)
+      void load()
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : 'La déconnexion n’a pas abouti.')
+    }
+  }
+
+  return (
+    <section className="panel">
+      <h2 className="panel__title">Appareils connectés</h2>
+      <p className="muted">Un appareil inconnu ? Déconnectez-le, puis changez votre mot de passe. Vous recevez un e-mail à chaque connexion depuis un nouvel appareil.</p>
+      {rows === null && !err && <p className="muted">Chargement…</p>}
+      {rows && (
+        <ul className="mini">
+          {rows.map((d) => (
+            <li key={d.id}>
+              <span>
+                {d.label} {d.current && <span className="tag">Cet appareil</span>}
+                <br />
+                <span className="muted">Connecté le {dateLong(d.createdAt)}, vu à {time(d.lastSeen)} le {dateShort(d.lastSeen)}</span>
+              </span>
+              {!d.current && <button type="button" className="btn btn--ghost btn--sm" onClick={() => void out(d)}>Déconnecter</button>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <FormError msg={err} />
+      {installable && (
+        <div className="panel__row">
+          <p>Installer PocketManager sur cet appareil : il s’ouvre comme une application, depuis l’écran d’accueil.</p>
+          <button type="button" className="btn btn--quiet" onClick={() => void install()}>Installer</button>
+        </div>
+      )}
+    </section>
   )
 }

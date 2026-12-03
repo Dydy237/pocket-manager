@@ -26,8 +26,8 @@ from rest_framework_simplejwt.settings import api_settings as jwt_settings
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from . import emails
-from .models import EmailVerificationToken, PasswordResetToken, PlatformConfig, SecurityEvent, User
+from . import devices, emails
+from .models import DeviceSession, EmailVerificationToken, PasswordResetToken, PlatformConfig, SecurityEvent, User
 from .serializers import EmailSerializer, LoginSerializer, RegisterSerializer, TokenSerializer, UserSerializer
 from .tokens import end_all_sessions, issue, version_ok
 
@@ -40,6 +40,14 @@ DUMMY_HASH = make_password("pocketmanager-dummy-password")
 
 def client_ip(request):
     return BaseThrottle().get_ident(request)
+
+
+def touch_last_seen(user, force=False):
+    """Date de dernière visite : à chaque connexion, et au plus une fois par quart d'heure quand la session se renouvelle."""
+    now = timezone.now()
+    if force or not user.last_login or (now - user.last_login).total_seconds() > 900:
+        User.objects.filter(pk=user.pk).update(last_login=now)
+        user.last_login = now
 
 
 def record(kind, request, user=None, detail=""):
@@ -179,10 +187,13 @@ class LoginView(APIView):
         email, password = s.validated_data["email"], s.validated_data["password"]
         user = authenticate(request, email=email, password=password)
         if user is None:
-            if not User.objects.filter(email=email).exists():
+            target = User.objects.filter(email=email, is_active=True).first()
+            if target is None:
                 from django.contrib.auth.hashers import check_password
 
                 check_password(password, DUMMY_HASH)
+            else:
+                devices.count_failure(target)
             record(SecurityEvent.Kind.LOGIN_FAIL, request)
             return Response({"detail": BAD_LOGIN, "code": "invalid_credentials"}, status=status.HTTP_401_UNAUTHORIZED)
         if not user.is_email_verified:
@@ -191,7 +202,8 @@ class LoginView(APIView):
                 {"detail": "Confirmez d’abord votre adresse e-mail grâce au lien reçu. Vous pouvez en demander un nouveau.", "code": "email_not_verified"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        refresh = issue(user)
+        refresh = issue(user, devices.open_device(user, request))
+        touch_last_seen(user, force=True)
         record(SecurityEvent.Kind.LOGIN_OK, request, user)
         response = Response({"access": str(refresh.access_token), "user": UserSerializer(user).data})
         set_refresh_cookie(response, refresh)
@@ -221,9 +233,17 @@ class RefreshView(APIView):
         if user is None or not version_ok(user, old):
             clear_refresh_cookie(expired)
             return expired
+        device = DeviceSession.objects.filter(pk=old.get("dev"), user=user).first() if old.get("dev") else None
+        if old.get("dev") and (device is None or device.revoked_at):
+            clear_refresh_cookie(expired)  # cet appareil a été déconnecté depuis un autre
+            return expired
+        if device is None:  # session ouverte avant la liste des appareils : on la rattache à un appareil
+            device = devices.open_device(user, request, alert=False)
+        devices.touch(device)
         with transaction.atomic():
             old.blacklist()
-            new = issue(user)
+            new = issue(user, device)
+        touch_last_seen(user)  # rouvrir l'application compte comme une visite
         response = Response({"access": str(new.access_token)})
         set_refresh_cookie(response, new)
         return response
@@ -243,7 +263,7 @@ class RefreshView(APIView):
         if BlacklistedToken.objects.filter(token__jti=payload.get("jti")).exists():
             user = User.objects.filter(id=payload.get(jwt_settings.USER_ID_CLAIM)).first()
             if user:
-                revoke_all(user)
+                end_all_sessions(user)  # jetons d’accès compris
                 record(SecurityEvent.Kind.REFRESH_REUSE, request, user)
                 log.warning("Réutilisation d'un jeton de rafraîchissement : toutes les sessions révoquées")
 
@@ -260,6 +280,8 @@ class LogoutView(APIView):
             try:
                 t = RefreshToken(raw)
                 t.blacklist()
+                if t.get("dev"):
+                    DeviceSession.objects.filter(pk=t["dev"]).update(revoked_at=timezone.now())
                 record(SecurityEvent.Kind.LOGOUT, request, User.objects.filter(id=t.get(jwt_settings.USER_ID_CLAIM)).first())
             except TokenError:
                 pass
@@ -320,7 +342,7 @@ class PasswordChangeView(APIView):
         user.save(update_fields=["password"])
         end_all_sessions(user)  # tous les appareils, y compris leurs jetons d'accès en cours
         emails.send_password_changed(user)
-        refresh = issue(user)
+        refresh = issue(user, devices.open_device(user, request, alert=False))
         response = Response({"detail": "Mot de passe changé. Vos autres appareils ont été déconnectés.", "access": str(refresh.access_token)})
         set_refresh_cookie(response, refresh)
         return response

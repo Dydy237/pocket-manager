@@ -1,0 +1,7 @@
+{% autoescape off %}Bonjour {{ name }},
+
+{{ count }} tentatives de connexion à votre compte PocketManager ont échoué dans la dernière heure, avec un mauvais mot de passe.
+Votre compte est protégé : les essais sont bloqués au-delà d’un certain nombre.
+
+Si ce n’était pas vous, choisissez un mot de passe que vous n’utilisez nulle part ailleurs : {{ reset }}
+{% endautoescape %}

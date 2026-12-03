@@ -18,14 +18,19 @@ export class ApiError extends Error {
 
 const APP_HEADER = { 'X-Requested-With': 'PocketManager' }
 
+export const OFFLINE = 'Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.'
+
+/** Renouvelle la session. Sans réseau, lève ApiError(0) : hors connexion, on ne renvoie pas vers la page de connexion. */
 export function refreshSession(): Promise<boolean> {
   refreshing ??= fetch('/api/v1/auth/refresh/', { method: 'POST', credentials: 'same-origin', headers: APP_HEADER })
+    .catch(() => {
+      throw new ApiError(0, OFFLINE)
+    })
     .then(async (r) => {
       if (!r.ok) return false
       access = ((await r.json()) as { access: string }).access
       return true
     })
-    .catch(() => false)
     .finally(() => {
       refreshing = null
     })
@@ -45,7 +50,7 @@ async function request<T>(method: string, path: string, body?: unknown, retry = 
     headers: { ...APP_HEADER, ...(access ? { Authorization: `Bearer ${access}` } : {}), ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}) },
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   }).catch(() => {
-    throw new ApiError(0, 'Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.')
+    throw new ApiError(0, OFFLINE)
   })
   if (r.status === 401 && retry) {
     if (await refreshSession()) return request<T>(method, path, body, false)

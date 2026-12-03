@@ -33,7 +33,7 @@ interface Ctx {
 
 const StoreCtx = createContext<Ctx | null>(null)
 
-type Boot = { phase: 'loading' } | { phase: 'error'; message: string; maintenance?: boolean } | { phase: 'ready'; user: UserState }
+type Boot = { phase: 'loading' } | { phase: 'error'; message: string; maintenance?: boolean; offline?: boolean } | { phase: 'ready'; user: UserState }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [boot, setBoot] = useState<Boot>({ phase: 'loading' })
@@ -47,15 +47,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Ouverture : on récupère une session à partir du cookie, sinon retour à la connexion.
   useEffect(() => {
-    ;(async () => {
-      if (!(await refreshSession())) return goToLogin()
+    let offline = false
+    const open = async () => {
+      offline = false
+      setBoot({ phase: 'loading' })
       try {
+        if (!(await refreshSession())) return goToLogin()
         await reload()
       } catch (e) {
         const err = e as ApiError
-        setBoot({ phase: 'error', message: err.message, maintenance: err.status === 503 })
+        offline = err.status === 0
+        setBoot({ phase: 'error', message: err.message, maintenance: err.status === 503, offline })
       }
-    })()
+    }
+    open()
+    // Application installée ouverte sans réseau : on réessaie seul dès que la connexion revient.
+    const back = () => {
+      if (offline) open()
+    }
+    addEventListener('online', back)
+    return () => removeEventListener('online', back)
   }, [reload])
 
   const theme = boot.phase === 'ready' ? boot.user.profile.theme : 'system'
@@ -100,16 +111,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   if (boot.phase === 'loading')
     return (
       <div className="boot" role="status" aria-live="polite">
-        <img src="/logo-light.svg" width="48" height="48" alt="" />
+        <img src="/logo.png" width="48" height="48" alt="" />
         <p>Chargement de votre espace…</p>
       </div>
     )
   if (boot.phase === 'error')
     return (
       <div className="boot" role="alert">
-        <img src="/logo-light.svg" width="48" height="48" alt="" />
-        <p className="boot__title">{boot.maintenance ? 'Maintenance en cours' : 'Votre espace n’a pas pu se charger'}</p>
-        <p>{boot.message}</p>
+        <img src="/logo.png" width="48" height="48" alt="" />
+        <p className="boot__title">{boot.maintenance ? 'Maintenance en cours' : boot.offline ? 'Vous êtes hors connexion' : 'Votre espace n’a pas pu se charger'}</p>
+        <p>{boot.offline ? 'Vos comptes s’afficheront dès le retour du réseau. Rien n’est perdu : vos données sont gardées en sécurité sur le serveur.' : boot.message}</p>
         <button type="button" className="btn btn--primary" onClick={() => location.reload()}>
           Réessayer
         </button>

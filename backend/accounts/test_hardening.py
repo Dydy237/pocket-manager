@@ -172,3 +172,108 @@ class PasswordResetTests(Base):
         anon = APIClient()
         codes = [anon.post("/api/v1/auth/password-reset/", {"email": "awa@exemple.com"}, format="json").status_code for _ in range(7)]
         self.assertIn(429, codes)
+
+
+class LastSeenTests(Base):
+    def test_login_records_last_login_for_admin(self):
+        self.assertIsNone(User.objects.get(pk=self.u.pk).last_login)
+        APIClient().post("/api/v1/auth/login/", {"email": "awa@exemple.com", "password": PW}, format="json")
+        self.assertIsNotNone(User.objects.get(pk=self.u.pk).last_login)
+        boss = User.objects.create_user("admin@exemple.com", PW, name="Admin", is_email_verified=True, is_staff=True)
+        adm = APIClient()
+        adm.credentials(HTTP_AUTHORIZATION=f"Bearer {issue(boss).access_token}")
+        row = next(u for u in adm.get("/api/v1/admin/users/").data if u["email"] == "awa@exemple.com")
+        self.assertIsNotNone(row["lastSeen"])
+        self.assertEqual(adm.get("/api/v1/admin/overview/").data["active7"], 1)
+
+
+UA_PC = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+UA_PHONE = "Mozilla/5.0 (Linux; Android 14; SM-A145F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+
+
+class DeviceTests(Base):
+    def login(self, ua):
+        c = APIClient(HTTP_USER_AGENT=ua)
+        r = c.post("/api/v1/auth/login/", {"email": "awa@exemple.com", "password": PW}, format="json")
+        c.credentials(HTTP_AUTHORIZATION=f"Bearer {r.data['access']}")
+        return c
+
+    def test_device_list_and_remote_logout(self):
+        pc, phone = self.login(UA_PC), self.login(UA_PHONE)
+        rows = pc.get("/api/v1/auth/devices/").data
+        self.assertEqual(sorted(d["label"] for d in rows), ["Chrome sur Android", "Chrome sur Windows"])
+        self.assertEqual(sum(d["current"] for d in rows), 1)
+        self.assertNotIn("ip", rows[0])
+        phone_id = next(d["id"] for d in rows if d["label"] == "Chrome sur Android")
+        self.assertEqual(pc.delete(f"/api/v1/auth/devices/{phone_id}/").status_code, 204)
+        self.assertEqual(phone.get("/api/v1/state/").status_code, 401)  # accès coupé tout de suite
+        self.assertEqual(phone.post("/api/v1/auth/refresh/", **APP).status_code, 401)  # et plus de renouvellement
+        self.assertEqual(pc.get("/api/v1/state/").status_code, 200)
+        self.assertEqual(pc.post("/api/v1/auth/refresh/", **APP).status_code, 200)
+
+    def test_cannot_logout_someone_elses_device(self):
+        self.login(UA_PC)
+        mine = self.u.devices.get()
+        other = User.objects.create_user("eve@exemple.com", PW, name="Eve", is_email_verified=True)
+        eve = APIClient()
+        eve.credentials(HTTP_AUTHORIZATION=f"Bearer {issue(other).access_token}")
+        self.assertEqual(eve.delete(f"/api/v1/auth/devices/{mine.id}/").status_code, 404)
+        self.assertIsNone(User.objects.get(pk=self.u.pk).devices.get().revoked_at)
+
+    def test_logout_revokes_device(self):
+        c = self.login(UA_PC)
+        c.post("/api/v1/auth/logout/", **APP)
+        self.assertEqual(c.get("/api/v1/state/").status_code, 401)
+
+    def test_new_device_alert_only_for_unknown_browser(self):
+        self.login(UA_PC)  # tout premier appareil : pas d'alerte
+        self.login(UA_PC)  # même navigateur : pas d'alerte
+        self.assertFalse([m for m in mail.outbox if "Nouvelle connexion" in m.subject])
+        self.login(UA_PHONE)
+        alerts = [m for m in mail.outbox if "Nouvelle connexion" in m.subject]
+        self.assertEqual(len(alerts), 1)
+        self.assertIn("Chrome sur Android", alerts[0].body)
+
+    def test_failed_logins_alert_once(self):
+        anon = APIClient()
+        for _ in range(8):
+            anon.post("/api/v1/auth/login/", {"email": "awa@exemple.com", "password": "mauvais"}, format="json")
+        self.assertEqual(len([m for m in mail.outbox if "Tentatives" in m.subject]), 1)
+        for _ in range(3):
+            anon.post("/api/v1/auth/login/", {"email": "personne@exemple.com", "password": "mauvais"}, format="json")
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_stolen_refresh_reuse_kills_access_tokens(self):
+        c = self.login(UA_PC)
+        stolen = c.cookies["pm_refresh"].value
+        c.post("/api/v1/auth/refresh/", **APP)
+        thief = APIClient()
+        thief.cookies["pm_refresh"] = stolen
+        self.assertEqual(thief.post("/api/v1/auth/refresh/", **APP).status_code, 401)
+        self.assertEqual(c.get("/api/v1/state/").status_code, 401)
+
+
+class RetentionTests(Base):
+    def test_purge_respects_durations(self):
+        from datetime import timedelta
+
+        from django.core.management import call_command
+        from django.utils import timezone
+
+        from accounts.models import SecurityEvent
+
+        old = SecurityEvent.objects.create(kind="login_ok", user=self.u)
+        recent = SecurityEvent.objects.create(kind="login_ok", user=self.u)
+        SecurityEvent.objects.filter(pk=old.pk).update(at=timezone.now() - timedelta(days=400))
+        call_command("purger_donnees", stdout=__import__("io").StringIO())
+        self.assertFalse(SecurityEvent.objects.filter(pk=old.pk).exists())
+        self.assertTrue(SecurityEvent.objects.filter(pk=recent.pk).exists())
+        self.assertTrue(Wallet.objects.filter(pk=self.w.pk).exists())  # les comptes de l'utilisateur ne sont jamais touchés
+
+
+class UnknownRouteTests(Base):
+    def test_unknown_route_any_method_is_short_json(self):
+        for method in ("post", "delete", "put"):
+            r = getattr(APIClient(enforce_csrf_checks=True), method)("/api/v1/auth/devices/pas-un-uuid/")
+            self.assertEqual(r.status_code, 404, method)
+            self.assertEqual(r.json()["code"], "not_found")

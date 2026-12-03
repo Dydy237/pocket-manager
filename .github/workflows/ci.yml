@@ -1,0 +1,90 @@
+# Vérifications à chaque envoi : tests, analyse de sécurité, dépendances, typage et construction du site.
+name: Vérifications
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Django, PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: pocketmanager
+          POSTGRES_PASSWORD: ci-seulement
+          POSTGRES_DB: pocketmanager
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pocketmanager"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DJANGO_DEBUG: "true"
+      DB_NAME: pocketmanager
+      DB_USER: pocketmanager
+      DB_PASSWORD: ci-seulement
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      AI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Clés jetables pour ce passage
+        run: |
+          echo "DJANGO_SECRET_KEY=$(python -c 'import secrets;print(secrets.token_urlsafe(64))')" >> "$GITHUB_ENV"
+          echo "JWT_SIGNING_KEY=$(python -c 'import secrets;print(secrets.token_urlsafe(64))')" >> "$GITHUB_ENV"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Migrations à jour
+        run: python manage.py makemigrations --check --dry-run
+      - name: Tests (dont les attaques simulées)
+        run: python manage.py test --noinput
+      - name: Analyse de sécurité du code (bandit)
+        run: bandit -q -r accounts finance assistant config -x "*/tests.py,*/test_*.py,*/migrations/*"
+      - name: Vulnérabilités connues des dépendances (pip-audit)
+        run: pip-audit -r requirements.txt
+      - name: Réglages de production
+        env:
+          DJANGO_DEBUG: "false"
+          DJANGO_ALLOWED_HOSTS: exemple.cm
+          EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+        run: python manage.py check --deploy --fail-level WARNING
+
+  frontend:
+    name: Frontend (React, Vite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Vulnérabilités connues des dépendances (npm audit)
+        run: npm audit --audit-level=moderate
+      - name: Typage et construction
+        run: npm run build
+      - name: Lint
+        run: npm run lint

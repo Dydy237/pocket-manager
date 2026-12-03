@@ -40,5 +40,14 @@ def send_reset(user, raw_token: str) -> None:
     _send(user, "Choisir un nouveau mot de passe", "reset", link=link)
 
 
+def send_new_login(user, device: str, when) -> None:
+    _send(user, "Nouvelle connexion à votre compte", "new_login", device=device, when=when.strftime("%d/%m/%Y à %H:%M"),
+          settings_url=f"{settings.FRONTEND_URL}/app.html#/parametres", reset=f"{settings.FRONTEND_URL}/mot-de-passe-oublie.html")
+
+
+def send_failed_logins(user, count: int) -> None:
+    _send(user, "Tentatives de connexion à votre compte", "failed_logins", count=count, reset=f"{settings.FRONTEND_URL}/mot-de-passe-oublie.html")
+
+
 def send_password_changed(user) -> None:
     _send(user, "Votre mot de passe a été changé", "password_changed", login=f"{settings.FRONTEND_URL}/connexion.html", reset=f"{settings.FRONTEND_URL}/mot-de-passe-oublie.html")

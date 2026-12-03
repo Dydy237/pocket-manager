@@ -6,7 +6,7 @@ Test d'intrusion complet du 3 décembre 2026, sur l'application locale (PostgreS
 
 | | |
 | --- | --- |
-| Tests automatiques | 115, tous réussis (dont plus de 70 qui simulent des attaques) |
+| Tests automatiques | 124, tous réussis (dont plus de 75 qui simulent des attaques) |
 | Analyse du code Python (bandit) | aucun problème |
 | Dépendances (pip-audit, npm audit) | aucune vulnérabilité connue |
 | Réglages de production (`check --deploy` avec `DJANGO_DEBUG=false`) | aucun problème |
@@ -46,7 +46,7 @@ Test d'intrusion complet du 3 décembre 2026, sur l'application locale (PostgreS
 
 Par ordre de priorité :
 
-1. **Redis pour les limites de débit.** Aujourd'hui, les compteurs sont gardés dans la mémoire de chaque processus. Avec plusieurs processus en production, chaque processus compte de son côté et les limites deviennent trop larges.
+1. ~~**Redis pour les limites de débit.**~~ Fait : il suffit d'indiquer `REDIS_URL` dans `backend/.env` en production. Sans elle, chaque processus compte de son côté et les limites deviennent trop larges.
 2. **Envoi réel des e-mails** (SMTP, domaine Hostinger) et enregistrements SPF, DKIM et DMARC du domaine, sinon les e-mails finiront en courrier indésirable.
 3. **HTTPS et en-têtes du serveur web** (Nginx) :
    ```nginx
@@ -58,19 +58,27 @@ Par ordre de priorité :
    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
    ```
    Et dans `backend/.env` : `DJANGO_DEBUG=false`, `NUM_PROXIES=1` derrière Nginx (sinon tous les visiteurs partagent la même adresse et les limites bloquent tout le monde).
-4. **Sauvegardes automatiques et chiffrées** de PostgreSQL (`pg_dump` chaque nuit), avec un essai de restauration.
+4. ~~**Sauvegardes automatiques et chiffrées**~~ Fait : `backend/scripts/sauvegarde.sh` (serveur, chiffrée avec GPG, à lancer chaque nuit par cron) et `sauvegarde.ps1` (ordinateur). Reste à faire un essai de restauration par mois.
 5. **Suivi des erreurs** (Sentry ou équivalent) et journaux conservés hors de la console.
-6. **Intégration continue** (GitHub Actions) : tests, bandit, pip-audit et npm audit à chaque envoi, et Dependabot pour les mises à jour de sécurité.
+6. ~~**Intégration continue**~~ Fait : `.github/workflows/ci.yml` (tests sur PostgreSQL, bandit, pip-audit, réglages de production, npm audit, typage, construction, lint) et Dependabot chaque semaine.
 7. **Pagination de `/state/`** : il renvoie tout l'historique. Ça va très bien aujourd'hui, mais ce sera lent après plusieurs années d'opérations.
 8. **Tests du frontend** (Vitest, Playwright) : seul le backend a des tests automatiques.
 9. **Changer la clé d'API Groq** si elle a été montrée à quelqu'un, et la renouveler régulièrement.
 
 ## 6. À ajouter (fonctions)
 
-1. **La PWA**, prévue dans le cahier des charges et pas encore faite : manifeste, icônes, installation sur téléphone, service worker, mode hors ligne avec synchronisation.
-2. **Alerte de connexion** : e-mail lors d'une connexion depuis un nouvel appareil, et après plusieurs échecs.
+1. ~~**La PWA**~~ Faite en partie : manifeste, icônes, installation sur téléphone (bouton dans Paramètres), service worker qui ouvre l'application sans réseau et réessaie seul au retour de la connexion. Ne met jamais l'API en cache. **Reste à faire** : saisir des opérations hors ligne et les synchroniser ensuite.
+2. ~~**Alerte de connexion**~~ Fait : e-mail lors d'une connexion depuis un navigateur jamais vu, et après 5 échecs en une heure.
 3. **Double authentification** facultative (application d'authentification).
 4. **Changement d'adresse e-mail** avec confirmation sur l'ancienne et la nouvelle adresse.
 5. **Opérations récurrentes** (salaire, loyer, forfait) et import d'un relevé CSV.
-6. **Liste des appareils connectés**, avec la possibilité de déconnecter un appareil précis.
-7. **Rétention des données** : durée de conservation du journal d'audit et des conversations avec Pocket AI, pages de confidentialité et de conditions d'utilisation (obligations légales au Cameroun à vérifier).
+6. ~~**Liste des appareils connectés**~~ Fait : dans Paramètres. Déconnecter un appareil coupe aussitôt ses jetons, accès compris.
+7. ~~**Rétention des données**~~ Fait : pages Confidentialité et Conditions, commande `python manage.py purger_donnees` à lancer chaque nuit (journal 12 mois, Pocket AI 6 mois, appareils déconnectés 90 jours). **À faire relire par un juriste** au regard de la loi camerounaise n° 2024/017.
+
+## 7. Corrections du 3 décembre (suite)
+
+| Problème | Correction |
+| --- | --- |
+| L'administration affichait « Jamais connecté » pour tout le monde : la date de dernière connexion n'était jamais enregistrée | Enregistrée à chaque connexion et à chaque ouverture de l'application (au plus une fois par quart d'heure). Les dates passées ont été reprises du journal de sécurité |
+| Un jeton de rafraîchissement volé et réutilisé coupait les sessions, mais les jetons d'accès restaient valables jusqu'à 10 minutes | Coupés immédiatement, comme pour un changement de mot de passe |
+| Une route d'API inconnue appelée en POST, PUT ou DELETE renvoyait une page HTML de Django au lieu d'une réponse JSON courte | Réponse JSON « Introuvable » pour toutes les méthodes |

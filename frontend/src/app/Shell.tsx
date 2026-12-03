@@ -40,8 +40,7 @@ function ThemeToggle({ compact }: { compact?: boolean }) {
 }
 
 function Logo({ size }: { size: number }) {
-  const mode = useMode()
-  return <img src={mode === 'dark' ? '/logo.svg' : '/logo-light.svg'} width={size} height={size} alt="" />
+  return <img src="/logo.png" width={size} height={size} alt="" />
 }
 
 /** Le logo de Pocket AI, dans la couleur du mode affiché. */

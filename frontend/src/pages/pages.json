@@ -8,17 +8,31 @@
     "slug": "budgets",
     "title": "Budgets en FCFA, PocketManager",
     "desc": "Répartissez votre revenu du mois par catégorie et recevez une alerte à 75 %, 90 % et 100 % de chaque plafond.",
-    "scripts": ["./src/pages/budgets.ts"]
+    "scripts": [
+      "./src/pages/budgets.ts"
+    ]
   },
   {
     "slug": "pocket-ai",
     "title": "Pocket AI, l’assistant de PocketManager",
     "desc": "Posez vos questions d’argent en français. Pocket AI répond avec les chiffres de votre propre compte.",
-    "scripts": ["./src/pages/chat.ts"]
+    "scripts": [
+      "./src/pages/chat.ts"
+    ]
   },
   {
     "slug": "questions",
     "title": "Questions fréquentes, PocketManager",
     "desc": "Gratuité, données personnelles, Orange Money et MTN MoMo, installation sur téléphone : les réponses."
+  },
+  {
+    "slug": "confidentialite",
+    "title": "Confidentialité, PocketManager",
+    "desc": "Ce que PocketManager garde, pourquoi, combien de temps, et ce qu’il ne fait jamais de vos données."
+  },
+  {
+    "slug": "conditions",
+    "title": "Conditions d’utilisation, PocketManager",
+    "desc": "Les règles d’utilisation de PocketManager, en clair."
   }
 ]

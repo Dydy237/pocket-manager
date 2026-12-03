@@ -1,0 +1,10 @@
+{% autoescape off %}Bonjour {{ name }},
+
+Quelqu’un vient de se connecter à votre compte PocketManager depuis un appareil que nous ne connaissions pas :
+{{ device }}, le {{ when }}
+
+C’était vous ? Vous n’avez rien à faire.
+
+Ce n’était pas vous ? Changez votre mot de passe, tous les appareils seront déconnectés : {{ reset }}
+Vos appareils connectés : {{ settings_url }}
+{% endautoescape %}

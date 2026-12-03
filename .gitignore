@@ -39,3 +39,9 @@ backend/sent_emails/
 backend/dev.sqlite3
 backend/staticfiles/
 backend/scripts/create_db.sql
+
+# Sauvegardes de la base (données des utilisateurs : jamais dans Git)
+backups/
+backend/backups/
+*.dump
+*.dump.gpg

@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Créer mon compte, PocketManager</title>
     <meta name="description" content="Créez gratuitement votre compte PocketManager pour suivre vos dépenses en FCFA." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -15,7 +17,7 @@
     <div class="auth">
       <header class="top">
         <div class="container top__in">
-          <a class="wordmark" href="/" aria-label="PocketManager, accueil"><img src="/logo-light.svg" width="36" height="36" alt="" /><span>PocketManager</span></a>
+          <a class="wordmark" href="/" aria-label="PocketManager, accueil"><img src="/logo.png" width="36" height="36" alt="" /><span>PocketManager</span></a>
           <p class="top__link"><span>Déjà un compte&nbsp;? </span><a href="/connexion.html">Se connecter</a></p>
         </div>
       </header>
@@ -50,6 +52,7 @@
                 <p class="help" id="mdp-help">8 caractères au minimum.</p>
               </div>
 
+              <p class="help">En créant un compte, vous acceptez les <a href="/conditions.html">conditions d’utilisation</a> et la <a href="/confidentialite.html">politique de confidentialité</a>.</p>
               <button class="btn btn--primary" type="submit">Créer mon compte</button>
               <p class="status" data-status role="status" aria-live="polite"></p>
             </form>
