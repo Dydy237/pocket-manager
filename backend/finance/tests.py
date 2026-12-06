@@ -23,7 +23,7 @@ def cat(code):
     return str(Category.objects.get(user__isnull=True, code=code).id)
 
 
-@override_settings(PASSWORD_HASHERS=FAST, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+@override_settings(PASSWORD_HASHERS=FAST, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", EMAIL_ASYNC=False)
 class Base(TestCase):
     def setUp(self):
         cache.clear()

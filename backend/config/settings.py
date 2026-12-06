@@ -7,6 +7,7 @@ DEBUG désactivé, cookies sécurisés, en-têtes de sécurité actifs.
 """
 
 import os
+import urllib.parse
 from datetime import timedelta
 from pathlib import Path
 
@@ -35,6 +36,10 @@ def env_list(name: str, default: str = "") -> list[str]:
 SECRET_KEY = env("DJANGO_SECRET_KEY", required=True)
 DEBUG = env_bool("DJANGO_DEBUG", False)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Sur Vercel (variable VERCEL=1), le backend tourne en fonctions à la demande : pas de processus permanent.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+if ON_VERCEL and os.environ.get("VERCEL_URL"):
+    ALLOWED_HOSTS.append(os.environ["VERCEL_URL"])  # adresse propre à chaque déploiement (*.vercel.app)
 
 if not DEBUG and len(SECRET_KEY) < 50:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY doit faire au moins 50 caractères en production.")
@@ -86,7 +91,26 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # ---------------------------------------------------------------- Base de données
 
-if env("DB_ENGINE", "postgresql") == "sqlite":
+DATABASE_URL = env("DATABASE_URL", "")  # fournie par Neon via Vercel (connexion mutualisée, « pooler »)
+if DATABASE_URL:
+    _db = urllib.parse.urlparse(DATABASE_URL)
+    _q = dict(urllib.parse.parse_qsl(_db.query))
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _db.path.lstrip("/"),
+            "USER": urllib.parse.unquote(_db.username or ""),
+            "PASSWORD": urllib.parse.unquote(_db.password or ""),
+            "HOST": _db.hostname,
+            "PORT": str(_db.port or 5432),
+            # Fonctions éphémères + pooler en mode transaction : pas de connexion gardée, pas de curseur serveur.
+            "CONN_MAX_AGE": 0,
+            "DISABLE_SERVER_SIDE_CURSORS": True,
+            "OPTIONS": {"sslmode": _q.get("sslmode", "require")},
+            "ATOMIC_REQUESTS": True,
+        }
+    }
+elif env("DB_ENGINE", "postgresql") == "sqlite":
     # Uniquement pour un essai rapide sans PostgreSQL. Jamais en production.
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "dev.sqlite3"}}
 else:
@@ -138,6 +162,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 REDIS_URL = env("REDIS_URL", "")
 if REDIS_URL:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL, "KEY_PREFIX": "pm"}}
+elif not DEBUG:
+    # Production sans Redis (Vercel) : compteurs partagés dans PostgreSQL. Table créée par « manage.py createcachetable ».
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "pm_cache"}}
 else:
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "pocketmanager"}}
 
@@ -204,9 +231,22 @@ EMAIL_HOST = env("EMAIL_HOST", "localhost")
 EMAIL_PORT = int(env("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
-EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+# Port 587 : STARTTLS (EMAIL_USE_TLS=true). Port 465 : TLS direct (EMAIL_USE_SSL=true, EMAIL_USE_TLS=false).
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", not EMAIL_USE_SSL)
+if EMAIL_USE_SSL and EMAIL_USE_TLS:
+    raise ImproperlyConfigured("EMAIL_USE_SSL et EMAIL_USE_TLS s'excluent : choisissez l'un des deux.")
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "PocketManager <no-reply@pocketmanager.local>")
+EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", "")  # adresse lue par un humain (support) ; vide = pas de Reply-To
+# Envoi hors de la requête : la réponse de l'API ne dépend plus du serveur SMTP, et son temps
+# de réponse ne révèle plus si une adresse est inscrite (« mot de passe oublié », inscription).
+# Sur Vercel, un fil d'exécution lancé après la réponse peut être gelé : l'e-mail part donc pendant la requête,
+# et AUTH_MIN_RESPONSE_SECONDS donne une durée de réponse fixe aux pages qui pourraient trahir un compte.
+EMAIL_ASYNC = env_bool("EMAIL_ASYNC", not ON_VERCEL)
+AUTH_MIN_RESPONSE_SECONDS = float(env("AUTH_MIN_RESPONSE_SECONDS", "0" if EMAIL_ASYNC else "2.5"))
+if not DEBUG and DEFAULT_FROM_EMAIL.rstrip(">").endswith(".local"):
+    raise ImproperlyConfigured("En production, DEFAULT_FROM_EMAIL doit utiliser votre domaine vérifié (ex. no-reply@pocketmanager.shop).")
 if not DEBUG and EMAIL_BACKEND.endswith(("DevMailboxBackend", "filebased.EmailBackend", "console.EmailBackend", "locmem.EmailBackend")):
     raise ImproperlyConfigured("En production, les e-mails doivent vraiment partir : configurez EMAIL_BACKEND en SMTP.")
 

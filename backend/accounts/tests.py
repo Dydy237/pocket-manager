@@ -28,7 +28,7 @@ def token_from_mail(message) -> str:
     return m.group(1)
 
 
-@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", PASSWORD_HASHERS=FAST_HASH, REFRESH_COOKIE_SECURE=False)
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", EMAIL_ASYNC=False, PASSWORD_HASHERS=FAST_HASH, REFRESH_COOKIE_SECURE=False)
 class AuthBase(TestCase):
     def setUp(self):
         cache.clear()  # remet les compteurs de limitation à zéro

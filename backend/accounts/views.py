@@ -9,7 +9,9 @@ Principes :
 - connexion refusée tant que l'adresse n'est pas confirmée.
 """
 
+import functools
 import logging
+import time
 
 from django.conf import settings
 from django.contrib.auth import authenticate
@@ -32,6 +34,26 @@ from .serializers import EmailSerializer, LoginSerializer, RegisterSerializer, T
 from .tokens import end_all_sessions, issue, version_ok
 
 log = logging.getLogger("pocketmanager.security")
+def fixed_duration(view_method):
+    """Réponse jamais plus rapide que AUTH_MIN_RESPONSE_SECONDS.
+
+    Quand l'e-mail part pendant la requête (Vercel), une adresse inscrite répondrait plus lentement
+    qu'une inconnue : on aligne toutes les réponses sur la même durée pour ne rien trahir.
+    """
+
+    @functools.wraps(view_method)
+    def wrapper(self, request, *args, **kwargs):
+        start = time.monotonic()
+        try:
+            return view_method(self, request, *args, **kwargs)
+        finally:
+            remaining = settings.AUTH_MIN_RESPONSE_SECONDS - (time.monotonic() - start)
+            if remaining > 0:
+                time.sleep(remaining)
+
+    return wrapper
+
+
 GENERIC_SENT = "Si cette adresse peut recevoir un e-mail, un message vient de lui être envoyé. Pensez à regarder vos courriers indésirables."
 BAD_LOGIN = "E-mail ou mot de passe incorrect."
 # Empreinte factice : un e-mail inconnu coûte le même temps de calcul qu'un vrai, pour ne rien trahir par la durée.
@@ -99,6 +121,7 @@ class RegisterView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth_register"
 
+    @fixed_duration
     def post(self, request):
         if not PlatformConfig.get().registration_open:
             return Response({"detail": "Les inscriptions sont fermées pour le moment. Revenez bientôt.", "code": "registration_closed"}, status=status.HTTP_403_FORBIDDEN)
@@ -165,6 +188,7 @@ class ResendVerificationView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth_email"
 
+    @fixed_duration
     def post(self, request):
         s = EmailSerializer(data=request.data)
         s.is_valid(raise_exception=True)
@@ -369,6 +393,7 @@ class PasswordResetRequestView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auth_email"
 
+    @fixed_duration
     def post(self, request):
         s = EmailSerializer(data=request.data)
         s.is_valid(raise_exception=True)

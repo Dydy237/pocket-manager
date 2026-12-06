@@ -20,7 +20,7 @@ APP = {"HTTP_X_REQUESTED_WITH": "PocketManager"}
 PW = "Mot-de-passe-solide-1"
 
 
-@override_settings(PASSWORD_HASHERS=FAST, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", REFRESH_COOKIE_SECURE=False)
+@override_settings(PASSWORD_HASHERS=FAST, EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", EMAIL_ASYNC=False, REFRESH_COOKIE_SECURE=False)
 class Base(TestCase):
     def setUp(self):
         cache.clear()
