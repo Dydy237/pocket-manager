@@ -3,6 +3,7 @@ from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from accounts.models import EmailVerificationToken, Referral, SecurityEvent, User
+from finance.models import Transaction
 from accounts.referrals import DAILY_CAP
 
 from .models import DailyVisit
@@ -86,3 +87,37 @@ class GrowthAndFraudTests(TestCase):
         self.assertEqual([f["step"] for f in g["funnel"]][:2], ["Visiteurs (toutes pages)", "Inscriptions"])
         self.assertEqual(len(g["daily"]), 30)
         self.assertEqual(self.a.get("/api/v1/admin/growth/").status_code, 403)
+
+
+class ExportTests(TestCase):
+    def test_csv_export_for_excel(self):
+        import csv
+        import io
+
+        from finance.models import Category, Wallet
+
+        boss = User.objects.create_user("boss@exemple.com", "Mot-de-passe-solide-3", name="Boss", is_email_verified=True, is_staff=True)
+        u = User.objects.create_user("u@exemple.com", "Mot-de-passe-solide-1", name="U", is_email_verified=True)
+        w = Wallet.objects.create(user=u, name="Cash", type="cash", initial_balance=1000)
+        from django.utils import timezone
+
+        Transaction.objects.create(user=u, kind="expense", amount=100, category=Category.objects.filter(user__isnull=True, kind="expense").first(), wallet=w, occurred_at=timezone.now())
+        APIClient().post("/api/v1/t/", {"p": "/", "s": "facebook.com"}, format="json", **UA)
+        adm = APIClient()
+        adm.force_authenticate(boss)
+        r = adm.get("/api/v1/admin/growth/export/?jours=30")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("attachment", r["Content-Disposition"])
+        text = r.content.decode("utf-8")
+        self.assertTrue(text.startswith("﻿"))
+        rows = list(csv.reader(io.StringIO(text.lstrip("﻿")), delimiter=";"))
+        self.assertEqual(rows[0][:4], ["Date", "Visiteurs", "Pages vues", "Inscriptions"])
+        self.assertEqual(len(rows), 31)
+        today = rows[-1]
+        self.assertEqual((today[1], today[3], today[5], today[7]), ("1", "1", "1", "1"))  # visiteur, inscription, activation, opération
+        src = list(csv.reader(io.StringIO(adm.get("/api/v1/admin/growth/export/?type=sources").content.decode().lstrip("﻿")), delimiter=";"))
+        self.assertEqual(src[1][1:3], ["facebook.com", "1"])
+        self.assertEqual(APIClient().get("/api/v1/admin/growth/export/").status_code, 401)
+
+    def setUp(self):
+        cache.clear()

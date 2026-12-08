@@ -11,7 +11,7 @@ GET /api/v1/admin/growth/ : tableau de croissance pour l'équipe (audience, ento
 
 import hashlib
 import re
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.conf import settings
 from django.core.cache import cache
@@ -134,3 +134,80 @@ class Growth(AdminView):
             "sources": [{"source": s["source"] or "Accès direct", "visitors": s["v"] or 0} for s in sources],
             "pages": [{"path": p["path"], "visitors": p["v"] or 0, "views": p["pv"] or 0} for p in pages],
         })
+
+
+class GrowthExport(AdminView):
+    """Export pour le classeur Excel de pilotage : une ligne par jour (ou par jour et provenance).
+    CSV en UTF-8 avec BOM et séparateur « ; », comme l'attend Excel en français."""
+
+    COLUMNS = ["Date", "Visiteurs", "Pages vues", "Inscriptions", "E-mails confirmés", "Activations", "Utilisateurs actifs",
+               "Opérations saisies", "Dossiers KYC", "Parrainages", "Messages support", "Relances envoyées", "Inscrits revenus après 7 jours"]
+
+    def get(self, request):
+        import csv
+        import io
+
+        from django.db.models import Min
+        from django.http import HttpResponse
+
+        from accounts.models import SecurityEvent
+        from notifications.models import ReminderLog
+        from support.models import Ticket
+
+        try:
+            days = max(7, min(int(request.query_params.get("jours", "90")), 730))
+        except ValueError:
+            days = 90
+        kind = request.query_params.get("type", "jours")
+        start = timezone.localdate() - timedelta(days=days - 1)
+        since = timezone.make_aware(datetime.combine(start, time.min))
+        buf = io.StringIO()
+        buf.write("﻿")
+        w = csv.writer(buf, delimiter=";")
+
+        if kind == "sources":
+            w.writerow(["Date", "Provenance", "Visiteurs", "Pages vues"])
+            rows = DailyVisit.objects.filter(day__gte=start).values("day", "source").annotate(v=Sum("visitors"), pv=Sum("views")).order_by("day", "source")
+            for r in rows:
+                w.writerow([r["day"].isoformat(), r["source"] or "Accès direct", r["v"] or 0, r["pv"] or 0])
+            name = "pocketmanager-provenances"
+        else:
+            def by_day(qs, field):
+                return dict(qs.filter(**{f"{field}__gte": since}).annotate(d=TruncDate(field)).values("d").annotate(n=Count("id")).values_list("d", "n"))
+
+            users = User.objects.filter(is_staff=False)
+            visits = {r["day"]: r for r in DailyVisit.objects.filter(day__gte=start).values("day").annotate(v=Sum("visitors"), pv=Sum("views"))}
+            signups = by_day(users, "date_joined")
+            verified = by_day(users.exclude(email_verified_at=None), "email_verified_at")
+            activations = {}  # jour de la toute première opération de chaque utilisateur
+            for first in Transaction.objects.filter(user__is_staff=False).values("user").annotate(first=Min("created_at")).filter(first__gte=since).values_list("first", flat=True):
+                d = timezone.localdate(first)
+                activations[d] = activations.get(d, 0) + 1
+            ops = by_day(Transaction.objects.filter(user__is_staff=False), "created_at")
+            kycs = by_day(Kyc.objects.all(), "submitted_at")
+            refs = by_day(Referral.objects.all(), "created_at")
+            tickets = by_day(Ticket.objects.all(), "created_at")
+            rems = by_day(ReminderLog.objects.all(), "sent_at")
+            active = {}
+            for d, uid in SecurityEvent.objects.filter(kind=SecurityEvent.Kind.LOGIN_OK, at__gte=since, user__is_staff=False).annotate(d=TruncDate("at")).values_list("d", "user_id"):
+                active.setdefault(d, set()).add(uid)
+            for d, uid in Transaction.objects.filter(created_at__gte=since, user__is_staff=False).annotate(d=TruncDate("created_at")).values_list("d", "user_id"):
+                active.setdefault(d, set()).add(uid)
+            back = {}
+            for u in users.filter(date_joined__gte=since, is_email_verified=True).only("date_joined", "last_login"):
+                d = timezone.localdate(u.date_joined)
+                if u.last_login and u.last_login >= u.date_joined + timedelta(days=7):
+                    back[d] = back.get(d, 0) + 1
+            w.writerow(self.COLUMNS)
+            for i in range(days):
+                d = start + timedelta(days=i)
+                v = visits.get(d) or {}
+                old_enough = d <= timezone.localdate() - timedelta(days=7)
+                w.writerow([d.isoformat(), v.get("v") or 0, v.get("pv") or 0, signups.get(d, 0), verified.get(d, 0), activations.get(d, 0),
+                            len(active.get(d, ())), ops.get(d, 0), kycs.get(d, 0), refs.get(d, 0), tickets.get(d, 0), rems.get(d, 0),
+                            back.get(d, 0) if old_enough else ""])
+            name = "pocketmanager-jours"
+        r = HttpResponse(buf.getvalue(), content_type="text/csv; charset=utf-8")
+        r["Content-Disposition"] = f'attachment; filename="{name}-{timezone.localdate():%Y-%m-%d}.csv"'
+        r["Cache-Control"] = "no-store"
+        return r

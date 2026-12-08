@@ -727,13 +727,28 @@ interface GrowthData {
   pages: { path: string; visitors: number; views: number }[]
 }
 
+/** Télécharge l'export du classeur Excel de pilotage (90 jours). Le fichier passe par la session de l'admin. */
+async function exportCsv(type: 'jours' | 'sources') {
+  const blob = await api.blob(`/admin/growth/export/?type=${type}&jours=90`)
+  const url = URL.createObjectURL(blob)
+  const a = Object.assign(document.createElement('a'), { href: url, download: `pocketmanager-${type}-${new Date().toISOString().slice(0, 10)}.csv` })
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 export function AdminGrowthPage({ route }: { route: Route }) {
   const j = route.query.get('jours') === '7' ? '7' : '30'
   const { data, error, reload } = useApi<GrowthData>(`/admin/growth/?jours=${j}`)
   return (
     <>
       <PageHead title="Croissance" lead="Audience du site, inscriptions, activation et rétention. Mesure interne, sans cookie ni donnée personnelle." actions={
-        <select className="input" aria-label="Période" value={j} onChange={(e) => setQuery('/admin/croissance', { jours: e.target.value })}><option value="30">30 derniers jours</option><option value="7">7 derniers jours</option></select>
+        <>
+          <select className="input" aria-label="Période" value={j} onChange={(e) => setQuery('/admin/croissance', { jours: e.target.value })}><option value="30">30 derniers jours</option><option value="7">7 derniers jours</option></select>
+          <button type="button" className="btn btn--quiet" onClick={() => void exportCsv('jours')}>Exporter pour Excel</button>
+          <button type="button" className="btn btn--ghost" onClick={() => void exportCsv('sources')}>Provenances (CSV)</button>
+        </>
       } />
       {!data ? <Loading error={error} retry={reload} /> : (
         <>
