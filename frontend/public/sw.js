@@ -2,7 +2,7 @@
 // Règle de sécurité : on ne met en cache QUE des fichiers publics (pages, scripts, styles, images du site).
 // Jamais l'API (/api/), donc jamais une donnée financière, un jeton ou une photo de profil.
 
-const CACHE = 'pm-v2'
+const CACHE = 'pm-v3'
 const SHELL = ['/', '/app.html', '/connexion.html', '/logo.png', '/favicon.png', '/manifest.webmanifest']
 
 // Récupère une page et les fichiers /assets/ qu'elle charge, pour pouvoir la rouvrir hors ligne.
