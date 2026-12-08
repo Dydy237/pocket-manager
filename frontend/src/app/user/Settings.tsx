@@ -54,6 +54,8 @@ export function Settings() {
     <>
       <PageHead title="Paramètres" />
       <div className="settings">
+        <PushPanel />
+
         <section className="panel">
           <h2 className="panel__title">Photo de profil</h2>
           <PhotoForm />
@@ -88,8 +90,6 @@ export function Settings() {
             <div className="form__actions"><button className="btn btn--primary" type="submit">Enregistrer le profil</button></div>
           </form>
         </section>
-
-        <PushPanel />
 
         <section className="panel">
           <h2 className="panel__title">Mot de passe</h2>
