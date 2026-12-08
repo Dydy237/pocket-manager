@@ -194,8 +194,11 @@ class Config(AdminView):
         c.ai_daily_quota = quota
         c.public_ai_daily_limit = public_limit
         c.ai_provider = provider or c.ai_provider
-        c.registration_open = bool(d.get("registrationOpen"))
+        was_maintenance = c.maintenance
         c.maintenance = bool(d.get("maintenance"))
+        # Passer en maintenance ferme aussi les inscriptions. Elles restent fermées après la maintenance,
+        # jusqu'à ce qu'un administrateur coche lui-même « Inscriptions ouvertes ».
+        c.registration_open = False if (c.maintenance and not was_maintenance) else bool(d.get("registrationOpen"))
         msg = str(d.get("maintenanceMessage", c.maintenance_message) or "").strip()[:200]
         if any(ch in msg for ch in "<>"):
             raise S.RuleError("Message de maintenance invalide.")
@@ -352,6 +355,10 @@ class KycDecision(AdminView):
             k.reviewed_at, k.reviewed_by = timezone.now(), request.user
             k.save()
         emails.send_kyc_decision(k.user, approve, reason)
+        from notifications.webpush import notify
+
+        notify(k.user, "Identité vérifiée" if approve else "Dossier d’identité à compléter",
+               "Vous aurez accès à la tontine dès son ouverture." if approve else reason, "/app.html#/tontine", "kyc")
         record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"KYC {'validé' if approve else 'refusé'} : {k.user.email}")
         return Response(kyc_row(k))
 
@@ -385,3 +392,43 @@ class Referrals(AdminView):
             "bonus": PlatformConfig.get().referral_bonus,
             "top": [{"email": t["referrer__email"], "count": t["n"], "total": t["total"] or 0} for t in top],
         })
+
+
+# ---------------------------------------------------------------- Notifications de l'équipe (cloche)
+
+
+class AdminNotifications(AdminView):
+    """Ce qui demande l'attention de l'équipe : calculé à la demande, rien n'est stocké."""
+
+    def get(self, request):
+        from datetime import timedelta
+
+        from notifications.reminders import summary
+
+        from .models import Kyc
+
+        now = timezone.now()
+        cfg = PlatformConfig.get()
+        items = []
+        pending = Kyc.objects.filter(status=Kyc.Status.PENDING)
+        n = pending.count()
+        if n:
+            oldest = pending.order_by("submitted_at").values_list("submitted_at", flat=True).first()
+            items.append({"id": f"kyc-{n}-{oldest:%Y%m%d%H%M}", "kind": "kyc", "title": f"{n} dossier{'s' if n > 1 else ''} KYC à examiner",
+                          "text": "Les personnes attendent leur accès à la tontine.", "link": "#/admin/kyc", "date": oldest.isoformat(), "urgent": True})
+        if cfg.maintenance:
+            items.append({"id": f"maint-{cfg.updated_at:%Y%m%d%H%M}", "kind": "system", "title": "Maintenance en cours",
+                          "text": "Les utilisateurs ne peuvent ni se connecter ni s’inscrire.", "link": "#/admin/configuration", "date": cfg.updated_at.isoformat(), "urgent": True})
+        elif not cfg.registration_open:
+            items.append({"id": f"reg-{cfg.updated_at:%Y%m%d%H%M}", "kind": "system", "title": "Inscriptions fermées",
+                          "text": "Rouvrez-les dans Configuration quand vous êtes prêt.", "link": "#/admin/configuration", "date": cfg.updated_at.isoformat(), "urgent": True})
+        day = now - timedelta(days=1)
+        signups = User.objects.filter(date_joined__gte=day).count()
+        if signups:
+            items.append({"id": f"signups-{now:%Y%m%d}-{signups}", "kind": "users", "title": f"{signups} inscription{'s' if signups > 1 else ''} en 24 heures",
+                          "text": "Nouveaux comptes sur la plateforme.", "link": "#/admin/utilisateurs", "date": now.isoformat(), "urgent": False})
+        fails = SecurityEvent.objects.filter(kind=SecurityEvent.Kind.REFRESH_REUSE, at__gte=day).count()
+        if fails:
+            items.append({"id": f"reuse-{now:%Y%m%d}-{fails}", "kind": "security", "title": f"{fails} réutilisation{'s' if fails > 1 else ''} de session suspecte",
+                          "text": "Sessions coupées automatiquement. Voir le journal.", "link": "#/admin/journal", "date": now.isoformat(), "urgent": True})
+        return Response({"items": items, "reminders": summary(7)})

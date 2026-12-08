@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "accounts",
     "finance",
     "assistant",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -187,6 +188,7 @@ REST_FRAMEWORK = {
         "writes": env("THROTTLE_WRITES", "120/min"),
         "avatar": env("THROTTLE_AVATAR", "10/hour"),
         "kyc": env("THROTTLE_KYC", "20/hour"),
+        "push": env("THROTTLE_PUSH", "30/hour"),
         "ai": env("THROTTLE_AI", "6/min"),
         "ai_public": env("THROTTLE_AI_PUBLIC", "5/hour"),
     },
@@ -244,6 +246,13 @@ EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", "")  # adresse lue par un humain (support
 # Clé de chiffrement des pièces d'identité (KYC) : 32 octets en base64. Vide : dérivée de SECRET_KEY.
 # Changer cette clé (ou SECRET_KEY sans elle) rend les documents déjà reçus illisibles.
 KYC_ENCRYPTION_KEY = env("KYC_ENCRYPTION_KEY", "")
+
+# Notifications push (Web Push, clés VAPID créées par « manage.py generer_cles_push »). Vides : push désactivé.
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", "")
+VAPID_SUBJECT = env("VAPID_SUBJECT", "mailto:support@pocketmanager.shop")
+# Secret des tâches planifiées (Vercel Cron l'envoie en « Authorization: Bearer … » ; n8n aussi). Vide : point fermé.
+CRON_SECRET = env("CRON_SECRET", "")
 
 # Envoi hors de la requête : la réponse de l'API ne dépend plus du serveur SMTP, et son temps
 # de réponse ne révèle plus si une adresse est inscrite (« mot de passe oublié », inscription).

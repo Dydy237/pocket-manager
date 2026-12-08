@@ -7,6 +7,7 @@ import type { AdminConfig, AdminKyc, AdminUser, AuditEntry } from '../types'
 import { dateShort, fmt, time } from '../money'
 import { setQuery, type Route } from '../router'
 import { Dialog, Empty, Field, FormError, PageHead } from '../ui'
+import { useAdminAlerts } from '../Bell'
 
 const STATUS = { active: 'Actif', suspended: 'Suspendu', unverified: 'E-mail non vérifié' } as const
 const daysAgo = (iso: string | null) => (iso ? Math.round((Date.now() - Date.parse(iso)) / 864e5) : null)
@@ -379,7 +380,7 @@ function ConfigForm({ initial }: { initial: AdminConfig }) {
       </section>
       <section className="panel">
         <h2 className="panel__title">Plateforme</h2>
-        <label className="check"><input type="checkbox" checked={c.registrationOpen} onChange={(e) => setC({ ...c, registrationOpen: e.target.checked })} /> Inscriptions ouvertes</label>
+        <label className="check"><input type="checkbox" checked={c.registrationOpen} onChange={(e) => setC({ ...c, registrationOpen: e.target.checked })} /> Inscriptions ouvertes (fermées automatiquement à l’entrée en maintenance : à rouvrir ici, quand vous êtes prêt)</label>
         <label className="check"><input type="checkbox" checked={c.maintenance} onChange={(e) => setC({ ...c, maintenance: e.target.checked })} /> Mode maintenance (connexion, inscription et opérations bloquées, sauf pour l’équipe)</label>
         <Field label="Message affiché pendant la maintenance" help="Par exemple : De nouvelles fonctions arrivent. Tout sera prêt d’ici 18 h.">{(fid, d) => <input className="input" id={fid} aria-describedby={d} maxLength={200} value={c.maintenanceMessage ?? ''} onChange={(e) => setC({ ...c, maintenanceMessage: e.target.value })} />}</Field>
       </section>
@@ -565,6 +566,48 @@ export function AdminReferrals() {
           <p className="note muted">Le montant du bonus se règle dans Configuration.</p>
         </>
       )}
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Notifications de l'équipe et relances
+
+const REMINDER_KIND = { inactive: 'Pas de visite', no_entry: 'Rien noté', savings: 'Épargne en pause' } as const
+
+export function AdminNotificationsPage() {
+  const { items, read, mark } = useAdminAlerts()
+  const { data, error, reload } = useApi<{ reminders: { days: number; devices: number; usersWithPush: number; returned: number; sent: Record<string, Record<string, number>> } }>('/admin/notifications/')
+  const r = data?.reminders
+  return (
+    <>
+      <PageHead title="Notifications" lead="Ce qui demande l’attention de l’équipe, et l’effet des relances automatiques." actions={items.some((i) => !read.includes(i.id)) && <button type="button" className="btn btn--quiet" onClick={() => mark(items.map((i) => i.id))}>Tout marquer comme lu</button>} />
+      {items.length === 0 ? <Empty title="Rien à signaler" text="Les dossiers KYC à examiner et les alertes de la plateforme apparaîtront ici." /> : (
+        <ul className="notices">
+          {items.map((n) => (
+            <li key={n.id} className={`notice${read.includes(n.id) ? '' : ' is-unread'}`}>
+              <div><p className="notice__kind">{n.urgent ? 'À traiter' : 'Information'}</p><h2 className="notice__title">{n.title}</h2><p>{n.text}</p></div>
+              <div className="notice__actions"><a className="btn btn--quiet btn--sm" href={n.link} onClick={() => mark([n.id])}>Voir</a></div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <section className="panel">
+        <h2 className="panel__title">Relances automatiques, 7 derniers jours</h2>
+        {!r ? <Loading error={error} retry={reload} /> : (
+          <>
+            <dl className="stats stats--3">
+              <div><dt>Appareils abonnés</dt><dd className="num">{r.devices}</dd></div>
+              <div><dt>Personnes joignables en push</dt><dd className="num">{r.usersWithPush}</dd></div>
+              <div><dt>Revenues après une relance</dt><dd className="num">{r.returned}</dd></div>
+            </dl>
+            <table className="table">
+              <thead><tr><th scope="col">Relance</th><th scope="col">Push</th><th scope="col">E-mail</th></tr></thead>
+              <tbody>{(Object.keys(REMINDER_KIND) as (keyof typeof REMINDER_KIND)[]).map((k) => <tr key={k}><th scope="row">{REMINDER_KIND[k]}</th><td>{r.sent[k]?.push ?? 0}</td><td>{r.sent[k]?.email ?? 0}</td></tr>)}</tbody>
+            </table>
+            <p className="note muted">Chaque jour à 18 h (heure de Douala) : relance après 2, 4, 7, 14 et 30 jours sans visite, puis silence. Au plus une relance tous les deux jours par personne. Rien pendant la maintenance.</p>
+          </>
+        )}
+      </section>
     </>
   )
 }

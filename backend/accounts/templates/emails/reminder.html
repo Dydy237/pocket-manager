@@ -1,0 +1,6 @@
+{% include "emails/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Bonjour {{ name }},</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">{{ body }}</p>
+<p style="margin:0 0 24px"><a href="{{ link }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Ouvrir PocketManager</a></p>
+<p style="margin:0;font-size:13px;color:#4d6159">Vous ne voulez plus de ces rappels ? Décochez « Rappels » dans <a href="{{ settings_url }}" style="color:#4d6159">vos paramètres</a>.</p>
+{% include "emails/_layout_end.html" %}

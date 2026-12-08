@@ -1,0 +1,75 @@
+{
+  "name": "PocketManager : relances quotidiennes",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 18 * * *" }] }
+      },
+      "id": "a1f0c6a4-0001-4b1e-9d6a-0c0a1b2c3d01",
+      "name": "Chaque jour à 18 h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://pocketmanager.shop/api/v1/cron/reminders/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": { "timeout": 120000, "response": { "response": { "neverError": true, "fullResponse": true } } }
+      },
+      "id": "a1f0c6a4-0002-4b1e-9d6a-0c0a1b2c3d02",
+      "name": "Lancer les relances",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "loose" },
+          "combinator": "or",
+          "conditions": [
+            { "leftValue": "={{ $json.statusCode }}", "rightValue": 200, "operator": { "type": "number", "operation": "notEquals" } },
+            { "leftValue": "={{ $json.body.failed }}", "rightValue": 0, "operator": { "type": "number", "operation": "gt" } },
+            { "leftValue": "={{ $json.body.skipped }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty", "singleValue": true } }
+          ]
+        }
+      },
+      "id": "a1f0c6a4-0003-4b1e-9d6a-0c0a1b2c3d03",
+      "name": "Un problème ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {},
+      "id": "a1f0c6a4-0004-4b1e-9d6a-0c0a1b2c3d04",
+      "name": "Alerter l'équipe (à brancher : e-mail, Telegram, WhatsApp)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [720, -100]
+    },
+    {
+      "parameters": {},
+      "id": "a1f0c6a4-0005-4b1e-9d6a-0c0a1b2c3d05",
+      "name": "Tout va bien",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [720, 100]
+    }
+  ],
+  "connections": {
+    "Chaque jour à 18 h": { "main": [[{ "node": "Lancer les relances", "type": "main", "index": 0 }]] },
+    "Lancer les relances": { "main": [[{ "node": "Un problème ?", "type": "main", "index": 0 }]] },
+    "Un problème ?": {
+      "main": [
+        [{ "node": "Alerter l'équipe (à brancher : e-mail, Telegram, WhatsApp)", "type": "main", "index": 0 }],
+        [{ "node": "Tout va bien", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "timezone": "Africa/Douala", "executionOrder": "v1" },
+  "active": false
+}

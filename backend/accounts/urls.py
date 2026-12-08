@@ -38,4 +38,5 @@ admin_urlpatterns = [
     path("users/<str:pk>/password-reset/", a.UserPasswordReset.as_view()),
     path("users/<str:pk>/message/", a.UserMessage.as_view()),
     path("referrals/", a.Referrals.as_view()),
+    path("notifications/", a.AdminNotifications.as_view()),
 ]

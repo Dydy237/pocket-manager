@@ -3,6 +3,7 @@ import { cmd } from '../commands'
 import { notices } from '../engine'
 import { dateShort } from '../money'
 import { Empty, PageHead } from '../ui'
+import { PushPanel } from './PushPanel'
 
 const KIND = { budget: 'Budget', due: 'Échéance', overdue: 'Échéance passée', goal: 'Objectif', entry: 'Rappel' } as const
 
@@ -16,6 +17,7 @@ export function Notifications() {
   return (
     <>
       <PageHead title="Notifications" lead={unread.length ? `${unread.length} non lue${unread.length > 1 ? 's' : ''}` : 'Tout est lu.'} actions={unread.length > 0 && <button type="button" className="btn btn--quiet" onClick={markAll}>Tout marquer comme lu</button>} />
+      <PushPanel invite />
       {list.length === 0 ? (
         <Empty title="Rien à signaler" text="Les alertes de budget, les échéances et les objectifs atteints apparaîtront ici." />
       ) : (

@@ -51,9 +51,14 @@ def attach(referee, raw_code: str) -> None:
 
 def mark_earned(referee) -> None:
     bonus = PlatformConfig.get().referral_bonus
-    Referral.objects.filter(referee=referee, status=Referral.Status.PENDING, referrer__is_active=True).update(
-        status=Referral.Status.EARNED, bonus=bonus, earned_at=timezone.now()
-    )
+    ref = Referral.objects.filter(referee=referee, status=Referral.Status.PENDING, referrer__is_active=True).select_related("referrer").first()
+    if ref is None:
+        return
+    updated = Referral.objects.filter(pk=ref.pk, status=Referral.Status.PENDING).update(status=Referral.Status.EARNED, bonus=bonus, earned_at=timezone.now())
+    if updated:
+        from notifications.webpush import notify
+
+        notify(ref.referrer, f"+{bonus} FCFA de bonus", f"{referee.name.split(' ')[0][:30]} a rejoint PocketManager grâce à vous.", "/app.html#/parrainage", "referral")
 
 
 def summary(user) -> dict:

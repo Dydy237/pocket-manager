@@ -94,3 +94,7 @@ def send_kyc_decision(user, approved: bool, reason: str) -> None:
 
 def send_admin_message(user, subject: str, body: str) -> None:
     return _send(user, subject[:120], "admin_message", body=body)
+
+
+def send_reminder(user, title: str, body: str, link: str) -> None:
+    return _send(user, title, "reminder", body=body, link=link, settings_url=f"{settings.FRONTEND_URL}/app.html#/parametres")

@@ -7,6 +7,7 @@ import { Dialog, Field, FormError, PageHead, Seg } from '../ui'
 import { Avatar } from '../Shell'
 import { dateLong, dateShort, time } from '../money'
 import { canInstall, install, onInstallChange } from '../../pwa'
+import { PushPanel } from './PushPanel'
 
 const MAX_PHOTO = 3 * 1024 * 1024
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -81,11 +82,13 @@ export function Settings() {
               <span className="label-like">Thème</span>
               <Seg label="Thème" value={user.profile.theme} onChange={(theme) => void act(() => cmd.updateProfile({ theme }))} options={[['system', 'Comme le téléphone'], ['light', 'Clair'], ['dark', 'Sombre']]} />
             </div>
-            <label className="check"><input type="checkbox" checked={p.remindEntry} onChange={(e) => setP({ ...p, remindEntry: e.target.checked })} /> Me rappeler de noter mes dépenses le soir</label>
+            <label className="check"><input type="checkbox" checked={p.remindEntry} onChange={(e) => setP({ ...p, remindEntry: e.target.checked })} /> Rappels : me prévenir quand je n’ai rien noté, ni épargné, ni ouvert l’application depuis quelques jours</label>
             <FormError msg={perr} />
             <div className="form__actions"><button className="btn btn--primary" type="submit">Enregistrer le profil</button></div>
           </form>
         </section>
+
+        <PushPanel />
 
         <section className="panel">
           <h2 className="panel__title">Mot de passe</h2>

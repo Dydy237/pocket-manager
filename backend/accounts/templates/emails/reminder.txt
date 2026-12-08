@@ -1,0 +1,9 @@
+{% autoescape off %}
+Bonjour {{ name }},
+
+{{ body }}
+
+Ouvrir PocketManager : {{ link }}
+
+Vous ne voulez plus de ces rappels ? Décochez « Rappels » dans vos paramètres : {{ settings_url }}
+{% endautoescape %}

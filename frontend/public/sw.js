@@ -2,7 +2,7 @@
 // Règle de sécurité : on ne met en cache QUE des fichiers publics (pages, scripts, styles, images du site).
 // Jamais l'API (/api/), donc jamais une donnée financière, un jeton ou une photo de profil.
 
-const CACHE = 'pm-v1'
+const CACHE = 'pm-v2'
 const SHELL = ['/', '/app.html', '/connexion.html', '/logo.png', '/favicon.png', '/manifest.webmanifest']
 
 // Récupère une page et les fichiers /assets/ qu'elle charge, pour pouvoir la rouvrir hors ligne.
@@ -87,4 +87,44 @@ self.addEventListener('fetch', (event) => {
       })(),
     )
   }
+})
+
+// ---------- Notifications push ----------
+// Le serveur envoie { title, body, url, tag }, chiffré pour cet appareil seul.
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = { body: event.data ? event.data.text() : '' }
+  }
+  const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/app.html'
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'PocketManager', {
+      body: data.body || '',
+      icon: '/icon-192.png',
+      badge: '/favicon.png',
+      tag: data.tag || 'pm',
+      renotify: false,
+      data: { url },
+    }),
+  )
+})
+
+// Toucher la notification : on rouvre l'application déjà ouverte, sinon une nouvelle fenêtre.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = new URL(event.notification.data?.url || '/app.html', self.location.origin).href
+  event.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      for (const w of wins) {
+        if (new URL(w.url).pathname === new URL(url).pathname && 'focus' in w) {
+          await w.navigate(url).catch(() => undefined)
+          return w.focus()
+        }
+      }
+      return self.clients.openWindow(url)
+    })(),
+  )
 })

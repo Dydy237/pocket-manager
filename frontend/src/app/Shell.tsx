@@ -3,6 +3,7 @@ import { useStore } from './store'
 import { notices } from './engine'
 import { cmd } from './commands'
 import { api } from './api'
+import { Bell } from './Bell'
 
 /** Mode réellement affiché : le choix de l'utilisateur, ou celui du téléphone. */
 export function useMode(): 'light' | 'dark' {
@@ -150,10 +151,12 @@ export function Shell({ space, nav, current, children }: { space: 'user' | 'admi
               Ajouter
             </a>
           )}
+          <Bell space={space} />
           <a className="topbar__me" href="#/parametres" aria-label="Mon profil">
             <Avatar size={32} />
           </a>
         </div>
+        <div className="deskbar"><Bell space={space} /></div>
         <main id="contenu" tabIndex={-1} className="content">
           {children}
         </main>
