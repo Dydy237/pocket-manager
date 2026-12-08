@@ -80,7 +80,7 @@ export function Settings() {
                   </select>
                 )}
               </Field>
-              <Field label="Langue" help="D’autres langues viendront plus tard.">{(id, d) => <select className="input" id={id} aria-describedby={d} value="fr" disabled><option value="fr">Français</option></select>}</Field>
+              <Field label="Langue" help="L’application et vos e-mails passent dans cette langue.">{(id, d) => <select className="input" id={id} aria-describedby={d} value={user.profile.language} onChange={(e) => void act(() => cmd.updateProfile({ language: e.target.value as 'fr' | 'en' }))}><option value="fr">Français</option><option value="en">English</option></select>}</Field>
             </div>
             <div className="field">
               <span className="label-like">Thème</span>

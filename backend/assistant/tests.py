@@ -131,3 +131,21 @@ class ProviderTests(TestCase):
     def test_not_configured(self):
         with self.assertRaises(provider.AIUnavailable):
             provider.chat([])
+
+
+class PocketAILanguageTests(PocketAITests):
+    def test_answers_in_the_question_language(self):
+        with mock.patch.object(provider, "chat", return_value="You spent 2,500 FCFA.") as fake:
+            self.ask("How much did I spend on transport?")
+        system = fake.call_args.args[0][0]["content"]
+        self.assertIn("dans la langue de la question", system)
+        self.assertNotIn("en anglais par défaut", system)  # compte en français : le français reste la langue par défaut
+        User.objects.filter(pk=self.alice.pk).update(language="en")
+        with mock.patch.object(provider, "chat", return_value="You spent 2,500 FCFA.") as fake:
+            self.assertEqual(self.ask("Transport?").status_code, 200)
+        self.assertIn("réponds en anglais par défaut", fake.call_args.args[0][0]["content"])
+
+    def test_public_assistant_follows_the_question_language(self):
+        from assistant.public import SYSTEM_PUBLIC
+
+        self.assertIn("en anglais si le visiteur écrit en anglais", SYSTEM_PUBLIC)

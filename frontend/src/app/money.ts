@@ -1,4 +1,5 @@
-// Formats et petites aides, en français.
+// Formats et petites aides. Les dates suivent la langue du compte (fr-FR ou en-GB) ; les montants gardent l'espace FCFA.
+import { locale } from './i18n'
 
 const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const nbsp = (s: string) => s.replace(/[  ]/g, ' ')
@@ -16,20 +17,22 @@ export function parseAmount(raw: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null
 }
 
-const df = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
-const dfl = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-const tf = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' })
-const mf = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
-const ms = new Intl.DateTimeFormat('fr-FR', { month: 'short' })
+const cache = new Map<string, Intl.DateTimeFormat>()
+const fmtOf = (key: string, opts: Intl.DateTimeFormatOptions) => {
+  const k = `${locale()}|${key}`
+  let f = cache.get(k)
+  if (!f) cache.set(k, (f = new Intl.DateTimeFormat(locale(), opts)))
+  return f
+}
 
-export const dateShort = (iso: string) => df.format(new Date(iso))
-export const dateLong = (iso: string) => dfl.format(new Date(iso))
-export const time = (iso: string) => tf.format(new Date(iso))
+export const dateShort = (iso: string) => fmtOf('ds', { day: 'numeric', month: 'short' }).format(new Date(iso))
+export const dateLong = (iso: string) => fmtOf('dl', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso))
+export const time = (iso: string) => fmtOf('t', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 export const monthLabel = (m: string) => {
-  const s = mf.format(new Date(`${m}-01T12:00:00`))
+  const s = fmtOf('ml', { month: 'long', year: 'numeric' }).format(new Date(`${m}-01T12:00:00`))
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
-export const monthShort = (m: string) => ms.format(new Date(`${m}-01T12:00:00`)).replace('.', '')
+export const monthShort = (m: string) => fmtOf('ms', { month: 'short' }).format(new Date(`${m}-01T12:00:00`)).replace('.', '')
 
 export const monthOf = (iso: string) => iso.slice(0, 7)
 export const thisMonth = () => new Date().toISOString().slice(0, 7)

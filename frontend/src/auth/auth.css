@@ -166,3 +166,17 @@ select.input { appearance: none; padding-inline-end: var(--space-2xl); backgroun
 .lang-hint { position: fixed; left: var(--space-md); right: var(--space-md); bottom: var(--space-md); z-index: var(--z-toast); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); max-width: 32rem; margin-inline: auto; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); box-shadow: var(--shadow-lift); }
 .lang-hint a { color: var(--color-accent-soft); font-weight: 600; }
 .lang-hint button { border: 0; background: transparent; color: var(--color-paper-3); font: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; }
+
+/* En-tête des pages de compte sur téléphone : logo, FR/EN et lien tiennent dans l'écran, quitte à passer à la ligne. */
+.top__in { flex-wrap: wrap; row-gap: var(--space-xs); min-width: 0; }
+.top__link { min-width: 0; }
+@media (max-width: 40rem) {
+  .top__in { gap: var(--space-sm); padding-block: var(--space-xs); }
+  .wordmark { font-size: var(--text-lg); }
+  .wordmark img { width: 32px; height: 32px; }
+  .top__link > span { display: none; } /* « Pas encore de compte ? » : le lien seul suffit */
+  .top__in .lang-switch + .top__link { margin-inline-start: var(--space-xs); }
+}
+@media (max-width: 22.5rem) {
+  .wordmark span { display: none; } /* très petit écran : le logo seul */
+}

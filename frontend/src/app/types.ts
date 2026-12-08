@@ -98,6 +98,7 @@ export interface Profile {
   remindEntry: boolean
   avatar: string | null
   isStaff: boolean
+  language: 'fr' | 'en'
 }
 
 export interface UserState {

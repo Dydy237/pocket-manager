@@ -4,9 +4,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { UserState } from './types'
 import { api, ApiError, goToLogin, refreshSession } from './api'
+import { setLanguage } from './i18n'
 
 type Raw = Omit<UserState, 'version' | 'profile'> & {
-  profile: { name: string; email: string; currency: UserState['profile']['currency']; theme: UserState['profile']['theme']; remind_entry: boolean; avatar: string | null; is_staff: boolean }
+  profile: { name: string; email: string; currency: UserState['profile']['currency']; theme: UserState['profile']['theme']; remind_entry: boolean; avatar: string | null; is_staff: boolean; language?: 'fr' | 'en' }
 }
 
 function adapt(r: Raw): UserState {
@@ -14,7 +15,7 @@ function adapt(r: Raw): UserState {
   return {
     ...r,
     version: 1,
-    profile: { name: p.name, email: p.email, currency: p.currency, theme: p.theme, remindEntry: p.remind_entry, avatar: p.avatar, isStaff: p.is_staff },
+    profile: { name: p.name, email: p.email, currency: p.currency, theme: p.theme, remindEntry: p.remind_entry, avatar: p.avatar, isStaff: p.is_staff, language: p.language === 'en' ? 'en' : 'fr' },
     transactions: r.transactions.map((t) => ({ ...t, note: t.note || undefined })),
     goals: r.goals.map((g) => ({ ...g, deadline: g.deadline || undefined })),
     debts: r.debts.map((d) => ({ ...d, dueDate: d.dueDate || undefined, note: d.note || undefined })),
@@ -42,7 +43,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(async () => {
     const raw = await api.get<Raw>('/state/')
-    setBoot({ phase: 'ready', user: adapt(raw) })
+    const user = adapt(raw)
+    setLanguage(user.profile.language) // avant l'affichage : l'écran arrive directement dans la bonne langue
+    setBoot({ phase: 'ready', user })
   }, [])
 
   // Ouverture : on récupère une session à partir du cookie, sinon retour à la connexion.

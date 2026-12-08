@@ -299,3 +299,16 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
 .lang-hint { position: fixed; left: var(--space-md); right: var(--space-md); bottom: var(--space-md); z-index: var(--z-toast); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); max-width: 32rem; margin-inline: auto; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); box-shadow: var(--shadow-lift); }
 .lang-hint a { color: var(--color-accent-soft); font-weight: 600; }
 .lang-hint button { border: 0; background: transparent; color: var(--color-paper-3); font: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; }
+
+/* Barre du haut sur téléphone : logo, FR/EN et bouton tiennent toujours dans l'écran. */
+@media (max-width: 40rem) {
+  .bar__in { gap: var(--space-sm); }
+  .bar__in .btn { padding-inline: var(--space-sm); white-space: nowrap; }
+  .wordmark { font-size: var(--text-lg); }
+  .wordmark img { width: 32px; height: 32px; }
+  .seg { display: flex; flex-wrap: wrap; max-width: 100%; }
+  .seg button { flex: 1 1 auto; padding-inline: var(--space-sm); }
+}
+@media (max-width: 22.5rem) {
+  .bar .wordmark span { display: none; } /* très petit écran : le logo seul */
+}

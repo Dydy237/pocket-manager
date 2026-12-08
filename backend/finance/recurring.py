@@ -89,9 +89,9 @@ def run_due(user=None, today=None) -> dict:
 
 def _warn(rule: RecurringRule, reason: str):
     try:
-        from notifications.webpush import notify
+        from notifications.webpush import notify, say
 
-        notify(rule.user, f"« {rule.description} » non enregistrée", reason, "/app.html#/transactions", "recurring")
+        notify(rule.user, say(rule.user, f"« {rule.description} » non enregistrée", f"“{rule.description}” not recorded"), reason, "/app.html#/transactions", "recurring")
     except Exception:
         pass
 

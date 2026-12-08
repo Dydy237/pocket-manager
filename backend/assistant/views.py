@@ -55,7 +55,11 @@ class ChatView(APIView):
         if used >= quota:
             return Response({"detail": f"Vous avez posé vos {quota} questions du jour. Pocket AI sera de nouveau disponible demain.", "code": "quota"}, status=status.HTTP_429_TOO_MANY_REQUESTS)
 
-        messages = [{"role": "system", "content": SYSTEM.replace("{context}", build(user))}, *turns, {"role": "user", "content": question}]
+        system = SYSTEM.replace("{context}", build(user))
+        if getattr(user, "language", "fr") == "en":
+            # Compte en anglais : l'anglais devient la langue par défaut (le français reste possible si la question est en français).
+            system += "\n\nLa personne utilise PocketManager en anglais : réponds en anglais par défaut, sauf si elle t’écrit en français."
+        messages = [{"role": "system", "content": system}, *turns, {"role": "user", "content": question}]
         try:
             reply = provider.chat(messages)
         except provider.AIUnavailable as e:

@@ -117,7 +117,7 @@ class AdminTicketReply(AdminView):
     def post(self, request, pk):
         from accounts.views import record
         from accounts.models import SecurityEvent
-        from notifications.webpush import notify
+        from notifications.webpush import notify, say
 
         t = Ticket.objects.select_related("user").filter(pk=pk).first() if S_uuid(pk) else None
         if t is None:
@@ -131,6 +131,6 @@ class AdminTicketReply(AdminView):
         t.status = Ticket.Status.ANSWERED
         t.save(update_fields=["status", "updated_at"])
         emails.send_support_reply(t.user, t, body)
-        notify(t.user, "Réponse du support", t.subject, "/app.html#/aide", "support")
+        notify(t.user, say(t.user, "Réponse du support", "Reply from support"), t.subject, "/app.html#/aide", "support")
         record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"Réponse support : {t.user.email}"[:200])
         return Response(ticket_dict(t, staff=True))

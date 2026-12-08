@@ -25,6 +25,11 @@ ALLOWED_HOSTS = (
 )
 
 
+def say(user, fr: str, en: str) -> str:
+    """Texte de notification dans la langue du compte."""
+    return en if getattr(user, "language", "fr") == "en" else fr
+
+
 def b64d(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 

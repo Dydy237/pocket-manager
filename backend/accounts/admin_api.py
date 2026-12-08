@@ -379,10 +379,12 @@ class KycDecision(AdminView):
             k.reviewed_at, k.reviewed_by = timezone.now(), request.user
             k.save()
         emails.send_kyc_decision(k.user, approve, reason)
-        from notifications.webpush import notify
+        from notifications.webpush import notify, say
 
-        notify(k.user, "Identité vérifiée" if approve else "Dossier d’identité à compléter",
-               "Vous aurez accès à la tontine dès son ouverture." if approve else reason, "/app.html#/tontine", "kyc")
+        u = k.user
+        notify(u, say(u, "Identité vérifiée", "Identity verified") if approve else say(u, "Dossier d’identité à compléter", "Identity file to complete"),
+               say(u, "Vous aurez accès à la tontine dès son ouverture.", "You will have access to the tontine as soon as it opens.") if approve else reason,
+               "/app.html#/tontine", "kyc")
         record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"KYC {'validé' if approve else 'refusé'} : {k.user.email}")
         return Response(kyc_row(k))
 

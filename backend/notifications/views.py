@@ -63,7 +63,9 @@ class PushTest(APIView):
     throttle_scope = "push"
 
     def post(self, request):
-        n = webpush.notify(request.user, "Les notifications fonctionnent", "Vous recevrez ici vos rappels et alertes PocketManager.", "/app.html#/notifications", "test")
+        u = request.user
+        n = webpush.notify(u, webpush.say(u, "Les notifications fonctionnent", "Notifications work"),
+                           webpush.say(u, "Vous recevrez ici vos rappels et alertes PocketManager.", "You will receive your PocketManager reminders and alerts here."), "/app.html#/notifications", "test")
         if not n:
             return Response({"detail": "Aucun appareil n’a reçu la notification. Réactivez-les sur ce téléphone.", "code": "push_none"}, status=status.HTTP_400_BAD_REQUEST)
         return Response({"detail": f"Notification envoyée sur {n} appareil{'s' if n > 1 else ''}."})

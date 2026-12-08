@@ -82,9 +82,11 @@ def mark_earned(referee) -> None:
         return
     updated = Referral.objects.filter(pk=ref.pk, status=Referral.Status.PENDING).update(status=Referral.Status.EARNED, bonus=bonus, earned_at=timezone.now())
     if updated:
-        from notifications.webpush import notify
+        from notifications.webpush import notify, say
 
-        notify(ref.referrer, f"+{bonus} FCFA de bonus", f"{referee.name.split(' ')[0][:30]} a rejoint PocketManager grâce à vous.", "/app.html#/parrainage", "referral")
+        first = referee.name.split(" ")[0][:30]
+        notify(ref.referrer, f"+{bonus} FCFA " + say(ref.referrer, "de bonus", "bonus"),
+               say(ref.referrer, f"{first} a rejoint PocketManager grâce à vous.", f"{first} joined PocketManager thanks to you."), "/app.html#/parrainage", "referral")
 
 
 def summary(user) -> dict:
