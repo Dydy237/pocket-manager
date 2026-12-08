@@ -9,6 +9,7 @@ import { dateLong, dateShort, time } from '../money'
 import { canInstall, install, onInstallChange } from '../../pwa'
 import { PushPanel } from './PushPanel'
 import { PhotoCropper } from './PhotoCropper'
+import { MfaPanel } from './MfaPanel'
 
 const MAX_PHOTO = 20 * 1024 * 1024 // photo d'origine ; après cadrage elle ne pèse que quelques centaines de Ko
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -90,6 +91,8 @@ export function Settings() {
             <div className="form__actions"><button className="btn btn--primary" type="submit">Enregistrer le profil</button></div>
           </form>
         </section>
+
+        <MfaPanel />
 
         <section className="panel">
           <h2 className="panel__title">Mot de passe</h2>

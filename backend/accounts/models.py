@@ -154,6 +154,7 @@ class SecurityEvent(models.Model):
         RESET_DONE = "reset_done"
         AVATAR = "avatar"
         KYC = "kyc"
+        MFA = "mfa"
 
     kind = models.CharField(max_length=32, choices=Kind.choices)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
@@ -312,3 +313,18 @@ class Referral(models.Model):
         db_table = "referrals"
         constraints = [models.CheckConstraint(condition=~models.Q(referrer=models.F("referee")), name="referral_not_self")]
         indexes = [models.Index(fields=["referrer", "status"])]
+
+
+class UserMfa(models.Model):
+    """Double authentification (TOTP, RFC 6238). Le secret est chiffré comme les pièces KYC ;
+    les codes de secours ne sont gardés qu'en empreinte et ne servent qu'une fois."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mfa")
+    secret = models.BinaryField()
+    confirmed = models.BooleanField(default=False)
+    last_step = models.BigIntegerField(default=0)  # dernier pas de 30 s accepté : un code ne resert pas
+    backup_hashes = models.JSONField(default=list)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "user_mfa"

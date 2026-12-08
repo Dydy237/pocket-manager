@@ -158,3 +158,4 @@ select.input { appearance: none; padding-inline-end: var(--space-2xl); backgroun
 .intro .btn--primary { width: auto; }
 /* Sous un lien non valable, le formulaire de renvoi s'affiche sans répéter le titre */
 [data-state="invalid"]:not([hidden]) + [data-state="resend"] > .intro { display: none; }
+.input--otp { font-family: var(--font-outlier); letter-spacing: 0.2em; font-size: var(--text-lg); }

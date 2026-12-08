@@ -1,7 +1,7 @@
       <section class="page-head">
         <div class="container page-head__in">
           <h1>Confidentialité</h1>
-          <p class="lead">Ce que nous gardons, pourquoi, combien de temps, et ce que nous ne faisons jamais. Mise à jour le <time datetime="2026-12-03">3 décembre 2026</time>.</p>
+          <p class="lead">Ce que nous gardons, pourquoi, combien de temps, et ce que nous ne faisons jamais. Mise à jour le <time datetime="2026-12-08">8 décembre 2026</time>.</p>
         </div>
       </section>
 
@@ -12,7 +12,11 @@
             <dl>
               <div><dt>Votre compte</dt><dd>Votre nom, votre adresse e-mail, votre mot de passe sous forme chiffrée (nous ne pouvons pas le lire), votre devise et vos réglages. Votre photo de profil si vous en ajoutez une.</dd></div>
               <div><dt>Vos comptes d’argent</dt><dd>Les portefeuilles, opérations, budgets, objectifs d’épargne et dettes que vous saisissez. Rien d’autre : PocketManager n’est relié à aucune banque ni à Orange Money ou MTN MoMo.</dd></div>
-              <div><dt>La sécurité de votre compte</dt><dd>Les connexions réussies ou refusées, avec l’adresse IP et le type d’appareil (« Chrome sur Android »). Ils servent à bloquer les intrusions et à vous prévenir d’une connexion inhabituelle.</dd></div>
+              <div><dt>La sécurité de votre compte</dt><dd>Les connexions réussies ou refusées, avec l’adresse IP et le type d’appareil (« Chrome sur Android »). Ils servent à bloquer les intrusions et à vous prévenir d’une connexion inhabituelle. Si vous activez la double authentification, sa clé est gardée chiffrée.</dd></div>
+              <div><dt>Votre vérification d’identité</dt><dd>Seulement si vous la demandez, pour accéder à la tontine : les photos recto et verso de votre CNI, une photo de vous, votre ville et vos numéros de téléphone. Elle sert à s’assurer que chaque membre d’une tontine est une personne réelle et à prévenir la fraude. Les photos sont nettoyées de leurs métadonnées (position GPS) puis chiffrées. Seuls les membres de l’équipe chargés de la vérification, eux-mêmes protégés par la double authentification, peuvent les afficher, et chaque consultation est enregistrée.</dd></div>
+              <div><dt>Notifications</dt><dd>Si vous les activez, l’adresse technique fournie par votre navigateur (Google, Apple ou Mozilla) pour joindre ce téléphone, et la date des rappels envoyés. Le contenu des notifications est chiffré pour votre seul appareil.</dd></div>
+              <div><dt>Parrainage</dt><dd>Le lien entre vous et les personnes inscrites avec votre code. Votre parrain voit votre prénom et si votre adresse est confirmée, rien d’autre.</dd></div>
+              <div><dt>Vos messages au support</dt><dd>Les échanges que vous avez avec l’équipe depuis « Aide et contact ».</dd></div>
             </dl>
           </div>
 
@@ -20,7 +24,7 @@
             <h2>Ce que nous ne faisons jamais</h2>
             <dl>
               <div><dt>Vendre ou louer vos données</dt><dd>Ni à des annonceurs, ni à des banques, ni à des sociétés de crédit. PocketManager n’affiche aucune publicité.</dd></div>
-              <div><dt>Regarder vos opérations</dt><dd>L’équipe d’administration voit votre nom, votre adresse e-mail et vos dates de connexion, jamais vos montants ni vos opérations.</dd></div>
+              <div><dt>Regarder vos opérations</dt><dd>L’équipe d’administration voit votre nom, votre adresse e-mail et vos dates de connexion, ainsi que votre dossier d’identité si vous en envoyez un. Jamais vos montants ni vos opérations.</dd></div>
               <div><dt>Mettre des traceurs</dt><dd>Aucun cookie publicitaire ni outil de mesure d’audience. Un seul cookie, indispensable : celui qui garde votre session ouverte.</dd></div>
             </dl>
           </div>
@@ -34,10 +38,20 @@
           </div>
 
           <div class="qgroup">
+            <h2>Qui nous aide à faire tourner le service</h2>
+            <dl>
+              <div><dt>Hébergement et base de données</dt><dd>Vercel (serveurs en Europe, à Francfort) et Neon (base de données PostgreSQL chiffrée).</dd></div>
+              <div><dt>E-mails</dt><dd>Resend envoie nos e-mails : il voit votre adresse et le contenu des messages de compte.</dd></div>
+              <div><dt>Notifications</dt><dd>Les services de Google, Apple ou Mozilla, selon votre téléphone, transportent les notifications sans pouvoir les lire.</dd></div>
+            </dl>
+          </div>
+
+          <div class="qgroup">
             <h2>Combien de temps</h2>
             <dl>
-              <div><dt>Tant que votre compte existe</dt><dd>Votre profil et vos comptes d’argent. Quand vous supprimez votre compte, tout est effacé aussitôt.</dd></div>
-              <div><dt>12 mois</dt><dd>Le journal de sécurité (connexions, changements de mot de passe).</dd></div>
+              <div><dt>Tant que votre compte existe</dt><dd>Votre profil, vos comptes d’argent, votre dossier d’identité, vos parrainages et vos notifications. Quand vous supprimez votre compte, tout est effacé aussitôt. Un dossier d’identité refusé est remplacé par le suivant ; vous pouvez aussi demander sa suppression au support (vous perdez alors l’accès à la tontine).</dd></div>
+              <div><dt>2 ans</dt><dd>Vos demandes au support, après leur clôture.</dd></div>
+              <div><dt>12 mois</dt><dd>Le journal de sécurité (connexions, changements de mot de passe) et celui des rappels envoyés.</dd></div>
               <div><dt>6 mois</dt><dd>Vos conversations avec Pocket AI.</dd></div>
               <div><dt>90 jours</dt><dd>La liste des appareils que vous avez déconnectés.</dd></div>
             </dl>
@@ -48,7 +62,8 @@
             <dl>
               <div><dt>Tout récupérer</dt><dd>Paramètres, puis « Exporter » : vous recevez un fichier avec toutes vos données.</dd></div>
               <div><dt>Corriger ou tout effacer</dt><dd>Modifiez votre profil à tout moment, ou supprimez votre compte depuis les Paramètres. C’est immédiat et définitif.</dd></div>
-              <div><dt>Une question</dt><dd>Répondez à n’importe quel e-mail de PocketManager. Ces droits sont ceux de la loi camerounaise n° 2024/017 du 23 décembre 2024 sur la protection des données à caractère personnel.</dd></div>
+              <div><dt>Couper les notifications</dt><dd>Paramètres, puis « Désactiver » sur cet appareil, ou décochez « Rappels » pour ne plus recevoir aucune relance.</dd></div>
+              <div><dt>Une question, une demande</dt><dd>Écrivez-nous depuis « Aide et contact » dans l’application. Nous répondons sous 30 jours au plus. Ces droits sont ceux de la loi camerounaise n° 2024/017 du 23 décembre 2024 sur la protection des données à caractère personnel.</dd></div>
             </dl>
           </div>
         </div>

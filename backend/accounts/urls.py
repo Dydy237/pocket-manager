@@ -1,13 +1,18 @@
 from django.urls import path
 
 from . import admin_api as a
-from . import avatar, devices, kyc, views
+from . import avatar, devices, kyc, mfa, views
 
 urlpatterns = [
     path("register/", views.RegisterView.as_view(), name="register"),
     path("verify-email/", views.VerifyEmailView.as_view(), name="verify-email"),
     path("resend-verification/", views.ResendVerificationView.as_view(), name="resend-verification"),
     path("login/", views.LoginView.as_view(), name="login"),
+    path("login/otp/", mfa.LoginOtp.as_view(), name="login-otp"),
+    path("mfa/", mfa.MfaStatus.as_view()),
+    path("mfa/setup/", mfa.MfaSetup.as_view()),
+    path("mfa/confirm/", mfa.MfaConfirm.as_view()),
+    path("mfa/disable/", mfa.MfaDisable.as_view()),
     path("refresh/", views.RefreshView.as_view(), name="refresh"),
     path("logout/", views.LogoutView.as_view(), name="logout"),
     path("me/", views.MeView.as_view(), name="me"),

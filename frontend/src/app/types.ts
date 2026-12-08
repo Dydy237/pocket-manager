@@ -117,6 +117,7 @@ export interface UserState {
   kyc: KycInfo
   referral: ReferralInfo
   recurring: RecurringRule[]
+  mfa: boolean
 }
 
 export interface RecurringRule {

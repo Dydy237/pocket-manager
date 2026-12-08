@@ -108,3 +108,8 @@ def send_support_alert(staff, ticket, body: str) -> None:
 def send_support_reply(user, ticket, body: str) -> None:
     return _send(user, f"Réponse à votre demande : {ticket.subject}"[:120], "support_reply", ticket_subject=ticket.subject, body=body,
                  link=f"{settings.FRONTEND_URL}/app.html#/aide")
+
+
+def send_mfa_changed(user, on: bool) -> None:
+    return _send(user, "Double authentification activée" if on else "Double authentification désactivée", "mfa_changed", on=on,
+                 settings_url=f"{settings.FRONTEND_URL}/app.html#/parametres", reset=f"{settings.FRONTEND_URL}/mot-de-passe-oublie.html")

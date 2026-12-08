@@ -71,7 +71,9 @@ function Router() {
 
   return (
     <Shell space={isAdmin ? 'admin' : 'user'} nav={nav} current={route.path}>
-      {page ? page.render(route) : <Empty title="Page introuvable" text="Cette adresse ne mène à aucun écran." action={<a className="btn btn--primary" href="#/">Revenir au tableau de bord</a>} />}
+      {isAdmin && !user.mfa ? (
+        <Empty title="Activez la double authentification" text="L’espace Admin donne accès aux pièces d’identité et aux comptes : il est réservé aux membres de l’équipe protégés par un code à chaque connexion." action={<a className="btn btn--primary" href="#/parametres">Activer dans Paramètres</a>} />
+      ) : page ? page.render(route) : <Empty title="Page introuvable" text="Cette adresse ne mène à aucun écran." action={<a className="btn btn--primary" href="#/">Revenir au tableau de bord</a>} />}
     </Shell>
   )
 }

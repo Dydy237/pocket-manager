@@ -234,12 +234,22 @@ class LoginView(APIView):
         msg = maintenance.blocked(user)
         if msg:
             return maintenance.blocked_response(msg)
-        refresh = issue(user, devices.open_device(user, request))
-        touch_last_seen(user, force=True)
-        record(SecurityEvent.Kind.LOGIN_OK, request, user)
-        response = Response({"access": str(refresh.access_token), "user": UserSerializer(user).data})
-        set_refresh_cookie(response, refresh)
-        return response
+        from . import mfa
+
+        if mfa.enabled(user):
+            # Mot de passe correct : il faut encore le code de l'application d'authentification.
+            return Response({"detail": "Entrez le code à 6 chiffres de votre application d’authentification.", "code": "otp_required", "ticket": mfa.issue_ticket(user)}, status=status.HTTP_403_FORBIDDEN)
+        return finish_login(user, request)
+
+
+def finish_login(user, request):
+    """Ouvre la session : appareil, jetons, cookie, journal. Appelée après le mot de passe (et le code si 2FA)."""
+    refresh = issue(user, devices.open_device(user, request))
+    touch_last_seen(user, force=True)
+    record(SecurityEvent.Kind.LOGIN_OK, request, user)
+    response = Response({"access": str(refresh.access_token), "user": UserSerializer(user).data})
+    set_refresh_cookie(response, refresh)
+    return response
 
 
 class RefreshView(APIView):

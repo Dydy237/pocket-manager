@@ -579,3 +579,9 @@ select.input { cursor: pointer; }
   .thread__msg { max-width: 100%; }
   .recurring__list li { align-items: start; }
 }
+
+/* ---------- Double authentification ---------- */
+.mfa__steps { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-2xs); }
+.mfa__qr { justify-self: start; border-radius: var(--radius-input); box-shadow: 0 0 0 1px var(--color-rule); background: #fff; }
+.mfa__secret code, .mfa__codes code { font-family: var(--font-outlier); letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.mfa__codes { margin: 0; padding: var(--space-sm) var(--space-md); list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); border-radius: var(--radius-input); background: var(--color-paper-2); }

@@ -71,7 +71,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
         credentials: 'same-origin',
         body: JSON.stringify(body),
       })
-      const data = (await r.json().catch(() => ({}))) as { detail?: string; code?: string; fields?: Record<string, string[]>; access?: string }
+      const data = (await r.json().catch(() => ({}))) as { detail?: string; code?: string; fields?: Record<string, string[]>; access?: string; ticket?: string }
       // Erreurs de champ renvoyées par le serveur : affichées sous le champ concerné.
       if (data.fields) {
         for (const [name, msgs] of Object.entries(data.fields)) {
@@ -104,7 +104,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
           done.querySelector<HTMLElement>('h2, [tabindex]')?.focus()
         }
       }
-      form.dispatchEvent(new CustomEvent('pm:result', { detail: { ok: r.ok, code: data.code } }))
+      form.dispatchEvent(new CustomEvent('pm:result', { detail: { ok: r.ok, code: data.code, ticket: data.ticket } }))
     } catch {
       if (status) status.textContent = 'Pas de connexion au serveur. Vérifiez votre réseau, puis réessayez.'
     } finally {
@@ -164,8 +164,23 @@ if (balance || walletOut) {
 // Connexion refusée car l'adresse n'est pas confirmée : proposer un nouveau lien.
 document.querySelectorAll<HTMLFormElement>('form[data-login]').forEach((form) => {
   form.addEventListener('pm:result', (e) => {
+    const { code, ticket } = (e as CustomEvent<{ code?: string; ticket?: string }>).detail
     const hint = form.querySelector<HTMLElement>('[data-unverified]')
-    if (hint) hint.hidden = (e as CustomEvent<{ code?: string }>).detail.code !== 'email_not_verified'
+    if (hint) hint.hidden = code !== 'email_not_verified'
+    // Double authentification : le mot de passe est bon, on demande le code puis on envoie à la 2e étape.
+    if (code === 'otp_required' && ticket) {
+      const box = form.querySelector<HTMLElement>('[data-otp]')
+      const otp = form.querySelector<HTMLInputElement>('#otp')
+      const t = form.querySelector<HTMLInputElement>('[data-ticket]')
+      if (!box || !otp || !t) return
+      t.value = ticket
+      box.hidden = false
+      form.dataset.endpoint = '/api/v1/auth/login/otp/'
+      form.querySelectorAll<HTMLInputElement>('#email, #motdepasse').forEach((i) => (i.readOnly = true))
+      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')
+      if (submit) submit.textContent = 'Valider le code'
+      otp.focus()
+    }
   })
 })
 

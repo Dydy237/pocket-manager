@@ -11,7 +11,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from accounts import kyc, referrals
-from accounts.models import PlatformConfig
+from accounts.models import PlatformConfig, UserMfa
 from accounts.serializers import UserSerializer
 
 from . import services as S
@@ -93,6 +93,7 @@ class StateView(APIView):
             ],
             "readNotifications": list(NotificationRead.objects.filter(user=u).values_list("notice_key", flat=True)),
             "recurring": [recurring.rule_dict(r) for r in RecurringRule.objects.filter(user=u, active=True).order_by("next_date")],
+            "mfa": UserMfa.objects.filter(user=u, confirmed=True).exists(),
             "kyc": kyc.summary(u),
             "referral": referrals.summary(u),
         })

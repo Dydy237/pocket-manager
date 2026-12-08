@@ -1,0 +1,9 @@
+{% autoescape off %}
+Bonjour {{ name }},
+
+{% if on %}La double authentification est maintenant active sur votre compte : à chaque connexion, un code de votre application d'authentification vous sera demandé. Gardez vos codes de secours en lieu sûr.{% else %}La double authentification vient d'être désactivée sur votre compte.{% endif %}
+
+Vos paramètres : {{ settings_url }}
+
+Ce n'était pas vous ? Changez tout de suite votre mot de passe : {{ reset }}
+{% endautoescape %}

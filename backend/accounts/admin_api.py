@@ -29,7 +29,17 @@ class IsPlatformAdmin(BasePermission):
 
     def has_permission(self, request, view):
         u = request.user
-        return bool(u and u.is_authenticated and u.is_active and u.is_staff and u.is_email_verified)
+        if not (u and u.is_authenticated and u.is_active and u.is_staff and u.is_email_verified):
+            return False
+        from django.conf import settings as dj
+
+        from . import mfa
+
+        if dj.ADMIN_REQUIRE_MFA and not mfa.enabled(u):
+            from rest_framework.exceptions import PermissionDenied
+
+            raise PermissionDenied("Activez d’abord la double authentification dans Paramètres : elle protège les pièces d’identité et les comptes.", code="mfa_required")
+        return True
 
 
 class AdminView(APIView):

@@ -87,6 +87,10 @@ class CronReminders(APIView):
 
         out = reminders.run(dry=dry)
         out["recurring"] = {"skipped": "dry"} if dry else recurring.run_due()  # opérations automatiques de tous les comptes
+        if not dry:
+            from accounts.management.commands.purger_donnees import purge
+
+            out["purge"] = sum(purge().values())  # durées de conservation de la page Confidentialité
         return Response(out)
 
     post = get

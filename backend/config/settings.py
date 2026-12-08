@@ -256,6 +256,11 @@ VAPID_SUBJECT = env("VAPID_SUBJECT", "mailto:support@pocketmanager.shop")
 # Secret des tâches planifiées (Vercel Cron l'envoie en « Authorization: Bearer … » ; n8n aussi). Vide : point fermé.
 CRON_SECRET = env("CRON_SECRET", "")
 
+# Espace Admin : double authentification obligatoire pour l'équipe. Désactivée seulement pendant les tests
+# automatiques (sauf ceux qui la vérifient, via override_settings).
+TESTING = len(__import__("sys").argv) > 1 and __import__("sys").argv[1] == "test"
+ADMIN_REQUIRE_MFA = env_bool("ADMIN_REQUIRE_MFA", not TESTING)
+
 # Envoi hors de la requête : la réponse de l'API ne dépend plus du serveur SMTP, et son temps
 # de réponse ne révèle plus si une adresse est inscrite (« mot de passe oublié », inscription).
 # Sur Vercel, un fil d'exécution lancé après la réponse peut être gelé : l'e-mail part donc pendant la requête,

@@ -1,0 +1,6 @@
+{% include "emails/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Bonjour {{ name }},</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">{% if on %}La double authentification est maintenant active sur votre compte : à chaque connexion, un code de votre application d’authentification vous sera demandé. Gardez vos codes de secours en lieu sûr.{% else %}La double authentification vient d’être désactivée sur votre compte.{% endif %}</p>
+<p style="margin:0 0 24px"><a href="{{ settings_url }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Voir mes paramètres</a></p>
+<p style="margin:0;font-size:14px;color:#4d6159">Ce n’était pas vous ? Changez tout de suite votre mot de passe : <a href="{{ reset }}" style="color:#4d6159">{{ reset }}</a></p>
+{% include "emails/_layout_end.html" %}
