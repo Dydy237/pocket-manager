@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useStore } from '../store'
 import { api, ApiError, id } from '../api'
 import type { AdminConfig, AdminKyc, AdminUser, AuditEntry } from '../types'
-import { dateShort, fmt, time } from '../money'
+import { dateShort, fmt, time, toLocalInput } from '../money'
 import { setQuery, type Route } from '../router'
 import { Dialog, Empty, Field, FormError, PageHead } from '../ui'
 import { useAdminAlerts } from '../Bell'
@@ -383,6 +383,13 @@ function ConfigForm({ initial }: { initial: AdminConfig }) {
         <label className="check"><input type="checkbox" checked={c.registrationOpen} onChange={(e) => setC({ ...c, registrationOpen: e.target.checked })} /> Inscriptions ouvertes (fermées automatiquement à l’entrée en maintenance : à rouvrir ici, quand vous êtes prêt)</label>
         <label className="check"><input type="checkbox" checked={c.maintenance} onChange={(e) => setC({ ...c, maintenance: e.target.checked })} /> Mode maintenance (connexion, inscription et opérations bloquées, sauf pour l’équipe)</label>
         <Field label="Message affiché pendant la maintenance" help="Par exemple : De nouvelles fonctions arrivent. Tout sera prêt d’ici 18 h.">{(fid, d) => <input className="input" id={fid} aria-describedby={d} maxLength={200} value={c.maintenanceMessage ?? ''} onChange={(e) => setC({ ...c, maintenanceMessage: e.target.value })} />}</Field>
+        {c.maintenance && (
+          <div className="form__row">
+            <Field label="Fin automatique de la maintenance" help="À cette heure, le site rouvre tout seul, même si personne n’est connecté. Laissez vide pour la lever à la main.">{(fid, d) => <input className="input" id={fid} aria-describedby={d} type="datetime-local" value={c.maintenanceUntil ? toLocalInput(c.maintenanceUntil) : ''} onChange={(e) => setC({ ...c, maintenanceUntil: e.target.value ? new Date(e.target.value).toISOString() : null })} />}</Field>
+            <label className="check"><input type="checkbox" checked={c.reopenRegistration} onChange={(e) => setC({ ...c, reopenRegistration: e.target.checked })} /> Rouvrir aussi les inscriptions à cette heure</label>
+          </div>
+        )}
+        {c.maintenance && c.maintenanceUntil && <p className="note muted">Réouverture prévue le {dateShort(c.maintenanceUntil)} à {time(c.maintenanceUntil)}{c.reopenRegistration ? ', inscriptions comprises' : ', inscriptions toujours fermées'}.</p>}
       </section>
       <FormError msg={err} />
       <div className="form__actions"><button className="btn btn--primary" type="submit">Enregistrer la configuration</button></div>

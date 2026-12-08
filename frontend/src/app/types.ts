@@ -184,4 +184,6 @@ export interface AdminConfig {
   maintenance: boolean
   maintenanceMessage: string
   referralBonus: number
+  maintenanceUntil: string | null
+  reopenRegistration: boolean
 }

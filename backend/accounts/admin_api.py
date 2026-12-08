@@ -54,7 +54,8 @@ def audit_row(e):
 
 
 def config_dict(c):
-    return {"thresholds": [c.threshold_1, c.threshold_2, c.threshold_3], "aiDailyQuota": c.ai_daily_quota, "publicAiDailyLimit": c.public_ai_daily_limit, "aiProvider": c.ai_provider, "registrationOpen": c.registration_open, "maintenance": c.maintenance, "maintenanceMessage": c.maintenance_message, "referralBonus": c.referral_bonus}
+    return {"thresholds": [c.threshold_1, c.threshold_2, c.threshold_3], "aiDailyQuota": c.ai_daily_quota, "publicAiDailyLimit": c.public_ai_daily_limit, "aiProvider": c.ai_provider, "registrationOpen": c.registration_open, "maintenance": c.maintenance, "maintenanceMessage": c.maintenance_message, "referralBonus": c.referral_bonus,
+            "maintenanceUntil": c.maintenance_until.isoformat() if c.maintenance_until else None, "reopenRegistration": c.reopen_registration}
 
 
 class Overview(AdminView):
@@ -203,6 +204,19 @@ class Config(AdminView):
         if any(ch in msg for ch in "<>"):
             raise S.RuleError("Message de maintenance invalide.")
         c.maintenance_message = msg
+        c.reopen_registration = bool(d.get("reopenRegistration", c.reopen_registration))
+        until = d.get("maintenanceUntil")
+        if not c.maintenance or not until:
+            c.maintenance_until = None
+        else:
+            from django.utils.dateparse import parse_datetime
+
+            when = parse_datetime(str(until)) if isinstance(until, str) else None
+            if when is None or timezone.is_naive(when):
+                raise S.RuleError("Heure de fin invalide.")
+            if not timezone.now() < when <= timezone.now() + timedelta(days=30):
+                raise S.RuleError("La fin de la maintenance doit être dans le futur, et dans les 30 prochains jours.")
+            c.maintenance_until = when
         try:
             bonus = int(d.get("referralBonus", c.referral_bonus))
         except (TypeError, ValueError):

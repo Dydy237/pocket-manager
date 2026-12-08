@@ -1,7 +1,7 @@
 // Bandeau de maintenance des pages publiques : lit l'état de la plateforme (GET /api/v1/status/).
 // Silencieux en cas d'erreur réseau : le site reste lisible.
 
-type Status = { maintenance: boolean; message: string; registrationOpen: boolean }
+type Status = { maintenance: boolean; message: string; registrationOpen: boolean; until: string | null }
 
 export async function showStatusBanner() {
   try {
@@ -25,6 +25,10 @@ export async function showStatusBanner() {
     const strong = document.createElement('strong')
     strong.textContent = 'Maintenance en cours. '
     bar.append(strong, document.createTextNode(s.message))
+    if (s.until) {
+      const at = new Date(s.until).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ')
+      bar.append(document.createTextNode(` Retour prévu à ${at}.`))
+    }
     document.body.prepend(bar)
   } catch {
     /* hors ligne : rien à afficher */

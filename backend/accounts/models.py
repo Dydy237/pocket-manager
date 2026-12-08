@@ -210,6 +210,9 @@ class PlatformConfig(models.Model):
     registration_open = models.BooleanField(default=True)
     maintenance = models.BooleanField(default=False)
     maintenance_message = models.CharField(max_length=200, blank=True)  # vide : message par défaut
+    # Fin programmée : à cette heure, la maintenance s'arrête seule (et les inscriptions rouvrent si demandé).
+    maintenance_until = models.DateTimeField(null=True, blank=True)
+    reopen_registration = models.BooleanField(default=True)
     referral_bonus = models.PositiveIntegerField(default=350)  # FCFA par filleul confirmé
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -225,6 +228,20 @@ class PlatformConfig(models.Model):
     @classmethod
     def get(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
+        if obj.maintenance and obj.maintenance_until and obj.maintenance_until <= timezone.now():
+            obj = cls._end_scheduled_maintenance(obj)
+        return obj
+
+    @classmethod
+    def _end_scheduled_maintenance(cls, obj):
+        """Fin programmée atteinte : vérifiée à chaque lecture de la configuration, donc à l'heure près,
+        sans dépendre d'une tâche planifiée. La mise à jour conditionnelle évite un double passage."""
+        changes = {"maintenance": False, "maintenance_until": None, "updated_at": timezone.now()}
+        if obj.reopen_registration:
+            changes["registration_open"] = True
+        if cls.objects.filter(pk=obj.pk, maintenance=True, maintenance_until__lte=timezone.now()).update(**changes):
+            SecurityEvent.objects.create(kind=SecurityEvent.Kind.ADMIN_ACTION, detail="Fin programmée de la maintenance : site rouvert" + (", inscriptions ouvertes" if obj.reopen_registration else ""))
+        obj.refresh_from_db()
         return obj
 
 
