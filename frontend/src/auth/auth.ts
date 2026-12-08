@@ -3,6 +3,7 @@
 // data-endpoint est vide le dit, et n'affiche jamais de faux succès.
 
 import '../status-banner'
+import '../track'
 
 const fcfa = new Intl.NumberFormat('fr-FR')
 const nbsp = (s: string) => s.replace(/[  ]/g, ' ')

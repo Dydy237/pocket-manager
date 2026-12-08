@@ -164,7 +164,7 @@ export interface ReferralInfo {
   confirmed: number
   pending: number
   total: number
-  recent: { name: string; status: 'pending' | 'earned'; bonus: number; date: string }[]
+  recent: { name: string; status: 'pending' | 'earned' | 'flagged' | 'cancelled'; bonus: number; date: string }[]
 }
 
 // ---------- Administration (données de plateforme, jamais les finances des utilisateurs) ----------

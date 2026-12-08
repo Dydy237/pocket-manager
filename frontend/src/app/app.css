@@ -585,3 +585,12 @@ select.input { cursor: pointer; }
 .mfa__qr { justify-self: start; border-radius: var(--radius-input); box-shadow: 0 0 0 1px var(--color-rule); background: #fff; }
 .mfa__secret code, .mfa__codes code { font-family: var(--font-outlier); letter-spacing: 0.06em; overflow-wrap: anywhere; }
 .mfa__codes { margin: 0; padding: var(--space-sm) var(--space-md); list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); border-radius: var(--radius-input); background: var(--color-paper-2); }
+
+/* ---------- Croissance : entonnoir ---------- */
+.funnel { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-sm); }
+.funnel li { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr auto 3.5rem; gap: var(--space-sm); align-items: center; }
+.funnel__label { font-size: var(--text-sm); }
+.funnel__bar { height: 10px; border-radius: var(--radius-pill); background: var(--color-paper-3); overflow: hidden; }
+.funnel__bar span { display: block; height: 100%; background: var(--color-accent); transform-origin: left; }
+.funnel__rate { font-size: var(--text-xs); text-align: right; }
+@media (max-width: 40rem) { .funnel li { grid-template-columns: 1fr auto; } .funnel__bar { grid-column: 1 / -1; grid-row: 2; } .funnel__rate { display: none; } }

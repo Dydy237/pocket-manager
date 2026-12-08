@@ -136,7 +136,7 @@ class RegisterView(APIView):
             with transaction.atomic():
                 user = User.objects.create_user(email=data["email"], password=data["password"], name=data["name"])
                 raw = EmailVerificationToken.issue(user)
-                referrals.attach(user, data.get("ref", ""))
+                referrals.attach(user, data.get("ref", ""), client_ip(request))
             emails.send_verification(user, raw)
             record(SecurityEvent.Kind.REGISTER, request, user)
         else:

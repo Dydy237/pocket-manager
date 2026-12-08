@@ -1,6 +1,7 @@
 // Interactions du site public. La page reste lisible sans ce script.
 import '../pwa'
 import '../status-banner'
+import '../track'
 
 const fcfa = new Intl.NumberFormat('fr-FR')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches

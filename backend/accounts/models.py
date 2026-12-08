@@ -301,10 +301,13 @@ class Referral(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "En attente"
         EARNED = "earned", "Gagné"
+        FLAGGED = "flagged", "En vérification"
+        CANCELLED = "cancelled", "Annulé"
 
     referrer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="referrals")
     referee = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="referred_by")
-    status = models.CharField(max_length=7, choices=Status.choices, default=Status.PENDING)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    reason = models.CharField(max_length=120, blank=True)  # pourquoi l'équipe doit vérifier (même réseau, plafond…)
     bonus = models.PositiveIntegerField(default=0)  # FCFA
     created_at = models.DateTimeField(auto_now_add=True)
     earned_at = models.DateTimeField(null=True, blank=True)

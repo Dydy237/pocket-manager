@@ -47,7 +47,7 @@ export function Referral() {
       <dl className="stats stats--3">
         <div><dt>Bonus gagné</dt><dd className="num">{fmt(r.total)} FCFA</dd></div>
         <div><dt>Amis inscrits et confirmés</dt><dd className="num">{r.confirmed}</dd></div>
-        <div><dt>En attente de confirmation</dt><dd className="num">{r.pending}</dd></div>
+        <div><dt>En attente</dt><dd className="num">{r.pending}</dd></div>
       </dl>
 
       <section className="panel ref">
@@ -79,7 +79,7 @@ export function Referral() {
               <li key={i}>
                 <span>{f.name}</span>
                 <span className="muted">{dateShort(f.date)}</span>
-                {f.status === 'earned' ? <span className="tag tag--green">+{fmt(f.bonus)} FCFA</span> : <span className="tag tag--grey">E-mail à confirmer</span>}
+                {f.status === 'earned' ? <span className="tag tag--green">+{fmt(f.bonus)} FCFA</span> : <span className="tag tag--grey">{{ pending: 'E-mail à confirmer', flagged: 'En vérification', cancelled: 'Non retenu' }[f.status]}</span>}
               </li>
             ))}
           </ul>

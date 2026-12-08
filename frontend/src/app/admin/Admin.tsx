@@ -549,7 +549,17 @@ function KycReview({ k, onClose, onDone }: { k: AdminKyc | null; onClose: () => 
 // ---------------------------------------------------------------- Parrainage
 
 export function AdminReferrals() {
-  const { data, error, reload } = useApi<{ invited: number; confirmed: number; totalBonus: number; bonus: number; top: { email: string; count: number; total: number }[] }>('/admin/referrals/')
+  const { say } = useStore()
+  const { data, error, reload } = useApi<{ invited: number; confirmed: number; totalBonus: number; bonus: number; top: { email: string; count: number; total: number }[]; flagged: { id: number; referrer: string; referee: string; reason: string; bonus: number; date: string }[] }>('/admin/referrals/')
+  const decide = async (rid: number, approve: boolean) => {
+    try {
+      await api.post(`/admin/referrals/${rid}/`, { approve })
+      say(approve ? 'Bonus validé.' : 'Bonus annulé.')
+      void reload()
+    } catch (e) {
+      say(e instanceof ApiError ? e.message : 'L’action n’a pas abouti.')
+    }
+  }
   return (
     <>
       <PageHead title="Parrainage" lead="Bonus dus aux parrains. Ils seront versés quand les paiements Mobile Money seront ouverts." />
@@ -561,6 +571,21 @@ export function AdminReferrals() {
             <div><dt>Filleuls confirmés</dt><dd className="num">{data.confirmed}</dd></div>
             <div><dt>Total des bonus dus</dt><dd className="num">{fmt(data.totalBonus)} FCFA</dd></div>
           </dl>
+          {data.flagged.length > 0 && (
+            <section className="panel">
+              <h2 className="panel__title">À vérifier ({data.flagged.length})</h2>
+              <p className="muted">Bonus retenus par sécurité. Un même réseau peut être une vraie famille ou un faux compte : regardez les deux adresses avant de décider.</p>
+              <table className="table table--stack">
+                <thead><tr><th scope="col">Parrain</th><th scope="col">Filleul</th><th scope="col">Raison</th><th scope="col"><span className="visually-hidden">Décision</span></th></tr></thead>
+                <tbody>{data.flagged.map((f) => (
+                  <tr key={f.id}>
+                    <th scope="row">{f.referrer}</th><td>{f.referee}</td><td>{f.reason}</td>
+                    <td className="actions"><button type="button" className="btn btn--ghost btn--sm" onClick={() => void decide(f.id, false)}>Annuler</button><button type="button" className="btn btn--quiet btn--sm" onClick={() => void decide(f.id, true)}>Valider {fmt(f.bonus)} FCFA</button></td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </section>
+          )}
           <section className="panel">
             <h2 className="panel__title">Meilleurs parrains</h2>
             {data.top.length === 0 ? <Empty title="Aucun parrainage confirmé" text="Les parrains apparaîtront ici." /> : (
@@ -687,5 +712,85 @@ function AdminTicket({ t, onDone }: { t: SupportTicket; onDone: () => void }) {
         )}
       </details>
     </li>
+  )
+}
+
+// ---------------------------------------------------------------- Croissance (mesure interne, sans cookie)
+
+interface GrowthData {
+  days: number
+  daily: { day: string; visitors: number; signups: number }[]
+  kpi: { visitors: number; signups: number; conversion: number; activation: number; active7: number; users: number; referralSignups: number; kycSubmitted: number }
+  funnel: { step: string; n: number }[]
+  retention: { days: number; cohort: number; rate: number }[]
+  sources: { source: string; visitors: number }[]
+  pages: { path: string; visitors: number; views: number }[]
+}
+
+export function AdminGrowthPage({ route }: { route: Route }) {
+  const j = route.query.get('jours') === '7' ? '7' : '30'
+  const { data, error, reload } = useApi<GrowthData>(`/admin/growth/?jours=${j}`)
+  return (
+    <>
+      <PageHead title="Croissance" lead="Audience du site, inscriptions, activation et rétention. Mesure interne, sans cookie ni donnée personnelle." actions={
+        <select className="input" aria-label="Période" value={j} onChange={(e) => setQuery('/admin/croissance', { jours: e.target.value })}><option value="30">30 derniers jours</option><option value="7">7 derniers jours</option></select>
+      } />
+      {!data ? <Loading error={error} retry={reload} /> : (
+        <>
+          <dl className="stats stats--4">
+            <div><dt>Visiteurs</dt><dd className="num">{fmt(data.kpi.visitors)}</dd></div>
+            <div><dt>Inscriptions</dt><dd className="num">{fmt(data.kpi.signups)}</dd><dd className="muted">{data.kpi.conversion} % des visiteurs</dd></div>
+            <div><dt>Activation</dt><dd className="num">{data.kpi.activation} %</dd><dd className="muted">ont noté une opération</dd></div>
+            <div><dt>Actifs sur 7 jours</dt><dd className="num">{fmt(data.kpi.active7)}</dd><dd className="muted">sur {fmt(data.kpi.users)} comptes</dd></div>
+          </dl>
+          <div className="grid2">
+            <section className="panel"><DayBars label="Visiteurs par jour" rows={data.daily.map((d) => ({ day: d.day, value: d.visitors }))} /></section>
+            <section className="panel"><DayBars label="Inscriptions par jour" rows={data.daily.map((d) => ({ day: d.day, value: d.signups }))} /></section>
+          </div>
+          <div className="grid2">
+            <section className="panel">
+              <h2 className="panel__title">Entonnoir</h2>
+              <ol className="funnel">
+                {data.funnel.map((f, i) => {
+                  const top = data.funnel[0].n || 1
+                  const prev = i ? data.funnel[i - 1].n : 0
+                  return (
+                    <li key={f.step}>
+                      <span className="funnel__label">{f.step}</span>
+                      <span className="funnel__bar"><span style={{ transform: `scaleX(${f.n / top})` }} /></span>
+                      <span className="num">{fmt(f.n)}</span>
+                      <span className="muted funnel__rate">{i ? `${prev ? Math.round((100 * f.n) / prev) : 0} %` : ''}</span>
+                    </li>
+                  )
+                })}
+              </ol>
+            </section>
+            <section className="panel">
+              <h2 className="panel__title">Rétention</h2>
+              <table className="table">
+                <thead><tr><th scope="col">Revenus après</th><th scope="col">Taux</th><th scope="col">Inscrits observés</th></tr></thead>
+                <tbody>{data.retention.map((r) => <tr key={r.days}><th scope="row">{r.days === 1 ? '1 jour' : `${r.days} jours`}</th><td className="num">{r.cohort ? `${r.rate} %` : '–'}</td><td className="num">{r.cohort}</td></tr>)}</tbody>
+              </table>
+              <p className="note muted">Parrainages : {data.kpi.referralSignups} inscrits. Dossiers KYC envoyés : {data.kpi.kycSubmitted} (intérêt pour la tontine).</p>
+            </section>
+          </div>
+          <div className="grid2">
+            <section className="panel">
+              <h2 className="panel__title">D’où viennent les visiteurs</h2>
+              {data.sources.length === 0 ? <p className="muted">Pas encore de visite mesurée.</p> : (
+                <table className="table"><tbody>{data.sources.map((s) => <tr key={s.source}><th scope="row">{s.source}</th><td className="num">{fmt(s.visitors)}</td></tr>)}</tbody></table>
+              )}
+            </section>
+            <section className="panel">
+              <h2 className="panel__title">Pages les plus vues</h2>
+              {data.pages.length === 0 ? <p className="muted">Pas encore de visite mesurée.</p> : (
+                <table className="table"><thead><tr><th scope="col">Page</th><th scope="col">Visiteurs</th><th scope="col">Vues</th></tr></thead><tbody>{data.pages.map((p) => <tr key={p.path}><th scope="row">{p.path === '/' ? 'Accueil' : p.path.replace('.html', '').replace('/', '')}</th><td className="num">{fmt(p.visitors)}</td><td className="num">{fmt(p.views)}</td></tr>)}</tbody></table>
+              )}
+            </section>
+          </div>
+          <p className="note muted">Les visiteurs qui activent « Ne pas me suivre » ne sont pas comptés, et les robots non plus. Pour savoir d’où viennent vos visiteurs, ajoutez ?utm_source=facebook (ou whatsapp, tiktok…) à vos liens.</p>
+        </>
+      )}
+    </>
   )
 }

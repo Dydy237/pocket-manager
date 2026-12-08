@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "assistant",
     "notifications",
     "support",
+    "growth",
 ]
 
 MIDDLEWARE = [
@@ -191,6 +192,7 @@ REST_FRAMEWORK = {
         "kyc": env("THROTTLE_KYC", "20/hour"),
         "push": env("THROTTLE_PUSH", "30/hour"),
         "support": env("THROTTLE_SUPPORT", "20/hour"),
+        "track": env("THROTTLE_TRACK", "120/hour"),
         "ai": env("THROTTLE_AI", "6/min"),
         "ai_public": env("THROTTLE_AI_PUBLIC", "5/hour"),
     },

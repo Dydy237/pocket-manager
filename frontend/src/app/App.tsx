@@ -15,7 +15,7 @@ import { Settings } from './user/Settings'
 import { Tontine } from './user/Tontine'
 import { Referral } from './user/Referral'
 import { Help } from './user/Help'
-import { AdminActivity, AdminAI, AdminAudit, AdminCategories, AdminConfigPage, AdminKycPage, AdminNotificationsPage, AdminOverview, AdminSupportPage, AdminReferrals, AdminSystem, AdminUsers } from './admin/Admin'
+import { AdminActivity, AdminAI, AdminAudit, AdminCategories, AdminConfigPage, AdminKycPage, AdminGrowthPage, AdminNotificationsPage, AdminOverview, AdminSupportPage, AdminReferrals, AdminSystem, AdminUsers } from './admin/Admin'
 import { Empty } from './ui'
 
 type Page = { label: string; render: (r: Route) => React.ReactNode }
@@ -38,6 +38,7 @@ const USER: Record<string, Page> = {
 
 const ADMIN: Record<string, Page> = {
   '/admin': { label: 'Vue d’ensemble', render: () => <AdminOverview /> },
+  '/admin/croissance': { label: 'Croissance', render: (r) => <AdminGrowthPage route={r} /> },
   '/admin/utilisateurs': { label: 'Utilisateurs', render: (r) => <AdminUsers route={r} /> },
   '/admin/support': { label: 'Support', render: (r) => <AdminSupportPage route={r} /> },
   '/admin/notifications': { label: 'Notifications', render: () => <AdminNotificationsPage /> },

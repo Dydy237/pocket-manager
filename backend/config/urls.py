@@ -31,6 +31,7 @@ urlpatterns = [
     path("api/v1/admin/", include(admin_urlpatterns)),
     path("api/v1/", include("notifications.urls")),
     path("api/v1/", include("support.urls")),
+    path("api/v1/", include("growth.urls")),
     path("api/v1/", include("finance.urls")),
     re_path(r"^api/", api_not_found),
 ]

@@ -406,16 +406,35 @@ class Referrals(AdminView):
 
         from .models import Referral
 
-        agg = Referral.objects.aggregate(n=Count("id"), earned=Count("id", filter=Q(status=Referral.Status.EARNED)), total=Sum("bonus"))
+        agg = Referral.objects.aggregate(n=Count("id"), earned=Count("id", filter=Q(status=Referral.Status.EARNED)), total=Sum("bonus", filter=Q(status=Referral.Status.EARNED)))
+        flagged = Referral.objects.filter(status=Referral.Status.FLAGGED).select_related("referrer", "referee").order_by("created_at")[:100]
         top = (
             Referral.objects.filter(status=Referral.Status.EARNED).values("referrer__email")
             .annotate(n=Count("id"), total=Sum("bonus")).order_by("-n")[:20]
         )
         return Response({
+            "flagged": [{"id": r.id, "referrer": r.referrer.email, "referee": r.referee.email, "reason": r.reason, "bonus": r.bonus, "date": r.created_at.isoformat()} for r in flagged],
             "invited": agg["n"] or 0, "confirmed": agg["earned"] or 0, "totalBonus": agg["total"] or 0,
             "bonus": PlatformConfig.get().referral_bonus,
             "top": [{"email": t["referrer__email"], "count": t["n"], "total": t["total"] or 0} for t in top],
         })
+
+
+class ReferralDecision(AdminView):
+    def post(self, request, pk):
+        from .models import Referral
+
+        ref = Referral.objects.select_related("referrer", "referee").filter(pk=pk, status=Referral.Status.FLAGGED).first() if str(pk).isdigit() else None
+        if ref is None:
+            raise S.NotFound()
+        approve = bool(request.data.get("approve"))
+        ref.status = Referral.Status.EARNED if approve else Referral.Status.CANCELLED
+        ref.earned_at = timezone.now() if approve else None
+        if not approve:
+            ref.bonus = 0
+        ref.save(update_fields=["status", "earned_at", "bonus"])
+        record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"Parrainage {'validé' if approve else 'annulé'} : {ref.referrer.email} -> {ref.referee.email}"[:200])
+        return Response({"status": ref.status})
 
 
 # ---------------------------------------------------------------- Notifications de l'équipe (cloche)
@@ -442,6 +461,12 @@ class AdminNotifications(AdminView):
                           "text": "Les personnes attendent leur accès à la tontine.", "link": "#/admin/kyc", "date": oldest.isoformat(), "urgent": True})
         from support.models import Ticket
 
+        from .models import Referral
+
+        fl = Referral.objects.filter(status=Referral.Status.FLAGGED).count()
+        if fl:
+            items.append({"id": f"ref-flag-{fl}", "kind": "referral", "title": f"{fl} parrainage{'s' if fl > 1 else ''} à vérifier",
+                          "text": "Bonus en attente de votre décision (même réseau, plafond du jour).", "link": "#/admin/parrainage", "date": timezone.now().isoformat(), "urgent": True})
         waiting = Ticket.objects.filter(status=Ticket.Status.OPEN)
         w = waiting.count()
         if w:
