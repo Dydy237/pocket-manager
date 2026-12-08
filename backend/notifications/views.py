@@ -2,6 +2,9 @@
 
 import hmac
 
+from django.db import transaction
+from django.utils.decorators import method_decorator
+
 from django.conf import settings
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -66,8 +69,11 @@ class PushTest(APIView):
         return Response({"detail": f"Notification envoyée sur {n} appareil{'s' if n > 1 else ''}."})
 
 
+@method_decorator(transaction.non_atomic_requests, name="dispatch")
 class CronReminders(APIView):
-    """Appelé une fois par jour par Vercel Cron (GET) ou par n8n (GET ou POST), avec « Authorization: Bearer CRON_SECRET ».
+    """Hors transaction unique : chaque relance et chaque échéance est enregistrée au fil de l'eau,
+    et un incident en cours de route n'efface pas ce qui a déjà été envoyé.
+    Appelé une fois par jour par Vercel Cron (GET) ou par n8n (GET ou POST), avec « Authorization: Bearer CRON_SECRET ».
     ?dry=1 : calcule sans rien envoyer."""
 
     permission_classes = [AllowAny]

@@ -1,21 +1,57 @@
-import { useEffect } from 'react'
+import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { StoreProvider, useStore } from './store'
 import { useRoute, type Route } from './router'
 import { Shell, useUnread, type NavItem } from './Shell'
 import { Dashboard } from './user/Dashboard'
 import { Transactions } from './user/Transactions'
 import { Wallets } from './user/Wallets'
-import { Budgets } from './user/Budgets'
-import { Savings } from './user/Savings'
-import { Debts } from './user/Debts'
-import { Reports } from './user/Reports'
-import { Assistant } from './user/Assistant'
 import { Notifications } from './user/Notifications'
-import { Settings } from './user/Settings'
-import { Tontine } from './user/Tontine'
-import { Referral } from './user/Referral'
-import { Help } from './user/Help'
-import { AdminActivity, AdminAI, AdminAudit, AdminCategories, AdminConfigPage, AdminKycPage, AdminGrowthPage, AdminNotificationsPage, AdminOverview, AdminSupportPage, AdminReferrals, AdminSystem, AdminUsers } from './admin/Admin'
+import type * as AdminModule from './admin/Admin'
+
+/** Une page chargée à la demande peut échouer hors connexion : on le dit, au lieu d'un écran blanc. */
+class PageGuard extends Component<{ children: ReactNode; path: string }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidUpdate(prev: { path: string }) {
+    if (prev.path !== this.props.path && this.state.failed) this.setState({ failed: false })
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return <Empty title="Cette page n’a pas pu s’ouvrir" text="Vérifiez votre connexion : cette partie de l’application se télécharge à la première visite." action={<button type="button" className="btn btn--primary" onClick={() => location.reload()}>Réessayer</button>} />
+  }
+}
+
+// Pages moins fréquentes, chargées à la première visite (le tableau de bord et les opérations restent immédiats).
+const page = <T,>(load: () => Promise<T>, pick: (m: T) => unknown) =>
+  lazy(async () => ({ default: pick(await load()) as React.ComponentType<{ route?: Route }> }))
+const Budgets = page(() => import('./user/Budgets'), (m) => m.Budgets)
+const Savings = page(() => import('./user/Savings'), (m) => m.Savings)
+const Debts = page(() => import('./user/Debts'), (m) => m.Debts)
+const Reports = page(() => import('./user/Reports'), (m) => m.Reports)
+const Assistant = page(() => import('./user/Assistant'), (m) => m.Assistant)
+const Settings = page(() => import('./user/Settings'), (m) => m.Settings)
+const Tontine = page(() => import('./user/Tontine'), (m) => m.Tontine)
+const Referral = page(() => import('./user/Referral'), (m) => m.Referral)
+const Help = page(() => import('./user/Help'), (m) => m.Help)
+
+// Espace administrateur chargé à la demande : les utilisateurs ne téléchargent jamais son code.
+const admin = <K extends keyof typeof AdminModule>(name: K) =>
+  lazy(async () => ({ default: (await import('./admin/Admin'))[name] as unknown as React.ComponentType<{ route?: Route }> }))
+const AdminActivity = admin('AdminActivity')
+const AdminAI = admin('AdminAI')
+const AdminAudit = admin('AdminAudit')
+const AdminCategories = admin('AdminCategories')
+const AdminConfigPage = admin('AdminConfigPage')
+const AdminKycPage = admin('AdminKycPage')
+const AdminGrowthPage = admin('AdminGrowthPage')
+const AdminNotificationsPage = admin('AdminNotificationsPage')
+const AdminOverview = admin('AdminOverview')
+const AdminSupportPage = admin('AdminSupportPage')
+const AdminReferrals = admin('AdminReferrals')
+const AdminSystem = admin('AdminSystem')
+const AdminUsers = admin('AdminUsers')
 import { Empty } from './ui'
 
 type Page = { label: string; render: (r: Route) => React.ReactNode }
@@ -74,7 +110,7 @@ function Router() {
     <Shell space={isAdmin ? 'admin' : 'user'} nav={nav} current={route.path}>
       {isAdmin && !user.mfa ? (
         <Empty title="Activez la double authentification" text="L’espace Admin donne accès aux pièces d’identité et aux comptes : il est réservé aux membres de l’équipe protégés par un code à chaque connexion." action={<a className="btn btn--primary" href="#/parametres">Activer dans Paramètres</a>} />
-      ) : page ? page.render(route) : <Empty title="Page introuvable" text="Cette adresse ne mène à aucun écran." action={<a className="btn btn--primary" href="#/">Revenir au tableau de bord</a>} />}
+      ) : page ? <PageGuard path={route.path}><Suspense fallback={<p className="muted" role="status">Chargement…</p>}>{page.render(route)}</Suspense></PageGuard> : <Empty title="Page introuvable" text="Cette adresse ne mène à aucun écran." action={<a className="btn btn--primary" href="#/">Revenir au tableau de bord</a>} />}
     </Shell>
   )
 }
