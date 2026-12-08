@@ -523,3 +523,23 @@ select.input { cursor: pointer; }
 .push__text .muted { margin: 0; max-width: 60ch; }
 .push__actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .push--invite { margin-bottom: var(--space-lg); box-shadow: 0 0 0 1px var(--color-accent); background: color-mix(in oklab, var(--color-accent-soft) 30%, var(--color-paper)); }
+@media (max-width: 60rem) {
+  /* La cloche n'est pas au bord de l'écran : le menu s'ancre à l'écran, pas à l'icône, pour ne jamais déborder. */
+  .bell__menu { position: fixed; top: calc(56px + var(--space-xs)); left: var(--space-md); right: var(--space-md); width: auto; max-height: calc(100dvh - 56px - var(--space-xl)); }
+  .bell__head { flex-wrap: wrap; }
+  .bell__list a { padding: var(--space-sm); }
+  .bell__item-title, .bell__item-text { overflow-wrap: anywhere; }
+}
+
+/* ---------- Photo de profil : toucher pour changer, cadrer avant l'envoi ---------- */
+.photo-row__pic { position: relative; display: inline-flex; border-radius: 50%; cursor: pointer; }
+.photo-row__pic:hover .avatar { filter: brightness(0.92); }
+.photo-row__edit { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-accent); color: var(--color-accent-ink); box-shadow: 0 0 0 3px var(--color-paper); }
+.crop { display: grid; gap: var(--space-md); }
+.crop__stage { position: relative; width: min(100%, 320px); aspect-ratio: 1; justify-self: center; overflow: hidden; border-radius: var(--radius-card); background: var(--color-ink); touch-action: none; cursor: grab; user-select: none; }
+.crop__stage:active { cursor: grabbing; }
+.crop__stage:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.crop__stage img { position: absolute; left: 50%; top: 50%; max-width: none; transform-origin: center; pointer-events: none; }
+.crop__mask { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px oklch(21% 0.025 170 / 0.55); outline: 2px solid var(--color-paper); outline-offset: -2px; pointer-events: none; }
+.crop__zoom { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); font-weight: 500; }
+.crop__zoom input { width: 100%; accent-color: var(--color-accent); }

@@ -38,9 +38,9 @@ export const cmd = {
   markRead: (keys: string[]) => api.post('/notifications/read/', { keys }),
 
   updateProfile: (p: Partial<{ name: string; currency: string; theme: string; remind_entry: boolean }>) => api.patch('/auth/me/', p),
-  uploadAvatar: (file: File) => {
+  uploadAvatar: (file: Blob) => {
     const f = new FormData()
-    f.append('photo', file)
+    f.append('photo', file, 'photo.jpg')
     return api.upload('/auth/me/avatar/', f)
   },
   deleteAvatar: () => api.del('/auth/me/avatar/'),

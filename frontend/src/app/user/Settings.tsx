@@ -8,8 +8,9 @@ import { Avatar } from '../Shell'
 import { dateLong, dateShort, time } from '../money'
 import { canInstall, install, onInstallChange } from '../../pwa'
 import { PushPanel } from './PushPanel'
+import { PhotoCropper } from './PhotoCropper'
 
-const MAX_PHOTO = 3 * 1024 * 1024
+const MAX_PHOTO = 20 * 1024 * 1024 // photo d'origine ; après cadrage elle ne pèse que quelques centaines de Ko
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 export function Settings() {
@@ -155,29 +156,43 @@ function PhotoForm() {
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const pick = async (file: File | undefined) => {
+  const [cropping, setCropping] = useState<File | null>(null)
+
+  const pick = (file: File | undefined) => {
+    if (input.current) input.current.value = ''
     if (!file) return
     // Contrôles rapides dans le navigateur ; le serveur revérifie et ré-encode de toute façon.
     if (!PHOTO_TYPES.includes(file.type)) return setErr('Choisissez une photo JPEG, PNG ou WebP.')
-    if (file.size > MAX_PHOTO) return setErr('Photo trop lourde : 3 Mo au maximum.')
+    if (file.size > MAX_PHOTO) return setErr('Photo trop lourde : 20 Mo au maximum.')
+    setErr(null)
+    setCropping(file)
+  }
+  const upload = async (blob: Blob) => {
+    setCropping(null)
     setBusy(true)
-    setErr(await act(() => cmd.uploadAvatar(file), 'Photo de profil mise à jour.'))
+    setErr(await act(() => cmd.uploadAvatar(blob), 'Photo de profil mise à jour.'))
     setBusy(false)
-    if (input.current) input.current.value = ''
   }
 
   return (
     <div className="photo-row">
-      <Avatar size={96} />
+      <label htmlFor="photo" className="photo-row__pic" title="Changer la photo">
+        <Avatar size={96} />
+        <span className="photo-row__edit" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></svg>
+        </span>
+        <span className="visually-hidden">Changer la photo de profil</span>
+      </label>
       <div className="photo-row__actions">
-        <input ref={input} id="photo" className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void pick(e.target.files?.[0])} />
+        <input ref={input} id="photo" className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => pick(e.target.files?.[0])} />
         <label htmlFor="photo" className={`btn btn--quiet${busy ? ' is-busy' : ''}`} aria-disabled={busy}>
           {busy ? 'Envoi…' : user.profile.avatar ? 'Changer la photo' : 'Ajouter une photo'}
         </label>
         {user.profile.avatar && <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={async () => setErr(await act(() => cmd.deleteAvatar(), 'Photo retirée.'))}>Retirer</button>}
-        <p className="help">JPEG, PNG ou WebP, 3 Mo au maximum. Recadrée en carré.</p>
+        <p className="help">Touchez la photo pour en choisir une autre, puis cadrez-la du doigt.</p>
         <FormError msg={err} />
       </div>
+      <PhotoCropper file={cropping} onCancel={() => setCropping(null)} onDone={(b) => void upload(b)} />
     </div>
   )
 }
