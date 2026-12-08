@@ -1,0 +1,7 @@
+{% autoescape off %}
+Bonjour {{ name }},
+
+{{ body }}
+
+L’équipe PocketManager. Vous pouvez répondre directement à cet e-mail.
+{% endautoescape %}

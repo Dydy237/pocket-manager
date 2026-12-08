@@ -84,3 +84,13 @@ def send_failed_logins(user, count: int) -> None:
 
 def send_password_changed(user) -> None:
     return _send(user, "Votre mot de passe a été changé", "password_changed", login=f"{settings.FRONTEND_URL}/connexion.html", reset=f"{settings.FRONTEND_URL}/mot-de-passe-oublie.html")
+
+
+def send_kyc_decision(user, approved: bool, reason: str) -> None:
+    if approved:
+        return _send(user, "Votre identité est vérifiée", "kyc_approved", app=f"{settings.FRONTEND_URL}/app.html#/tontine")
+    return _send(user, "Votre dossier d’identité est à compléter", "kyc_rejected", reason=reason, app=f"{settings.FRONTEND_URL}/app.html#/tontine")
+
+
+def send_admin_message(user, subject: str, body: str) -> None:
+    return _send(user, subject[:120], "admin_message", body=body)

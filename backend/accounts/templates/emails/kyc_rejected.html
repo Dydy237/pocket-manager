@@ -1,0 +1,7 @@
+{% include "emails/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Bonjour {{ name }},</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5">Nous n’avons pas pu valider votre dossier d’identité, pour la raison suivante :</p>
+<p style="margin:0 0 24px;padding:12px 16px;background:#f3f7f5;border-radius:10px;font-size:16px;line-height:1.5">{{ reason }}</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">Vous pouvez envoyer un nouveau dossier depuis la section Tontine.</p>
+<p style="margin:0 0 24px"><a href="{{ app }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Compléter mon dossier</a></p>
+{% include "emails/_layout_end.html" %}

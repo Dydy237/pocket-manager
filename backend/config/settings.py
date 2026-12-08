@@ -172,7 +172,7 @@ else:
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.tokens.VersionedJWTAuthentication"],
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated", "accounts.maintenance.NotInMaintenance"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["accounts.parsers.ObjectJSONParser"],
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle", "rest_framework.throttling.UserRateThrottle"],
@@ -186,6 +186,7 @@ REST_FRAMEWORK = {
         "auth_verify": env("THROTTLE_VERIFY", "20/hour"),
         "writes": env("THROTTLE_WRITES", "120/min"),
         "avatar": env("THROTTLE_AVATAR", "10/hour"),
+        "kyc": env("THROTTLE_KYC", "20/hour"),
         "ai": env("THROTTLE_AI", "6/min"),
         "ai_public": env("THROTTLE_AI_PUBLIC", "5/hour"),
     },
@@ -239,6 +240,11 @@ if EMAIL_USE_SSL and EMAIL_USE_TLS:
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "PocketManager <no-reply@pocketmanager.local>")
 EMAIL_REPLY_TO = env("EMAIL_REPLY_TO", "")  # adresse lue par un humain (support) ; vide = pas de Reply-To
+
+# Clé de chiffrement des pièces d'identité (KYC) : 32 octets en base64. Vide : dérivée de SECRET_KEY.
+# Changer cette clé (ou SECRET_KEY sans elle) rend les documents déjà reçus illisibles.
+KYC_ENCRYPTION_KEY = env("KYC_ENCRYPTION_KEY", "")
+
 # Envoi hors de la requête : la réponse de l'API ne dépend plus du serveur SMTP, et son temps
 # de réponse ne révèle plus si une adresse est inscrite (« mot de passe oublié », inscription).
 # Sur Vercel, un fil d'exécution lancé après la réponse peut être gelé : l'e-mail part donc pendant la requête,

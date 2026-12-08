@@ -73,6 +73,15 @@ export const api = {
   put: <T>(p: string, b: unknown) => request<T>('PUT', p, b),
   del: <T>(p: string, b?: unknown) => request<T>('DELETE', p, b),
   upload: <T>(p: string, form: FormData) => request<T>('POST', p, form),
+  /** Image protégée (pièce KYC) : lue avec le jeton, affichée par une adresse blob: locale, jamais mise en cache. */
+  async blob(p: string, retry = true): Promise<Blob> {
+    const r = await fetch(`/api/v1${p}`, { credentials: 'same-origin', cache: 'no-store', headers: { ...APP_HEADER, ...(access ? { Authorization: `Bearer ${access}` } : {}) } }).catch(() => {
+      throw new ApiError(0, OFFLINE)
+    })
+    if (r.status === 401 && retry && (await refreshSession())) return api.blob(p, false)
+    if (!r.ok) throw new ApiError(r.status, 'Document indisponible.')
+    return r.blob()
+  },
   async logout() {
     await fetch('/api/v1/auth/logout/', { method: 'POST', credentials: 'same-origin', headers: APP_HEADER }).catch(() => undefined)
     access = null

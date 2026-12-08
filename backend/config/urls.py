@@ -5,6 +5,7 @@ from django.urls import include, path, re_path
 from django.views.decorators.csrf import csrf_exempt
 
 from accounts.avatar import AvatarImage
+from accounts.views import PlatformStatus
 from assistant.public import PublicChatView
 from assistant.views import ChatView
 from accounts.urls import admin_urlpatterns
@@ -23,6 +24,7 @@ def health(_request):
 urlpatterns = [
     path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/health/", health),
+    path("api/v1/status/", PlatformStatus.as_view()),
     path("api/v1/avatars/<str:pk>/", AvatarImage.as_view()),
     path("api/v1/ai/chat/", ChatView.as_view()),
     path("api/v1/ai/public-chat/", PublicChatView.as_view()),

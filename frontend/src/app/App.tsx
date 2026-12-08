@@ -12,7 +12,9 @@ import { Reports } from './user/Reports'
 import { Assistant } from './user/Assistant'
 import { Notifications } from './user/Notifications'
 import { Settings } from './user/Settings'
-import { AdminActivity, AdminAI, AdminAudit, AdminCategories, AdminConfigPage, AdminOverview, AdminSystem, AdminUsers } from './admin/Admin'
+import { Tontine } from './user/Tontine'
+import { Referral } from './user/Referral'
+import { AdminActivity, AdminAI, AdminAudit, AdminCategories, AdminConfigPage, AdminKycPage, AdminOverview, AdminReferrals, AdminSystem, AdminUsers } from './admin/Admin'
 import { Empty } from './ui'
 
 type Page = { label: string; render: (r: Route) => React.ReactNode }
@@ -23,9 +25,11 @@ const USER: Record<string, Page> = {
   '/portefeuilles': { label: 'Portefeuilles', render: () => <Wallets /> },
   '/budgets': { label: 'Budgets', render: (r) => <Budgets route={r} /> },
   '/epargne': { label: 'Épargne', render: () => <Savings /> },
+  '/tontine': { label: 'Tontine', render: () => <Tontine /> },
   '/dettes': { label: 'Dettes et créances', render: (r) => <Debts route={r} /> },
   '/rapports': { label: 'Rapports', render: (r) => <Reports route={r} /> },
   '/assistant': { label: 'Pocket AI', render: () => <Assistant /> },
+  '/parrainage': { label: 'Parrainage', render: () => <Referral /> },
   '/notifications': { label: 'Notifications', render: () => <Notifications /> },
   '/parametres': { label: 'Paramètres', render: () => <Settings /> },
 }
@@ -33,6 +37,8 @@ const USER: Record<string, Page> = {
 const ADMIN: Record<string, Page> = {
   '/admin': { label: 'Vue d’ensemble', render: () => <AdminOverview /> },
   '/admin/utilisateurs': { label: 'Utilisateurs', render: (r) => <AdminUsers route={r} /> },
+  '/admin/kyc': { label: 'Vérifications KYC', render: (r) => <AdminKycPage route={r} /> },
+  '/admin/parrainage': { label: 'Parrainage', render: () => <AdminReferrals /> },
   '/admin/activite': { label: 'Activité', render: () => <AdminActivity /> },
   '/admin/ia': { label: 'Pocket AI', render: () => <AdminAI /> },
   '/admin/systeme': { label: 'État du système', render: () => <AdminSystem /> },
@@ -50,7 +56,7 @@ function Router() {
   const isAdmin = wantsAdmin && user.profile.isStaff
   const pages = isAdmin ? ADMIN : USER
   const page = wantsAdmin && !isAdmin ? undefined : pages[route.path]
-  const nav: NavItem[] = Object.entries(pages).map(([path, p]) => ({ path, label: p.label, badge: path === '/notifications' ? unread : undefined, ai: path === '/assistant' || path === '/admin/ia' }))
+  const nav: NavItem[] = Object.entries(pages).map(([path, p]) => ({ path, label: p.label, badge: path === '/notifications' ? unread : undefined, ai: path === '/assistant' || path === '/admin/ia', soon: path === '/tontine' }))
 
   useEffect(() => {
     document.title = `${page?.label ?? 'Page introuvable'}, PocketManager${isAdmin ? ' administration' : ''}`

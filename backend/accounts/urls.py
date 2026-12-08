@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import admin_api as a
-from . import avatar, devices, views
+from . import avatar, devices, kyc, views
 
 urlpatterns = [
     path("register/", views.RegisterView.as_view(), name="register"),
@@ -18,6 +18,7 @@ urlpatterns = [
     path("logout-all/", views.LogoutAllView.as_view(), name="logout-all"),
     path("devices/", devices.DeviceList.as_view(), name="devices"),
     path("devices/<uuid:pk>/", devices.DeviceDetail.as_view(), name="device-detail"),
+    path("kyc/", kyc.KycView.as_view(), name="kyc"),
 ]
 
 admin_urlpatterns = [
@@ -31,4 +32,10 @@ admin_urlpatterns = [
     path("categories/<str:pk>/", a.SystemCategoryDetail.as_view()),
     path("config/", a.Config.as_view()),
     path("ai/", a.AIStats.as_view()),
+    path("kyc/", a.KycList.as_view()),
+    path("kyc/<str:pk>/doc/<str:kind>/", a.KycDocumentImage.as_view()),
+    path("kyc/<str:pk>/decision/", a.KycDecision.as_view()),
+    path("users/<str:pk>/password-reset/", a.UserPasswordReset.as_view()),
+    path("users/<str:pk>/message/", a.UserMessage.as_view()),
+    path("referrals/", a.Referrals.as_view()),
 ]

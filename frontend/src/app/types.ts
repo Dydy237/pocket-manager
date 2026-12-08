@@ -114,6 +114,29 @@ export interface UserState {
   debts: Debt[]
   debtPayments: DebtPayment[]
   readNotifications: ID[]
+  kyc: KycInfo
+  referral: ReferralInfo
+}
+
+export interface KycInfo {
+  status: 'none' | 'pending' | 'approved' | 'rejected'
+  city?: string
+  phone?: string
+  phone2?: string
+  reason?: string
+  submittedAt?: string
+  reviewedAt?: string | null
+}
+
+export interface ReferralInfo {
+  code: string
+  link: string
+  bonus: number
+  invited: number
+  confirmed: number
+  pending: number
+  total: number
+  recent: { name: string; status: 'pending' | 'earned'; bonus: number; date: string }[]
 }
 
 // ---------- Administration (données de plateforme, jamais les finances des utilisateurs) ----------
@@ -125,6 +148,22 @@ export interface AdminUser {
   lastSeen: string | null
   status: 'active' | 'suspended' | 'unverified'
   isStaff: boolean
+  name: string
+  kyc: KycInfo['status']
+}
+
+export interface AdminKyc {
+  id: ID
+  email: string
+  name: string
+  city: string
+  phone: string
+  phone2: string
+  status: 'pending' | 'approved' | 'rejected'
+  reason: string
+  submittedAt: string
+  reviewedAt: string | null
+  reviewer: string | null
 }
 
 export interface AuditEntry {
@@ -143,4 +182,6 @@ export interface AdminConfig {
   aiProvider: string
   registrationOpen: boolean
   maintenance: boolean
+  maintenanceMessage: string
+  referralBonus: number
 }

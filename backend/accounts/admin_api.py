@@ -6,6 +6,7 @@ Chaque action est inscrite au journal d'audit.
 
 from datetime import timedelta
 
+from django.db import transaction
 from django.db.models import Count, Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
@@ -53,7 +54,7 @@ def audit_row(e):
 
 
 def config_dict(c):
-    return {"thresholds": [c.threshold_1, c.threshold_2, c.threshold_3], "aiDailyQuota": c.ai_daily_quota, "publicAiDailyLimit": c.public_ai_daily_limit, "aiProvider": c.ai_provider, "registrationOpen": c.registration_open, "maintenance": c.maintenance}
+    return {"thresholds": [c.threshold_1, c.threshold_2, c.threshold_3], "aiDailyQuota": c.ai_daily_quota, "publicAiDailyLimit": c.public_ai_daily_limit, "aiProvider": c.ai_provider, "registrationOpen": c.registration_open, "maintenance": c.maintenance, "maintenanceMessage": c.maintenance_message, "referralBonus": c.referral_bonus}
 
 
 class Overview(AdminView):
@@ -77,9 +78,9 @@ class Users(AdminView):
     def get(self, request):
         q = (request.query_params.get("q") or "").replace("\x00", "").strip().lower()[:100]
         st = request.query_params.get("statut") or ""
-        qs = User.objects.order_by("-date_joined")
+        qs = User.objects.select_related("kyc").order_by("-date_joined")
         if q:
-            qs = qs.filter(email__icontains=q)
+            qs = qs.filter(Q(email__icontains=q) | Q(name__icontains=q))
         if st == "active":
             qs = qs.filter(is_active=True, is_email_verified=True)
         elif st == "unverified":
@@ -87,7 +88,7 @@ class Users(AdminView):
         elif st == "suspended":
             qs = qs.filter(is_active=False)
         return Response([
-            {"id": str(u.id), "email": u.email, "createdAt": u.date_joined.isoformat(), "lastSeen": u.last_login.isoformat() if u.last_login else None, "status": status_of(u), "isStaff": u.is_staff}
+            {"id": str(u.id), "email": u.email, "createdAt": u.date_joined.isoformat(), "lastSeen": u.last_login.isoformat() if u.last_login else None, "status": status_of(u), "isStaff": u.is_staff, "name": u.name, "kyc": getattr(getattr(u, "kyc", None), "status", "none")}
             for u in qs[:500]
         ])
 
@@ -195,8 +196,19 @@ class Config(AdminView):
         c.ai_provider = provider or c.ai_provider
         c.registration_open = bool(d.get("registrationOpen"))
         c.maintenance = bool(d.get("maintenance"))
+        msg = str(d.get("maintenanceMessage", c.maintenance_message) or "").strip()[:200]
+        if any(ch in msg for ch in "<>"):
+            raise S.RuleError("Message de maintenance invalide.")
+        c.maintenance_message = msg
+        try:
+            bonus = int(d.get("referralBonus", c.referral_bonus))
+        except (TypeError, ValueError):
+            raise S.RuleError("Bonus de parrainage invalide.")
+        if not 0 <= bonus <= 100000:
+            raise S.RuleError("Le bonus de parrainage doit être entre 0 et 100 000 FCFA.")
+        c.referral_bonus = bonus
         c.save()
-        record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"Configuration : seuils {t[0]}/{t[1]}/{t[2]}, IA {quota}/jour")
+        record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"Configuration : seuils {t[0]}/{t[1]}/{t[2]}, IA {quota}/jour, maintenance {'activée' if c.maintenance else 'désactivée'}")
         return Response(config_dict(c))
 
 
@@ -226,4 +238,150 @@ class AIStats(AdminView):
             "today": AIMessage.objects.filter(role="user", created_at__gte=today).count(),
             "publicToday": getattr(PublicAIUsage.objects.filter(day=timezone.localdate()).first(), "count", 0),
             "top": [{"email": t["conversation__user__email"], "count": t["c"]} for t in top],
+        })
+
+
+# ---------------------------------------------------------------- Actions sur un compte
+
+
+def _user(pk):
+    try:
+        return User.objects.get(pk=pk)
+    except Exception:
+        raise S.NotFound()
+
+
+class UserPasswordReset(AdminView):
+    """L'admin ne choisit ni ne voit jamais le mot de passe : il coupe les sessions et envoie un lien
+    de réinitialisation. L'utilisateur choisit lui-même son nouveau mot de passe."""
+
+    def post(self, request, pk):
+        u = _user(pk)
+        if u.pk == request.user.pk:
+            raise S.RuleError("Pour votre propre compte, utilisez Paramètres > Mot de passe.")
+        if not u.is_active:
+            raise S.RuleError("Réactivez d’abord ce compte.")
+        from .models import PasswordResetToken
+        from .tokens import end_all_sessions
+
+        end_all_sessions(u)
+        emails.send_reset(u, PasswordResetToken.issue(u))
+        record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"Réinitialisation envoyée : {u.email}")
+        return Response({"detail": f"Lien de réinitialisation envoyé à {u.email}. Ses sessions sont fermées."})
+
+
+class UserMessage(AdminView):
+    """E-mail de l'équipe à un utilisateur. Le texte est échappé dans le gabarit ; les réponses vont au support."""
+
+    def post(self, request, pk):
+        u = _user(pk)
+        subject = str(request.data.get("subject") or "").strip()
+        body = str(request.data.get("body") or "").strip()
+        if not 3 <= len(subject) <= 120 or "\n" in subject or "\r" in subject:
+            raise S.RuleError("Objet : entre 3 et 120 caractères, sur une ligne.")
+        if not 5 <= len(body) <= 3000:
+            raise S.RuleError("Message : entre 5 et 3 000 caractères.")
+        emails.send_admin_message(u, subject, body)
+        record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"Message envoyé à {u.email} : {subject}"[:200])
+        return Response({"detail": f"Message envoyé à {u.email}."})
+
+
+# ---------------------------------------------------------------- KYC
+
+
+def kyc_row(k):
+    return {
+        "id": str(k.id), "email": k.user.email, "name": k.user.name, "city": k.city, "phone": k.phone, "phone2": k.phone_2,
+        "status": k.status, "reason": k.rejection_reason, "submittedAt": k.submitted_at.isoformat(),
+        "reviewedAt": k.reviewed_at.isoformat() if k.reviewed_at else None, "reviewer": k.reviewed_by.email if k.reviewed_by else None,
+    }
+
+
+class KycList(AdminView):
+    def get(self, request):
+        from .models import Kyc
+
+        st = request.query_params.get("statut") or "pending"
+        qs = Kyc.objects.select_related("user", "reviewed_by").order_by("submitted_at" if st == "pending" else "-submitted_at")
+        if st in {"pending", "approved", "rejected"}:
+            qs = qs.filter(status=st)
+        counts = dict(Kyc.objects.values_list("status").annotate(n=Count("id")))
+        return Response({"items": [kyc_row(k) for k in qs[:200]], "counts": {s: counts.get(s, 0) for s in ("pending", "approved", "rejected")}})
+
+
+class KycDocumentImage(AdminView):
+    """Pièce déchiffrée à la volée, jamais mise en cache. Chaque consultation est journalisée."""
+
+    def get(self, request, pk, kind):
+        from django.http import HttpResponse
+
+        from . import kyc
+        from .models import KycDocument
+
+        doc = KycDocument.objects.select_related("kyc__user").filter(kyc_id=pk, kind=kind).first() if kind in KycDocument.Kind.values else None
+        if doc is None:
+            raise S.NotFound()
+        try:
+            data = kyc.decrypt(doc.data)
+        except Exception:
+            raise S.RuleError("Document illisible : la clé de chiffrement a changé.")
+        record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"Pièce KYC consultée ({kind}) : {doc.kyc.user.email}")
+        r = HttpResponse(data, content_type="image/jpeg")
+        r["Cache-Control"] = "no-store"
+        r["Content-Security-Policy"] = "default-src 'none'; sandbox"
+        r["Cross-Origin-Resource-Policy"] = "same-origin"
+        return r
+
+
+class KycDecision(AdminView):
+    def post(self, request, pk):
+        from .models import Kyc
+
+        with transaction.atomic():
+            k = Kyc.objects.select_for_update().select_related("user").filter(pk=pk).first() if _uuid(pk) else None
+            if k is None:
+                raise S.NotFound()
+            if k.status != Kyc.Status.PENDING:
+                raise S.RuleError("Ce dossier a déjà été traité.")
+            approve = bool(request.data.get("approve"))
+            reason = str(request.data.get("reason") or "").strip()[:200]
+            if not approve and len(reason) < 5:
+                raise S.RuleError("Indiquez la raison du refus : l’utilisateur la verra pour corriger son dossier.")
+            k.status = Kyc.Status.APPROVED if approve else Kyc.Status.REJECTED
+            k.rejection_reason = "" if approve else reason
+            k.reviewed_at, k.reviewed_by = timezone.now(), request.user
+            k.save()
+        emails.send_kyc_decision(k.user, approve, reason)
+        record(SecurityEvent.Kind.ADMIN_ACTION, request, request.user, f"KYC {'validé' if approve else 'refusé'} : {k.user.email}")
+        return Response(kyc_row(k))
+
+
+def _uuid(v) -> bool:
+    import uuid
+
+    try:
+        uuid.UUID(str(v))
+        return True
+    except ValueError:
+        return False
+
+
+# ---------------------------------------------------------------- Parrainage
+
+
+class Referrals(AdminView):
+    def get(self, request):
+        from django.db.models import Sum
+
+        from .models import Referral
+
+        agg = Referral.objects.aggregate(n=Count("id"), earned=Count("id", filter=Q(status=Referral.Status.EARNED)), total=Sum("bonus"))
+        top = (
+            Referral.objects.filter(status=Referral.Status.EARNED).values("referrer__email")
+            .annotate(n=Count("id"), total=Sum("bonus")).order_by("-n")[:20]
+        )
+        return Response({
+            "invited": agg["n"] or 0, "confirmed": agg["earned"] or 0, "totalBonus": agg["total"] or 0,
+            "bonus": PlatformConfig.get().referral_bonus,
+            "top": [{"email": t["referrer__email"], "count": t["n"], "total": t["total"] or 0} for t in top],
         })

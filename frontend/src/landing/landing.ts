@@ -1,5 +1,6 @@
 // Interactions du site public. La page reste lisible sans ce script.
 import '../pwa'
+import '../status-banner'
 
 const fcfa = new Intl.NumberFormat('fr-FR')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -94,3 +95,12 @@ document.querySelectorAll<HTMLElement>('[data-switch]').forEach((sw) => {
   })
   select(tabs[0])
 })
+
+// Offres datées (Noël) : retirées seules après leur date de fin, sans redéploiement.
+for (const el of document.querySelectorAll<HTMLElement>('[data-until]')) {
+  if (Date.now() < Date.parse(`${el.dataset.until}T00:00:00+01:00`)) continue
+  if (el.dataset.after) {
+    const span = el.querySelector('.container')
+    if (span) span.textContent = el.dataset.after
+  } else el.remove()
+}

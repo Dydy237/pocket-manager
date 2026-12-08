@@ -1,0 +1,8 @@
+{% autoescape off %}
+Bonjour {{ name }},
+
+Nous n’avons pas pu valider votre dossier d’identité, pour la raison suivante :
+{{ reason }}
+
+Vous pouvez envoyer un nouveau dossier depuis la section Tontine : {{ app }}
+{% endautoescape %}

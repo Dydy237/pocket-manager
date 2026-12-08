@@ -28,7 +28,7 @@ from rest_framework_simplejwt.settings import api_settings as jwt_settings
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from . import devices, emails
+from . import devices, emails, maintenance, referrals
 from .models import DeviceSession, EmailVerificationToken, PasswordResetToken, PlatformConfig, SecurityEvent, User
 from .serializers import EmailSerializer, LoginSerializer, RegisterSerializer, TokenSerializer, UserSerializer
 from .tokens import end_all_sessions, issue, version_ok
@@ -123,6 +123,9 @@ class RegisterView(APIView):
 
     @fixed_duration
     def post(self, request):
+        msg = maintenance.blocked(None)
+        if msg:
+            return maintenance.blocked_response(msg)
         if not PlatformConfig.get().registration_open:
             return Response({"detail": "Les inscriptions sont fermées pour le moment. Revenez bientôt.", "code": "registration_closed"}, status=status.HTTP_403_FORBIDDEN)
         s = RegisterSerializer(data=request.data)
@@ -133,6 +136,7 @@ class RegisterView(APIView):
             with transaction.atomic():
                 user = User.objects.create_user(email=data["email"], password=data["password"], name=data["name"])
                 raw = EmailVerificationToken.issue(user)
+                referrals.attach(user, data.get("ref", ""))
             emails.send_verification(user, raw)
             record(SecurityEvent.Kind.REGISTER, request, user)
         else:
@@ -177,6 +181,7 @@ class VerifyEmailView(APIView):
                 user.email_verified_at = now
                 user.save(update_fields=["is_email_verified", "email_verified_at"])
         if first_time:
+            referrals.mark_earned(user)
             emails.send_activated(user)
             record(SecurityEvent.Kind.VERIFIED, request, user)
         return Response({"detail": "Adresse confirmée : votre compte est activé. Vous pouvez vous connecter."})
@@ -226,6 +231,9 @@ class LoginView(APIView):
                 {"detail": "Confirmez d’abord votre adresse e-mail grâce au lien reçu. Vous pouvez en demander un nouveau.", "code": "email_not_verified"},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        msg = maintenance.blocked(user)
+        if msg:
+            return maintenance.blocked_response(msg)
         refresh = issue(user, devices.open_device(user, request))
         touch_last_seen(user, force=True)
         record(SecurityEvent.Kind.LOGIN_OK, request, user)
@@ -434,3 +442,18 @@ class PasswordResetConfirmView(APIView):
         emails.send_password_changed(user)
         record(SecurityEvent.Kind.RESET_DONE, request, user)
         return Response({"detail": "Mot de passe changé. Vous pouvez vous connecter avec le nouveau."})
+
+
+class PlatformStatus(APIView):
+    """État public de la plateforme, lu par les pages d'accueil, de connexion et d'inscription."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        cfg = PlatformConfig.get()
+        return Response({
+            "maintenance": cfg.maintenance,
+            "message": maintenance.message(cfg) if cfg.maintenance else "",
+            "registrationOpen": cfg.registration_open,
+        })

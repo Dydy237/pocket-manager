@@ -256,6 +256,21 @@ class AdminTests(Base):
         self.assertEqual(self.a.get("/api/v1/state/").status_code, 503)
         self.assertEqual(self.adm.get("/api/v1/state/").status_code, 200)
 
+    def test_maintenance_message_everywhere_but_staff_and_logout(self):
+        r = self.adm.put("/api/v1/admin/config/", {"thresholds": [75, 90, 100], "aiDailyQuota": 20, "registrationOpen": True, "maintenance": True, "maintenanceMessage": "Tout sera prêt d’ici 18 h."}, format="json")
+        self.assertEqual(r.status_code, 200)
+        blocked = self.a.post("/api/v1/wallets/", {"name": "X", "type": "cash", "initial": 0}, format="json")
+        self.assertEqual((blocked.status_code, blocked.data["detail"]), (503, "Tout sera prêt d’ici 18 h."))
+        self.assertEqual(self.a.get("/api/v1/state/").data["code"], "maintenance")
+        anon = APIClient()
+        st = anon.get("/api/v1/status/").data
+        self.assertEqual((st["maintenance"], st["message"]), (True, "Tout sera prêt d’ici 18 h."))
+        self.assertEqual(anon.post("/api/v1/auth/login/", {"email": "alice@exemple.com", "password": "Mot-de-passe-solide-1"}, format="json").status_code, 503)
+        self.assertEqual(anon.post("/api/v1/auth/register/", {"name": "C", "email": "c@exemple.com", "password": "Mot-de-passe-solide-9"}, format="json").status_code, 503)
+        self.assertEqual(self.a.get("/api/v1/auth/me/").status_code, 200)  # profil et déconnexion restent possibles
+        PlatformConfig.objects.filter(pk=1).update(maintenance=False)
+        self.assertEqual(anon.get("/api/v1/status/").data["message"], "")
+
     def test_admin_actions_are_audited(self):
         self.adm.post(f"/api/v1/admin/users/{self.bob.id}/status/", {"active": False}, format="json")
         audit = self.adm.get("/api/v1/admin/audit/").data

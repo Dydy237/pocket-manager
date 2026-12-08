@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from accounts import kyc, referrals
 from accounts.models import PlatformConfig
 from accounts.serializers import UserSerializer
 
@@ -47,8 +48,6 @@ class StateView(APIView):
     def get(self, request):
         u = request.user
         cfg = PlatformConfig.get()
-        if cfg.maintenance and not u.is_staff:
-            return Response({"detail": "PocketManager est en maintenance. Revenez dans quelques minutes.", "code": "maintenance"}, status=503)
         wallets = list(Wallet.objects.filter(user=u).order_by("created_at"))
         goals = list(SavingsGoal.objects.filter(user=u).order_by("created_at"))
         debts = list(Debt.objects.filter(user=u).order_by("-created_at"))
@@ -90,6 +89,8 @@ class StateView(APIView):
                 for p in DebtPayment.objects.filter(debt__user=u).select_related("transaction").order_by("-occurred_at")
             ],
             "readNotifications": list(NotificationRead.objects.filter(user=u).values_list("notice_key", flat=True)),
+            "kyc": kyc.summary(u),
+            "referral": referrals.summary(u),
         })
 
 

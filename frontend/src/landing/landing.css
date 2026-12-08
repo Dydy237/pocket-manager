@@ -244,3 +244,43 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
 
 /* Logo Pocket AI */
 .ai-badge { display: block; width: 64px; height: 64px; object-fit: contain; }
+
+/* ---------- Offre de Noël : un ticket cadeau dans le vocabulaire des reçus ---------- */
+.banner__dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--space-xs); border-radius: 50%; background: oklch(84% 0.14 85); box-shadow: 0 0 0 3px oklch(84% 0.14 85 / 0.25); vertical-align: 1px; }
+.banner a { color: inherit; font-weight: 500; text-underline-offset: 3px; }
+.xmas { padding-block: var(--section-gap-s); background: radial-gradient(90% 120% at 100% 0%, oklch(38% 0.12 25 / 0.9), transparent 60%), var(--grain), oklch(27% 0.06 165); color: oklch(97% 0.015 90); }
+.xmas__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: center; }
+.xmas__text { grid-column: 1 / span 6; display: grid; gap: var(--space-lg); }
+.xmas__kicker { margin: 0; font-size: var(--text-sm); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: oklch(84% 0.14 85); }
+.xmas h2 { font-size: var(--text-section); max-width: 20ch; color: inherit; }
+.xmas__steps { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-sm); max-width: 46ch; }
+.xmas__steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-sm); align-items: baseline; color: oklch(92% 0.02 120); }
+.xmas__steps .mono { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid oklch(84% 0.14 85 / 0.6); color: oklch(84% 0.14 85); font-size: var(--text-sm); }
+.xmas .terms { color: oklch(86% 0.02 120); }
+.gift { position: relative; grid-column: 8 / span 5; display: grid; gap: var(--space-sm); padding: var(--space-xl) var(--space-lg) var(--space-lg); border-radius: var(--radius-input); background: var(--grain), var(--color-paper); color: var(--color-ink); box-shadow: 0 30px 60px -30px oklch(10% 0.05 165 / 0.7); rotate: 1.5deg; }
+.gift__ribbon { position: absolute; inset: 0 auto 0 calc(50% - 14px); width: 28px; background: repeating-linear-gradient(135deg, oklch(52% 0.18 25) 0 10px, oklch(47% 0.16 25) 10px 20px); opacity: 0.16; border-radius: 2px; }
+.gift > :not(.gift__ribbon, .gift__stamp) { position: relative; }
+.gift__head, .gift__total, .gift__rows li { display: flex; justify-content: space-between; gap: var(--space-md); margin: 0; }
+.gift__head { font-size: var(--text-sm); color: var(--color-muted); }
+.gift__title { margin: 0; font: var(--display-weight) var(--text-title)/1.2 var(--font-display); }
+.gift__rows { margin: 0; padding: var(--space-sm) 0; list-style: none; display: grid; gap: var(--space-xs); border-block: 1px dashed var(--color-rule); }
+.gift__rows .mono { color: var(--color-accent-deep); }
+.gift__total { font-weight: 500; }
+.gift__stamp { position: absolute; right: var(--space-lg); top: calc(-1 * var(--space-md)); border-color: oklch(58% 0.14 70); outline-color: oklch(58% 0.14 70); color: oklch(45% 0.12 60); background: var(--color-paper); rotate: 8deg; }
+
+/* ---------- Tontine : bientôt disponible ---------- */
+.soon { padding-block: var(--section-gap-s); }
+.soon__rows { margin: 0 0 var(--space-lg); padding: 0; list-style: none; border-top: 1px solid var(--color-rule); }
+.soon__rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-lg); align-items: center; padding: var(--space-lg) 0; border-bottom: 1px solid var(--color-rule); }
+.soon__rows h3 { margin: 0 0 var(--space-2xs); font: var(--display-weight) var(--text-title)/1.2 var(--font-display); }
+.soon__rows p { margin: 0; max-width: 60ch; color: var(--color-ink-2); }
+.soon .stamp--flat { border-color: oklch(58% 0.14 70); outline-color: oklch(58% 0.14 70); color: oklch(45% 0.12 60); white-space: nowrap; }
+
+@media (max-width: 60rem) {
+  .xmas__text, .gift { grid-column: 1 / -1; }
+  .gift { margin-top: var(--space-xl); rotate: 0deg; }
+}
+@media (max-width: 40rem) {
+  .soon__rows li { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .soon .stamp--flat { justify-self: start; }
+}

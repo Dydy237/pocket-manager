@@ -30,6 +30,7 @@ body { background: var(--grain), var(--color-paper); }
 .intro { display: grid; gap: var(--space-sm); }
 .intro h1 { font-size: var(--text-display-s); max-width: 16ch; }
 .intro p { color: var(--color-ink-2); font-size: var(--text-lead); }
+.ref-note { margin: var(--space-md) 0 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-input); background: var(--color-accent-soft); color: var(--color-ink); font-weight: 500; }
 
 .foot { padding-block: var(--space-lg); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
 

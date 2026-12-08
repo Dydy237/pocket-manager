@@ -52,6 +52,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     theme = models.CharField(max_length=6, choices=[("system", "Système"), ("light", "Clair"), ("dark", "Sombre")], default="system")
     remind_entry = models.BooleanField(default=True)
     session_version = models.PositiveIntegerField(default=0)  # voir accounts/tokens.py
+    referral_code = models.CharField(max_length=12, unique=True, null=True, blank=True)  # créé à la première demande
     is_email_verified = models.BooleanField(default=False)
     email_verified_at = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
@@ -152,6 +153,7 @@ class SecurityEvent(models.Model):
         RESET_SENT = "reset_sent"
         RESET_DONE = "reset_done"
         AVATAR = "avatar"
+        KYC = "kyc"
 
     kind = models.CharField(max_length=32, choices=Kind.choices)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
@@ -207,6 +209,8 @@ class PlatformConfig(models.Model):
     ai_provider = models.CharField(max_length=80, default="Modèle open source (à brancher)")
     registration_open = models.BooleanField(default=True)
     maintenance = models.BooleanField(default=False)
+    maintenance_message = models.CharField(max_length=200, blank=True)  # vide : message par défaut
+    referral_bonus = models.PositiveIntegerField(default=350)  # FCFA par filleul confirmé
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -222,3 +226,72 @@ class PlatformConfig(models.Model):
     def get(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+
+def new_referral_code() -> str:
+    """Code de parrainage court, lisible (sans 0/O ni 1/I), non devinable en série."""
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    return "".join(secrets.choice(alphabet) for _ in range(8))
+
+
+class Kyc(models.Model):
+    """Vérification d'identité, exigée pour la tontine. Une seule fiche par utilisateur, renvoyable après un refus."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "En cours d'examen"
+        APPROVED = "approved", "Validée"
+        REJECTED = "rejected", "Refusée"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="kyc")
+    city = models.CharField(max_length=80)
+    phone = models.CharField(max_length=20)
+    phone_2 = models.CharField(max_length=20, blank=True)
+    status = models.CharField(max_length=9, choices=Status.choices, default=Status.PENDING)
+    rejection_reason = models.CharField(max_length=200, blank=True)
+    submitted_at = models.DateTimeField(default=timezone.now)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        db_table = "kyc_submissions"
+        indexes = [models.Index(fields=["status", "submitted_at"])]
+
+
+class KycDocument(models.Model):
+    """Photo d'une pièce : ré-encodée (sans métadonnées) puis chiffrée (AES-GCM) avant d'entrer en base."""
+
+    class Kind(models.TextChoices):
+        ID_FRONT = "id_front", "CNI recto"
+        ID_BACK = "id_back", "CNI verso"
+        SELFIE = "selfie", "Photo du titulaire"
+
+    kyc = models.ForeignKey(Kyc, on_delete=models.CASCADE, related_name="documents")
+    kind = models.CharField(max_length=8, choices=Kind.choices)
+    data = models.BinaryField()
+    uploaded_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "kyc_documents"
+        constraints = [models.UniqueConstraint(fields=["kyc", "kind"], name="kyc_document_unique_kind")]
+
+
+class Referral(models.Model):
+    """Parrainage : le filleul s'inscrit avec le code du parrain ; le bonus est gagné quand il confirme son e-mail.
+    Le montant est figé au moment du gain. Il sera retirable quand les paiements Mobile Money seront ouverts."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "En attente"
+        EARNED = "earned", "Gagné"
+
+    referrer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="referrals")
+    referee = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="referred_by")
+    status = models.CharField(max_length=7, choices=Status.choices, default=Status.PENDING)
+    bonus = models.PositiveIntegerField(default=0)  # FCFA
+    created_at = models.DateTimeField(auto_now_add=True)
+    earned_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "referrals"
+        constraints = [models.CheckConstraint(condition=~models.Q(referrer=models.F("referee")), name="referral_not_self")]
+        indexes = [models.Index(fields=["referrer", "status"])]

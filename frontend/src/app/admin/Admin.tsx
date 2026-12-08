@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useStore } from '../store'
 import { api, ApiError, id } from '../api'
-import type { AdminConfig, AdminUser, AuditEntry } from '../types'
+import type { AdminConfig, AdminKyc, AdminUser, AuditEntry } from '../types'
 import { dateShort, fmt, time } from '../money'
 import { setQuery, type Route } from '../router'
-import { Empty, Field, FormError, PageHead } from '../ui'
+import { Dialog, Empty, Field, FormError, PageHead } from '../ui'
 
 const STATUS = { active: 'Actif', suspended: 'Suspendu', unverified: 'E-mail non vérifié' } as const
 const daysAgo = (iso: string | null) => (iso ? Math.round((Date.now() - Date.parse(iso)) / 864e5) : null)
@@ -105,6 +105,17 @@ export function AdminUsers({ route }: { route: Route }) {
       setErr(e instanceof ApiError ? e.message : 'L’action n’a pas abouti.')
     }
   }
+  const [writing, setWriting] = useState<AdminUser | null>(null)
+  const reset = async (u: AdminUser) => {
+    if (!confirm(`Envoyer à ${u.email} un lien pour choisir un nouveau mot de passe ? Toutes ses sessions seront fermées.`)) return
+    try {
+      const r = await api.post<{ detail: string }>(`/admin/users/${id(u.id)}/password-reset/`)
+      say(r.detail)
+      setErr(null)
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : 'L’envoi n’a pas abouti.')
+    }
+  }
   const resend = async (u: AdminUser) => {
     try {
       await api.post(`/admin/users/${id(u.id)}/resend-verification/`)
@@ -117,7 +128,7 @@ export function AdminUsers({ route }: { route: Route }) {
     <>
       <PageHead title="Utilisateurs" lead={data ? `${data.length} compte${data.length > 1 ? 's' : ''}` : undefined} />
       <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
-        <label className="filters__search"><span className="visually-hidden">Rechercher un e-mail</span><input className="input" type="search" placeholder="Rechercher un e-mail" value={q} onChange={(e) => setQuery('/admin/utilisateurs', { q: e.target.value, statut: st })} /></label>
+        <label className="filters__search"><span className="visually-hidden">Rechercher un e-mail</span><input className="input" type="search" placeholder="Rechercher un nom ou un e-mail" value={q} onChange={(e) => setQuery('/admin/utilisateurs', { q: e.target.value, statut: st })} /></label>
         <label><span className="visually-hidden">Statut</span>
           <select className="input" value={st} onChange={(e) => setQuery('/admin/utilisateurs', { q, statut: e.target.value })}>
             <option value="">Tous les statuts</option><option value="active">Actifs</option><option value="unverified">Non vérifiés</option><option value="suspended">Suspendus</option>
@@ -128,17 +139,20 @@ export function AdminUsers({ route }: { route: Route }) {
       {!data ? <Loading error={error} retry={reload} /> : data.length === 0 ? <Empty title="Aucun compte ne correspond" text="Changez la recherche ou le statut." /> : (
         <div className="table-wrap">
           <table className="table table--stack">
-            <thead><tr><th scope="col">E-mail</th><th scope="col">Inscrit le</th><th scope="col">Dernière visite</th><th scope="col">Statut</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">Compte</th><th scope="col">Inscrit le</th><th scope="col">Dernière visite</th><th scope="col">Statut</th><th scope="col">KYC</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
             <tbody>
               {data.map((u) => {
                 const d = daysAgo(u.lastSeen)
                 return (
                   <tr key={u.id}>
-                    <th scope="row">{u.email}{u.isStaff && <span className="tag tag--green">Équipe</span>}</th>
+                    <th scope="row">{u.name}{u.isStaff && <span className="tag tag--green">Équipe</span>}<br /><span className="muted">{u.email}</span></th>
                     <td>{dateShort(u.createdAt)}</td>
                     <td>{d === null ? 'Jamais connecté' : d === 0 ? 'Aujourd’hui' : `Il y a ${d} j`}</td>
                     <td><span className={`tag${u.status === 'active' ? ' tag--green' : ' tag--grey'}`}>{STATUS[u.status]}</span></td>
+                    <td>{u.kyc === 'none' ? <span className="muted">Aucun</span> : <a href={`#/admin/kyc?statut=${u.kyc}`}>{KYC_STATUS[u.kyc]}</a>}</td>
                     <td className="actions">
+                      <button type="button" className="btn btn--ghost btn--sm" onClick={() => setWriting(u)}>Écrire</button>
+                      {!u.isStaff && u.status !== 'suspended' && <button type="button" className="btn btn--ghost btn--sm" onClick={() => void reset(u)}>Réinitialiser le mot de passe</button>}
                       {!u.isStaff && (u.status === 'suspended'
                         ? <button type="button" className="btn btn--ghost btn--sm" onClick={() => void setStatus(u, true)}>Réactiver</button>
                         : <button type="button" className="btn btn--ghost btn--sm" onClick={() => void setStatus(u, false)}>Suspendre</button>)}
@@ -151,6 +165,7 @@ export function AdminUsers({ route }: { route: Route }) {
           </table>
         </div>
       )}
+      <MessageDialog user={writing} onClose={() => setWriting(null)} />
     </>
   )
 }
@@ -357,12 +372,199 @@ function ConfigForm({ initial }: { initial: AdminConfig }) {
         </div>
       </section>
       <section className="panel">
+        <h2 className="panel__title">Parrainage</h2>
+        <div className="form__row">
+          <Field label="Bonus par filleul confirmé (FCFA)" help="S’applique aux prochains filleuls ; les bonus déjà gagnés ne changent pas.">{(fid, d) => <input className="input input--num" id={fid} aria-describedby={d} inputMode="numeric" value={c.referralBonus} onChange={(e) => setC({ ...c, referralBonus: num(e.target.value) })} />}</Field>
+        </div>
+      </section>
+      <section className="panel">
         <h2 className="panel__title">Plateforme</h2>
         <label className="check"><input type="checkbox" checked={c.registrationOpen} onChange={(e) => setC({ ...c, registrationOpen: e.target.checked })} /> Inscriptions ouvertes</label>
-        <label className="check"><input type="checkbox" checked={c.maintenance} onChange={(e) => setC({ ...c, maintenance: e.target.checked })} /> Mode maintenance (les utilisateurs voient un message d’attente)</label>
+        <label className="check"><input type="checkbox" checked={c.maintenance} onChange={(e) => setC({ ...c, maintenance: e.target.checked })} /> Mode maintenance (connexion, inscription et opérations bloquées, sauf pour l’équipe)</label>
+        <Field label="Message affiché pendant la maintenance" help="Par exemple : De nouvelles fonctions arrivent. Tout sera prêt d’ici 18 h.">{(fid, d) => <input className="input" id={fid} aria-describedby={d} maxLength={200} value={c.maintenanceMessage ?? ''} onChange={(e) => setC({ ...c, maintenanceMessage: e.target.value })} />}</Field>
       </section>
       <FormError msg={err} />
       <div className="form__actions"><button className="btn btn--primary" type="submit">Enregistrer la configuration</button></div>
     </form>
+  )
+}
+
+// ---------------------------------------------------------------- Écrire à un utilisateur
+
+export function MessageDialog({ user, onClose }: { user: AdminUser | null; onClose: () => void }) {
+  const { say } = useStore()
+  const [subject, setSubject] = useState('')
+  const [body, setBody] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    setSubject('')
+    setBody('')
+    setErr(null)
+  }, [user])
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!user) return
+    setBusy(true)
+    try {
+      const r = await api.post<{ detail: string }>(`/admin/users/${id(user.id)}/message/`, { subject, body })
+      say(r.detail)
+      onClose()
+    } catch (er) {
+      setErr(er instanceof ApiError ? er.message : 'L’envoi n’a pas abouti.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog open={!!user} onClose={onClose} title={`Écrire à ${user?.name || user?.email || ''}`}>
+      <form className="form" noValidate onSubmit={send}>
+        <p className="muted">Envoyé par e-mail à {user?.email}. Sa réponse arrivera dans la boîte du support.</p>
+        <Field label="Objet">{(fid) => <input className="input" id={fid} maxLength={120} value={subject} onChange={(e) => setSubject(e.target.value)} />}</Field>
+        <Field label="Message">{(fid) => <textarea className="input" id={fid} rows={7} maxLength={3000} value={body} onChange={(e) => setBody(e.target.value)} />}</Field>
+        <FormError msg={err} />
+        <div className="form__actions"><button className="btn btn--primary" type="submit" disabled={busy} aria-busy={busy}>Envoyer</button></div>
+      </form>
+    </Dialog>
+  )
+}
+
+// ---------------------------------------------------------------- KYC
+
+const KYC_STATUS = { pending: 'À examiner', approved: 'Validé', rejected: 'Refusé' } as const
+const KYC_DOCS = [['id_front', 'CNI recto'], ['id_back', 'CNI verso'], ['selfie', 'Photo du titulaire']] as const
+
+export function AdminKycPage({ route }: { route: Route }) {
+  const st = route.query.get('statut') ?? 'pending'
+  const { data, error, reload } = useApi<{ items: AdminKyc[]; counts: Record<AdminKyc['status'], number> }>(`/admin/kyc/?statut=${encodeURIComponent(st)}`)
+  const [open, setOpen] = useState<AdminKyc | null>(null)
+  return (
+    <>
+      <PageHead title="Vérifications KYC" lead="Pièces d’identité exigées pour la tontine. Chaque consultation de document est inscrite au journal." />
+      <form className="filters" onSubmit={(e) => e.preventDefault()}>
+        <label><span className="visually-hidden">Statut</span>
+          <select className="input" value={st} onChange={(e) => setQuery('/admin/kyc', { statut: e.target.value })}>
+            {(['pending', 'approved', 'rejected'] as const).map((s) => <option key={s} value={s}>{KYC_STATUS[s]}{data ? ` (${data.counts[s]})` : ''}</option>)}
+          </select>
+        </label>
+      </form>
+      {!data ? <Loading error={error} retry={reload} /> : data.items.length === 0 ? <Empty title="Aucun dossier" text={st === 'pending' ? 'Tous les dossiers ont été traités.' : 'Rien dans cette liste.'} /> : (
+        <div className="table-wrap">
+          <table className="table table--stack">
+            <thead><tr><th scope="col">Personne</th><th scope="col">Ville</th><th scope="col">Téléphone</th><th scope="col">Envoyé le</th><th scope="col">Statut</th><th scope="col"><span className="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+              {data.items.map((k) => (
+                <tr key={k.id}>
+                  <th scope="row">{k.name}<br /><span className="muted">{k.email}</span></th>
+                  <td>{k.city}</td>
+                  <td>{k.phone}{k.phone2 && <><br /><span className="muted">{k.phone2}</span></>}</td>
+                  <td>{dateShort(k.submittedAt)}</td>
+                  <td><span className={`tag${k.status === 'approved' ? ' tag--green' : ' tag--grey'}`}>{KYC_STATUS[k.status]}</span>{k.reason && <><br /><span className="muted">{k.reason}</span></>}</td>
+                  <td className="actions"><button type="button" className="btn btn--ghost btn--sm" onClick={() => setOpen(k)}>{k.status === 'pending' ? 'Examiner' : 'Voir'}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <KycReview k={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); void reload() }} />
+    </>
+  )
+}
+
+function KycReview({ k, onClose, onDone }: { k: AdminKyc | null; onClose: () => void; onDone: () => void }) {
+  const { say } = useStore()
+  const [urls, setUrls] = useState<Record<string, string>>({})
+  const [reason, setReason] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  useEffect(() => {
+    if (!k) return
+    let alive = true
+    const made: string[] = []
+    setUrls({})
+    setReason('')
+    setErr(null)
+    for (const [kind] of KYC_DOCS) {
+      api.blob(`/admin/kyc/${id(k.id)}/doc/${kind}/`).then((b) => {
+        const u = URL.createObjectURL(b)
+        made.push(u)
+        if (alive) setUrls((x) => ({ ...x, [kind]: u }))
+      }).catch(() => alive && setErr('Un document n’a pas pu être chargé.'))
+    }
+    return () => {
+      alive = false
+      made.forEach((u) => URL.revokeObjectURL(u))
+    }
+  }, [k])
+  const decide = async (approve: boolean) => {
+    if (!k) return
+    try {
+      await api.post(`/admin/kyc/${id(k.id)}/decision/`, { approve, reason })
+      say(approve ? 'Identité validée : la personne est prévenue par e-mail.' : 'Dossier refusé : la personne reçoit la raison par e-mail.')
+      onDone()
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : 'L’action n’a pas abouti.')
+    }
+  }
+  return (
+    <Dialog open={!!k} onClose={onClose} title={k ? `Dossier de ${k.name}` : ''} wide>
+      {k && (
+        <div className="kyc-review">
+          <p className="muted">{k.email} · {k.city} · {k.phone}{k.phone2 ? ` · ${k.phone2}` : ''} · envoyé le {dateShort(k.submittedAt)}</p>
+          <div className="kyc-review__docs">
+            {KYC_DOCS.map(([kind, label]) => (
+              <figure key={kind}>
+                {urls[kind] ? <a href={urls[kind]} target="_blank" rel="noopener"><img src={urls[kind]} alt={label} /></a> : <div className="kyc-review__wait">Chargement…</div>}
+                <figcaption>{label}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="note muted">Vérifiez : le visage de la photo correspond à la CNI, le nom correspond au compte, la carte est lisible et non expirée.</p>
+          {k.status === 'pending' ? (
+            <>
+              <Field label="Raison du refus (obligatoire pour refuser)" help="La personne la lira pour corriger son dossier.">{(fid, d) => <input className="input" id={fid} aria-describedby={d} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Photo de la CNI floue, reprenez-la à la lumière du jour." />}</Field>
+              <FormError msg={err} />
+              <div className="form__actions">
+                <button type="button" className="btn btn--ghost" onClick={() => void decide(false)}>Refuser</button>
+                <button type="button" className="btn btn--primary" onClick={() => void decide(true)}>Valider l’identité</button>
+              </div>
+            </>
+          ) : (
+            <><FormError msg={err} /><p>{KYC_STATUS[k.status]} le {k.reviewedAt ? dateShort(k.reviewedAt) : '?'}{k.reviewer ? ` par ${k.reviewer}` : ''}.</p></>
+          )}
+        </div>
+      )}
+    </Dialog>
+  )
+}
+
+// ---------------------------------------------------------------- Parrainage
+
+export function AdminReferrals() {
+  const { data, error, reload } = useApi<{ invited: number; confirmed: number; totalBonus: number; bonus: number; top: { email: string; count: number; total: number }[] }>('/admin/referrals/')
+  return (
+    <>
+      <PageHead title="Parrainage" lead="Bonus dus aux parrains. Ils seront versés quand les paiements Mobile Money seront ouverts." />
+      {!data ? <Loading error={error} retry={reload} /> : (
+        <>
+          <dl className="stats stats--4">
+            <div><dt>Bonus par filleul</dt><dd className="num">{fmt(data.bonus)} FCFA</dd></div>
+            <div><dt>Filleuls inscrits</dt><dd className="num">{data.invited}</dd></div>
+            <div><dt>Filleuls confirmés</dt><dd className="num">{data.confirmed}</dd></div>
+            <div><dt>Total des bonus dus</dt><dd className="num">{fmt(data.totalBonus)} FCFA</dd></div>
+          </dl>
+          <section className="panel">
+            <h2 className="panel__title">Meilleurs parrains</h2>
+            {data.top.length === 0 ? <Empty title="Aucun parrainage confirmé" text="Les parrains apparaîtront ici." /> : (
+              <table className="table">
+                <thead><tr><th scope="col">Parrain</th><th scope="col">Filleuls confirmés</th><th scope="col">Bonus dû</th></tr></thead>
+                <tbody>{data.top.map((t) => <tr key={t.email}><th scope="row">{t.email}</th><td>{t.count}</td><td>{fmt(t.total)} FCFA</td></tr>)}</tbody>
+              </table>
+            )}
+          </section>
+          <p className="note muted">Le montant du bonus se règle dans Configuration.</p>
+        </>
+      )}
+    </>
   )
 }

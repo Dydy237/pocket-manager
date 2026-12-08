@@ -2,6 +2,8 @@
 // aperçu en direct. Aucun serveur n'est encore branché : un formulaire dont
 // data-endpoint est vide le dit, et n'affiche jamais de faux succès.
 
+import '../status-banner'
+
 const fcfa = new Intl.NumberFormat('fr-FR')
 const nbsp = (s: string) => s.replace(/[  ]/g, ' ')
 
@@ -217,5 +219,24 @@ if (resetToken) {
   else {
     document.querySelector<HTMLFormElement>('form[data-reset]')!.hidden = true
     document.querySelector<HTMLElement>('[data-reset-missing]')!.hidden = false
+  }
+}
+
+// Parrainage : /inscription.html?parrain=CODE. Le code est gardé pour la session (l'ami peut aller lire
+// les conditions puis revenir) et envoyé avec l'inscription. Un code inconnu est simplement ignoré par le serveur.
+{
+  const field = document.querySelector<HTMLInputElement>('[data-ref]')
+  if (field) {
+    const fromUrl = new URLSearchParams(location.search).get('parrain')?.trim().toUpperCase() ?? ''
+    let code = /^[A-Z0-9]{4,12}$/.test(fromUrl) ? fromUrl : ''
+    try {
+      if (code) sessionStorage.setItem('pm-parrain', code)
+      else code = sessionStorage.getItem('pm-parrain') ?? ''
+    } catch {
+      /* stockage indisponible : le code de l'adresse suffit */
+    }
+    field.value = code
+    const note = document.querySelector<HTMLElement>('[data-ref-note]')
+    if (note && code) note.hidden = false
   }
 }

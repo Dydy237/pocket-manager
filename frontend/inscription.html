@@ -30,7 +30,9 @@
               <p>Gratuit, sans carte bancaire. Deux minutes suffisent.</p>
             </div>
 
+            <p class="ref-note" data-ref-note hidden>Vous êtes invité par un ami : votre inscription lui offre un bonus de parrainage.</p>
             <form class="form" data-endpoint="/api/v1/auth/register/" data-done="inscription-ok" novalidate>
+              <input type="hidden" name="ref" data-ref />
               <div class="field">
                 <label for="nom">Votre nom</label>
                 <input class="input" id="nom" name="name" type="text" autocomplete="name" required aria-required="true" aria-describedby="nom-help" data-msg-required="Indiquez votre nom, il s’affichera sur votre espace." />

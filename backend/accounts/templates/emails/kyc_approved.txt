@@ -1,0 +1,7 @@
+{% autoescape off %}
+Bonjour {{ name }},
+
+Bonne nouvelle : votre identité est vérifiée. Vous aurez accès à la tontine et à la tontine de groupe dès leur ouverture. Nous vous préviendrons.
+
+{{ app }}
+{% endautoescape %}

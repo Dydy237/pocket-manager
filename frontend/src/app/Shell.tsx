@@ -87,6 +87,7 @@ export interface NavItem {
   label: string
   badge?: number
   ai?: boolean
+  soon?: boolean
 }
 
 export function Shell({ space, nav, current, children }: { space: 'user' | 'admin'; nav: NavItem[]; current: string; children: ReactNode }) {
@@ -114,6 +115,7 @@ export function Shell({ space, nav, current, children }: { space: 'user' | 'admi
                 <a href={`#${n.path}`} aria-current={current === n.path ? 'page' : undefined}>
                   <span className="side__label">{n.ai && <AiMark size={20} />}{n.label}</span>
                   {!!n.badge && <span className="badge" aria-label={`${n.badge} non lues`}>{n.badge}</span>}
+                  {n.soon && <span className="soon-pill">Bientôt</span>}
                 </a>
               </li>
             ))}

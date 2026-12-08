@@ -8,6 +8,7 @@ class RegisterSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=120, trim_whitespace=True)
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(write_only=True, max_length=128, trim_whitespace=False, style={"input_type": "password"})
+    ref = serializers.CharField(max_length=16, required=False, allow_blank=True)  # code de parrainage, facultatif
 
     def validate_email(self, value):
         return normalize_email(value)
