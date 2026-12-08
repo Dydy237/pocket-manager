@@ -1,0 +1,9 @@
+{% autoescape off %}
+Hello {{ name }},
+
+{{ body }}
+
+Open PocketManager: {{ link }}
+
+Do not want these reminders anymore? Untick “Reminders” in your settings: {{ settings_url }}
+{% endautoescape %}

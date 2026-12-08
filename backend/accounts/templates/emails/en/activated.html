@@ -1,0 +1,6 @@
+{% include "emails/en/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Hello {{ name }},</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">Your address is confirmed: your PocketManager account is active. You can sign in and create your first wallet.</p>
+<p style="margin:0 0 24px"><a href="{{ login }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Sign in</a></p>
+<p style="margin:0;font-size:14px;color:#4d6159">Was this not you? Reply to this email to let us know.</p>
+{% include "emails/en/_layout_end.html" %}

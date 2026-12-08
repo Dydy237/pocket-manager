@@ -3,6 +3,11 @@
 
 type Status = { maintenance: boolean; message: string; registrationOpen: boolean; until: string | null; resume?: string }
 
+const EN = document.documentElement.lang === 'en'
+// Le message de maintenance est rédigé en français par l'équipe : en anglais, on n'affiche que l'heure de reprise.
+const enResume = (until: string | null) =>
+  until ? `Service resumes at ${new Date(until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` : 'Service will resume very soon.'
+
 export async function showStatusBanner() {
   try {
     const r = await fetch('/api/v1/status/', { credentials: 'same-origin' })
@@ -14,7 +19,7 @@ export async function showStatusBanner() {
       const note = document.createElement('p')
       note.className = 'closed-note'
       note.setAttribute('role', 'status')
-      note.textContent = s.maintenance ? 'Les inscriptions sont suspendues pendant la maintenance. Revenez un peu plus tard.' : 'Les inscriptions sont fermées pour le moment. Revenez bientôt.'
+      note.textContent = EN ? (s.maintenance ? 'Sign-ups are paused during maintenance. Please come back a little later.' : 'Sign-ups are closed for now. Please come back soon.') : s.maintenance ? 'Les inscriptions sont suspendues pendant la maintenance. Revenez un peu plus tard.' : 'Les inscriptions sont fermées pour le moment. Revenez bientôt.'
       signup.before(note)
       signup.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((el) => (el.disabled = true))
     }
@@ -25,8 +30,8 @@ export async function showStatusBanner() {
       box.className = 'closed-note closed-note--login'
       box.setAttribute('role', 'status')
       const title = document.createElement('strong')
-      title.textContent = 'PocketManager est en maintenance.'
-      box.append(title, document.createElement('br'), document.createTextNode(s.resume || 'Le service reprendra très bientôt.'), document.createElement('br'), document.createTextNode('Vos données sont en sécurité. Seule l’équipe peut se connecter en attendant.'))
+      title.textContent = EN ? 'PocketManager is under maintenance.' : 'PocketManager est en maintenance.'
+      box.append(title, document.createElement('br'), document.createTextNode(EN ? enResume(s.until) : s.resume || 'Le service reprendra très bientôt.'), document.createElement('br'), document.createTextNode(EN ? 'Your data is safe. Only the team can sign in meanwhile.' : 'Vos données sont en sécurité. Seule l’équipe peut se connecter en attendant.'))
       login.before(box)
     }
     if (!s.maintenance) return
@@ -34,8 +39,8 @@ export async function showStatusBanner() {
     bar.className = 'maint-banner'
     bar.setAttribute('role', 'status')
     const strong = document.createElement('strong')
-    strong.textContent = 'Maintenance en cours. '
-    bar.append(strong, document.createTextNode(s.message))
+    strong.textContent = EN ? 'Maintenance in progress. ' : 'Maintenance en cours. '
+    bar.append(strong, document.createTextNode(EN ? enResume(s.until) : s.message))
     document.body.prepend(bar)
     // Un seul bandeau en haut de l'écran : pendant la maintenance, celui de l'offre (ou du site) s'efface.
     document.querySelector<HTMLElement>('p.banner')?.setAttribute('hidden', '')

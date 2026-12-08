@@ -1,0 +1,10 @@
+{% autoescape off %}
+Hello {{ name }},
+
+Someone just signed in to your PocketManager account from a device we did not know:
+{{ device }}, on {{ when }}
+
+Was it you? Then there is nothing to do.
+It was not you? Change your password now: {{ reset }}
+Your devices: {{ settings_url }}
+{% endautoescape %}

@@ -5,6 +5,7 @@
 
 type Turn = { role: 'user' | 'assistant'; content: string }
 
+const EN = document.documentElement.lang === 'en'
 const box = document.querySelector<HTMLElement>('[data-chat]')
 const log = box?.querySelector<HTMLOListElement>('[data-chatlog]')
 const form = box?.querySelector<HTMLFormElement>('[data-composer]')
@@ -43,7 +44,7 @@ async function ask(question: string) {
   if (!q || !box || !endpoint) return
   add('user', q)
   setBusy(true)
-  const pending = add('ai', 'Pocket AI réfléchit…')
+  const pending = add('ai', EN ? 'Pocket AI is thinking…' : 'Pocket AI réfléchit…')
   pending.classList.add('msg--pending')
   try {
     const r = await fetch(endpoint, {
@@ -53,14 +54,14 @@ async function ask(question: string) {
       body: JSON.stringify({ message: q, history: history.slice(-4) }),
     })
     const data = (await r.json().catch(() => ({}))) as { reply?: string; detail?: string }
-    if (!r.ok) throw new Error(data.detail || 'Pocket AI ne répond pas pour le moment. Réessayez dans une minute.')
-    const reply = data.reply?.trim() || 'Je n’ai pas de réponse à cette question.'
+    if (!r.ok) throw new Error((EN ? '' : data.detail) || (EN ? 'Pocket AI is not responding right now. Please try again in a minute.' : 'Pocket AI ne répond pas pour le moment. Réessayez dans une minute.'))
+    const reply = data.reply?.trim() || (EN ? 'I do not have an answer to that question.' : 'Je n’ai pas de réponse à cette question.')
     pending.classList.remove('msg--pending')
     pending.textContent = reply
     history.push({ role: 'user', content: q }, { role: 'assistant', content: reply })
   } catch (e) {
     pending.closest('li')?.remove()
-    add('note', e instanceof Error && !(e instanceof TypeError) ? e.message : 'Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.')
+    add('note', e instanceof Error && !(e instanceof TypeError) ? e.message : EN ? 'The server is not responding. Check your connection, then try again.' : 'Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.')
   } finally {
     setBusy(false)
     input?.focus()

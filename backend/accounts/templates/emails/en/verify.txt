@@ -1,0 +1,9 @@
+{% autoescape off %}
+Hello {{ name }},
+
+To activate your account, confirm that this address is yours:
+{{ link }}
+
+This link is valid for {{ hours }} hours and works only once.
+Did not create an account? Ignore this email: nothing will be activated.
+{% endautoescape %}

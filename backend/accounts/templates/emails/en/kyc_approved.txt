@@ -1,0 +1,7 @@
+{% autoescape off %}
+Hello {{ name }},
+
+Good news: your identity is verified. You will have access to the tontine and group tontine as soon as they open. We will let you know.
+
+{{ app }}
+{% endautoescape %}

@@ -1,0 +1,7 @@
+{% autoescape off %}
+Hello {{ name }},
+
+{{ count }} sign-in attempts to your PocketManager account failed in the last hour, with a wrong password.
+Your account is protected: attempts are blocked beyond a certain number. If this was not you, choose a password you do not use anywhere else:
+{{ reset }}
+{% endautoescape %}

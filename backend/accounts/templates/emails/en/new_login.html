@@ -1,0 +1,8 @@
+{% include "emails/en/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Hello {{ name }},</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5">Someone just signed in to your PocketManager account from a device we did not know.</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5"><strong>{{ device }}</strong><br>on {{ when }}</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">Was it you? Then there is nothing to do.</p>
+<p style="margin:0 0 24px"><a href="{{ reset }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">It was not me</a></p>
+<p style="margin:0;font-size:14px;color:#4d6159">Change your password: every device will be signed out. You can also see your devices in <a href="{{ settings_url }}" style="color:#0b6b4b">Settings</a>.</p>
+{% include "emails/en/_layout_end.html" %}

@@ -1,0 +1,6 @@
+{% include "emails/en/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Hello {{ name }},</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">Someone tried to create a PocketManager account with your address, but you already have one. No new account was created.</p>
+<p style="margin:0 0 24px"><a href="{{ login }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Sign in</a></p>
+<p style="margin:0;font-size:14px;color:#4d6159">Forgot your password? <a href="{{ reset }}" style="color:#0b6b4b">Choose a new one</a>. Was this not you? You can ignore this email.</p>
+{% include "emails/en/_layout_end.html" %}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign in, PocketManager</title>
+    <meta name="description" content="Sign in to your PocketManager space." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PocketManager" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="https://pocketmanager.shop/en/sign-in.html" />
+    <meta property="og:title" content="Sign in, PocketManager" />
+    <meta property="og:description" content="Sign in to your PocketManager space." />
+    <meta property="og:image" content="https://pocketmanager.shop/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PocketManager: where your money goes, down to the last franc. Budgets, savings and debts in CFA francs." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="fr" href="https://pocketmanager.shop/connexion.html" />
+    <link rel="alternate" hreflang="en" href="https://pocketmanager.shop/en/sign-in.html" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../src/auth/auth.css" />
+  </head>
+  <body>
+    <div class="auth">
+      <header class="top">
+        <div class="container top__in">
+          <a class="wordmark" href="/en/" aria-label="PocketManager, home"><img src="/logo.png" width="36" height="36" alt="" /><span>PocketManager</span></a>
+          <a class="lang-switch" href="/en/sign-in.html" hreflang="fr" lang="fr" data-lang-switch="fr" aria-label="Version française">FR</a>
+          <p class="top__link"><span>No account yet? </span><a href="/en/sign-up.html">Create an account</a></p>
+        </div>
+      </header>
+
+      <main class="main" id="main">
+        <div class="container main__grid">
+          <div class="form-col">
+            <div class="intro">
+              <h1>Welcome back</h1>
+              <p>Pick up where you left off this morning.</p>
+            </div>
+
+            <form class="form" data-endpoint="/api/v1/auth/login/" data-next="/app.html" data-login novalidate>
+              <div class="field">
+                <label for="email">Email address</label>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" aria-describedby="email-help" placeholder="name@example.com" data-msg-required="Enter your email address." data-msg-type="This address looks incomplete. Write it like name@example.com." />
+                <p class="help" id="email-help"></p>
+              </div>
+
+              <div class="field">
+                <div class="field__top">
+                  <label for="motdepasse">Password</label>
+                  <a href="/en/forgot-password.html">Forgot your password?</a>
+                </div>
+                <div class="input-wrap">
+                  <input class="input input--pw" id="motdepasse" name="password" type="password" autocomplete="current-password" required aria-required="true" aria-describedby="mdp-help" data-msg-required="Enter your password." />
+                  <button class="reveal" type="button" data-reveal aria-controls="motdepasse" aria-pressed="false" hidden>Show</button>
+                </div>
+                <p class="help" id="mdp-help"></p>
+              </div>
+
+              <div class="field" data-otp hidden>
+                <label for="otp">Verification code</label>
+                <input class="input input--otp" id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11" aria-describedby="otp-help" />
+                <p class="help" id="otp-help">The 6 digits shown by your authenticator app, or one of your backup codes.</p>
+              </div>
+              <input type="hidden" name="ticket" data-ticket />
+
+              <button class="btn btn--primary" type="submit">Sign in</button>
+              <p class="status" data-status role="status" aria-live="polite"></p>
+              <p class="alt" data-unverified hidden><a href="/en/verify-email.html">Get a new confirmation link</a></p>
+            </form>
+
+            <p class="alt">No account yet? <a href="/en/sign-up.html">Create a free account</a></p>
+          </div>
+
+          <aside class="side" aria-label="Preview of your space">
+            <div class="tray" style="--t: var(--p-fri)" data-slot="connexion" data-kind="product" data-alt="The PocketManager dashboard, total balance and wallets">
+              <div class="screen">
+                <p class="screen__label">Total balance</p>
+                <p class="screen__total">57 500 <span class="unit">FCFA</span></p>
+                <ul class="screen__list">
+                  <li><span>Cash</span><span class="mono">15 000</span></li>
+                  <li><span>Orange Money</span><span class="mono">42 500</span></li>
+                </ul>
+              </div>
+              <div class="receipt receipt--start">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Latest expense</span><time class="mono" datetime="12:30">12:30</time></p>
+                  <p class="receipt__title">Lunch</p>
+                  <p class="receipt__amount mono">2 500 FCFA</p>
+                  <p class="receipt__meta">Orange Money, Food category</p>
+                </div>
+                <p class="stamp">Recorded</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <div class="container">© 2026 PocketManager</div>
+      </footer>
+    </div>
+    <script type="module" src="../src/auth/auth.ts"></script>
+  </body>
+</html>

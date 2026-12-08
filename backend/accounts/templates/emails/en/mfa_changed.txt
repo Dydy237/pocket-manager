@@ -1,0 +1,8 @@
+{% autoescape off %}
+Hello {{ name }},
+
+{% if on %}Two-factor authentication is now on for your account: every time you sign in, you will be asked for a code from your authenticator app. Keep your backup codes somewhere safe.{% else %}Two-factor authentication has just been turned off for your account.{% endif %}
+
+Your settings: {{ settings_url }}
+Was this not you? Change your password right away: {{ reset }}
+{% endautoescape %}

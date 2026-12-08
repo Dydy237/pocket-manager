@@ -32,7 +32,8 @@ from finance.models import Transaction, Wallet
 
 from .models import DailyVisit
 
-PATHS = {"/", "/une-journee.html", "/budgets.html", "/pocket-ai.html", "/questions.html", "/commencer.html", "/inscription.html", "/connexion.html", "/conditions.html", "/confidentialite.html"}
+PATHS = {"/", "/une-journee.html", "/budgets.html", "/pocket-ai.html", "/questions.html", "/commencer.html", "/inscription.html", "/connexion.html", "/conditions.html", "/confidentialite.html",
+         "/en/", "/en/a-day.html", "/en/budgets.html", "/en/pocket-ai.html", "/en/faq.html", "/en/get-started.html", "/en/sign-up.html", "/en/sign-in.html", "/en/terms.html", "/en/privacy.html"}
 BOT = re.compile(r"bot|crawl|spider|slurp|facebookexternalhit|whatsapp|preview|headless|lighthouse", re.I)
 SOURCE = re.compile(r"^[a-z0-9.\-_]{1,60}$")
 
@@ -51,8 +52,8 @@ class Track(APIView):
 
     def post(self, request):
         path = str(request.data.get("p") or "")[:60]
-        if path == "/index.html":
-            path = "/"
+        if path in ("/index.html", "/en/index.html", "/en"):
+            path = "/" if path == "/index.html" else "/en/"
         if path not in PATHS or BOT.search(request.headers.get("User-Agent", "")) or request.headers.get("Sec-GPC") == "1" or request.headers.get("DNT") == "1":
             return Response(status=status.HTTP_204_NO_CONTENT)
         source = _clean_source(request.data.get("s"))

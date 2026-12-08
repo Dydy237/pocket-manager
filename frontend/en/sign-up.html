@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create my account, PocketManager</title>
+    <meta name="description" content="Create your free PocketManager account to track your spending in CFA francs." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PocketManager" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="https://pocketmanager.shop/en/sign-up.html" />
+    <meta property="og:title" content="Join me on PocketManager" />
+    <meta property="og:description" content="Track your spending in CFA francs, from cash to Orange Money and MTN MoMo. Free, no ads. Create your account in two minutes." />
+    <meta property="og:image" content="https://pocketmanager.shop/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PocketManager: where your money goes, down to the last franc. Budgets, savings and debts in CFA francs." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="fr" href="https://pocketmanager.shop/inscription.html" />
+    <link rel="alternate" hreflang="en" href="https://pocketmanager.shop/en/sign-up.html" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../src/auth/auth.css" />
+  </head>
+  <body>
+    <div class="auth">
+      <header class="top">
+        <div class="container top__in">
+          <a class="wordmark" href="/en/" aria-label="PocketManager, home"><img src="/logo.png" width="36" height="36" alt="" /><span>PocketManager</span></a>
+          <a class="lang-switch" href="/en/sign-up.html" hreflang="fr" lang="fr" data-lang-switch="fr" aria-label="Version française">FR</a>
+          <p class="top__link"><span>Already have an account? </span><a href="/en/sign-in.html">Sign in</a></p>
+        </div>
+      </header>
+
+      <main class="main" id="main">
+        <div class="container main__grid">
+          <div class="form-col">
+            <div class="intro">
+              <h1>Create my account</h1>
+              <p>Free, no bank card. Two minutes is enough.</p>
+            </div>
+
+            <p class="ref-note" data-ref-note hidden>You were invited by a friend: signing up gives them a referral bonus.</p>
+            <form class="form" data-endpoint="/api/v1/auth/register/" data-done="inscription-ok" novalidate>
+              <input type="hidden" name="ref" data-ref />
+              <input type="hidden" name="lang" value="en" />
+              <div class="field">
+                <label for="nom">Your name</label>
+                <input class="input" id="nom" name="name" type="text" autocomplete="name" required aria-required="true" aria-describedby="nom-help" data-msg-required="Enter your name; it will appear in your space." />
+                <p class="help" id="nom-help">What you would like to be called.</p>
+              </div>
+
+              <div class="field">
+                <label for="email">Email address</label>
+                <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-required="true" aria-describedby="email-help" placeholder="name@example.com" data-msg-required="Enter your email address." data-msg-type="This address looks incomplete. Write it like name@example.com." />
+                <p class="help" id="email-help">We will send a confirmation link there.</p>
+              </div>
+
+              <div class="field">
+                <label for="motdepasse">Password</label>
+                <div class="input-wrap">
+                  <input class="input input--pw" id="motdepasse" name="password" type="password" autocomplete="new-password" minlength="8" required aria-required="true" aria-describedby="mdp-help" data-msg-required="Choose a password." data-msg-short="Too short: at least 8 characters." />
+                  <button class="reveal" type="button" data-reveal aria-controls="motdepasse" aria-pressed="false" hidden>Show</button>
+                </div>
+                <p class="help" id="mdp-help">At least 8 characters.</p>
+              </div>
+
+              <p class="help">By creating an account, you accept the <a href="/en/terms.html">terms of use</a> and the <a href="/en/privacy.html">privacy policy</a>.</p>
+              <button class="btn btn--primary" type="submit">Create my account</button>
+              <p class="status" data-status role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="done" id="inscription-ok" hidden>
+              <h2 tabindex="-1">Check your inbox</h2>
+              <p data-detail>If this address can receive email, we have just sent you a message. Remember to check your spam folder.</p>
+              <p class="alt">Nothing after a few minutes? <a href="/en/verify-email.html">Resend the email</a></p>
+            </div>
+
+            <p class="alt">Already have an account? <a href="/en/sign-in.html">Sign in</a></p>
+          </div>
+
+          <aside class="side" aria-label="Preview of your space">
+            <div class="tray" data-slot="inscription" data-kind="product" data-alt="The home screen of a new PocketManager account">
+              <div class="screen">
+                <p class="screen__label">Hello</p>
+                <p class="screen__total" data-bind="name">Your name</p>
+                <ul class="screen__list">
+                  <li><span>Currency</span><span>CFA franc (XAF)</span></li>
+                  <li><span>Wallets</span><span>created at the next step</span></li>
+                </ul>
+              </div>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>New account</span><span class="mono">0 FCFA</span></p>
+                  <p class="receipt__title" data-bind="email">nom@exemple.com</p>
+                  <p class="receipt__meta">Every feature included</p>
+                </div>
+                <p class="stamp">Free</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <div class="container">© 2026 PocketManager</div>
+      </footer>
+    </div>
+    <script type="module" src="../src/auth/auth.ts"></script>
+  </body>
+</html>

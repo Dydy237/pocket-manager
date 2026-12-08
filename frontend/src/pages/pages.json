@@ -2,7 +2,8 @@
   {
     "slug": "une-journee",
     "title": "Une journée avec PocketManager",
-    "desc": "Une journée de dépenses en FCFA, du moto-taxi du matin au point du soir, notée reçu par reçu dans PocketManager."
+    "desc": "Une journée de dépenses en FCFA, du moto-taxi du matin au point du soir, notée reçu par reçu dans PocketManager.",
+    "en": "/en/a-day.html"
   },
   {
     "slug": "budgets",
@@ -10,7 +11,8 @@
     "desc": "Répartissez votre revenu du mois par catégorie et recevez une alerte à 75 %, 90 % et 100 % de chaque plafond.",
     "scripts": [
       "./src/pages/budgets.ts"
-    ]
+    ],
+    "en": "/en/budgets.html"
   },
   {
     "slug": "pocket-ai",
@@ -18,21 +20,25 @@
     "desc": "Posez vos questions d’argent en français. Pocket AI répond avec les chiffres de votre propre compte.",
     "scripts": [
       "./src/pages/chat.ts"
-    ]
+    ],
+    "en": "/en/pocket-ai.html"
   },
   {
     "slug": "questions",
     "title": "Questions fréquentes, PocketManager",
-    "desc": "Gratuité, données personnelles, Orange Money et MTN MoMo, installation sur téléphone : les réponses."
+    "desc": "Gratuité, données personnelles, Orange Money et MTN MoMo, installation sur téléphone : les réponses.",
+    "en": "/en/faq.html"
   },
   {
     "slug": "confidentialite",
     "title": "Confidentialité, PocketManager",
-    "desc": "Ce que PocketManager garde, pourquoi, combien de temps, et ce qu’il ne fait jamais de vos données."
+    "desc": "Ce que PocketManager garde, pourquoi, combien de temps, et ce qu’il ne fait jamais de vos données.",
+    "en": "/en/privacy.html"
   },
   {
     "slug": "conditions",
     "title": "Conditions d’utilisation, PocketManager",
-    "desc": "Les règles d’utilisation de PocketManager, en clair."
+    "desc": "Les règles d’utilisation de PocketManager, en clair.",
+    "en": "/en/terms.html"
   }
 ]

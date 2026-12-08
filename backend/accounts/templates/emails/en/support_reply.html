@@ -1,0 +1,6 @@
+{% include "emails/en/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Hello {{ name }},</p>
+<p style="margin:0 0 8px;font-size:16px">The PocketManager team replied to your request “{{ ticket_subject }}”:</p>
+<p style="margin:0 0 24px;padding:12px 16px;background:#f3f7f5;border-radius:10px;font-size:16px;line-height:1.6;white-space:pre-line">{{ body }}</p>
+<p style="margin:0"><a href="{{ link }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">See the conversation</a></p>
+{% include "emails/en/_layout_end.html" %}

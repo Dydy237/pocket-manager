@@ -1,0 +1,9 @@
+{% autoescape off %}
+Hello {{ name }},
+
+The PocketManager team replied to your request “{{ ticket_subject }}”:
+
+{{ body }}
+
+See the conversation and reply: {{ link }}
+{% endautoescape %}

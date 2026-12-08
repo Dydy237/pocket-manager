@@ -1,0 +1,6 @@
+{% include "emails/en/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Hello {{ name }},</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">{% if on %}Two-factor authentication is now on for your account: every time you sign in, you will be asked for a code from your authenticator app. Keep your backup codes somewhere safe.{% else %}Two-factor authentication has just been turned off for your account.{% endif %}</p>
+<p style="margin:0 0 24px"><a href="{{ settings_url }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">See my settings</a></p>
+<p style="margin:0;font-size:14px;color:#4d6159">Was this not you? Change your password right away: <a href="{{ reset }}" style="color:#4d6159">{{ reset }}</a></p>
+{% include "emails/en/_layout_end.html" %}

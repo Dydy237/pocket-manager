@@ -1,0 +1,9 @@
+{% autoescape off %}
+Hello {{ name }},
+
+Someone tried to create a PocketManager account with your address, but you already have one. No new account was created.
+
+Sign in: {{ login }}
+Forgot your password? Choose a new one: {{ reset }}
+Was this not you? You can ignore this email.
+{% endautoescape %}

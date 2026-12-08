@@ -29,10 +29,44 @@ def _deliver(msg: EmailMultiAlternatives, template: str) -> bool:
     return False
 
 
+# Comptes anglophones (inscrits depuis /en/) : gabarits emails/en/, objets traduits, liens vers les pages /en/.
+EN_SUBJECTS = {
+    "verify": "Confirm your email address", "activated": "Your PocketManager account is active",
+    "already_registered": "A sign-up with your address", "reset": "Choose a new password",
+    "new_login": "New sign-in to your account", "failed_logins": "Sign-in attempts on your account",
+    "password_changed": "Your password has been changed", "kyc_approved": "Your identity is verified",
+    "kyc_rejected": "Your identity file needs to be completed",
+}
+EN_PAGES = {
+    "/connexion.html": "/en/sign-in.html", "/inscription.html": "/en/sign-up.html", "/mot-de-passe-oublie.html": "/en/forgot-password.html",
+    "/nouveau-mot-de-passe.html": "/en/new-password.html", "/verifier-email.html": "/en/verify-email.html",
+}
+
+
+def is_en(user) -> bool:
+    return getattr(user, "language", "fr") == "en"
+
+
+def _localise(user, subject: str, template: str, ctx: dict):
+    if not is_en(user):
+        return subject, f"emails/{template}", ctx
+    for k, v in list(ctx.items()):
+        if isinstance(v, str) and v.startswith(settings.FRONTEND_URL):
+            for fr, en in EN_PAGES.items():
+                v = v.replace(f"{settings.FRONTEND_URL}{fr}", f"{settings.FRONTEND_URL}{en}")
+            ctx[k] = v
+    if template == "support_reply":
+        subject = f"Reply to your request: {ctx.get('ticket_subject', '')}"[:120]
+    elif template == "mfa_changed":
+        subject = "Two-factor authentication turned on" if ctx.get("on") else "Two-factor authentication turned off"
+    return EN_SUBJECTS.get(template, subject), f"emails/en/{template}", ctx
+
+
 def _build(user, subject: str, template: str, **ctx) -> EmailMultiAlternatives:
     ctx = {"name": user.name, "site": settings.FRONTEND_URL, **ctx}
-    text = render_to_string(f"emails/{template}.txt", ctx)
-    html = render_to_string(f"emails/{template}.html", ctx)
+    subject, base, ctx = _localise(user, subject, template, ctx)
+    text = render_to_string(f"{base}.txt", ctx)
+    html = render_to_string(f"{base}.html", ctx)
     sender_domain = parseaddr(settings.DEFAULT_FROM_EMAIL)[1].rpartition("@")[2] or None
     headers = {
         # Message-ID au nom de notre domaine (et non du nom de la machine) : mieux noté par les filtres anti-spam.
@@ -74,7 +108,7 @@ def send_reset(user, raw_token: str) -> None:
 
 
 def send_new_login(user, device: str, when) -> None:
-    return _send(user, "Nouvelle connexion à votre compte", "new_login", device=device, when=when.strftime("%d/%m/%Y à %H:%M"),
+    return _send(user, "Nouvelle connexion à votre compte", "new_login", device=device, when=when.strftime("%d/%m/%Y at %H:%M" if is_en(user) else "%d/%m/%Y à %H:%M"),
           settings_url=f"{settings.FRONTEND_URL}/app.html#/parametres", reset=f"{settings.FRONTEND_URL}/mot-de-passe-oublie.html")
 
 

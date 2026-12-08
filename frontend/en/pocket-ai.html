@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pocket AI, the PocketManager assistant</title>
+    <meta name="description" content="Ask your money questions in English or French. Pocket AI answers with the figures from your own account." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PocketManager" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="https://pocketmanager.shop/en/pocket-ai.html" />
+    <meta property="og:title" content="Pocket AI, the PocketManager assistant" />
+    <meta property="og:description" content="Ask your money questions in English or French. Pocket AI answers with the figures from your own account." />
+    <meta property="og:image" content="https://pocketmanager.shop/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PocketManager: where your money goes, down to the last franc. Budgets, savings and debts in CFA francs." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="fr" href="https://pocketmanager.shop/pocket-ai.html" />
+    <link rel="alternate" hreflang="en" href="https://pocketmanager.shop/en/pocket-ai.html" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../src/pages/pages.css" />
+    <script>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <p class="banner"><span class="container">Free for everyone, no subscription, no ads.</span></p>
+    <header class="bar" data-bar>
+      <div class="container bar__in">
+        <a class="wordmark" href="/en/" aria-label="PocketManager, home"><img src="/logo.png" width="40" height="40" alt="" /><span>PocketManager</span></a>
+        <nav class="bar__nav" aria-label="Sections">
+          <a href="/en/a-day.html">A day</a>
+          <a href="/en/budgets.html">Budgets</a>
+          <a href="/en/pocket-ai.html" aria-current="page">Pocket AI</a>
+          <a href="/en/faq.html">Questions</a>
+        </nav>
+        <a class="lang-switch" href="/pocket-ai.html" hreflang="fr" lang="fr" data-lang-switch="fr" aria-label="Version française">FR</a>
+        <a class="btn btn--quiet btn--sm" href="/en/get-started.html">Get started</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="container page-head__in">
+          <h1 class="ai-title"><img class="ai-badge" src="/pocket-ai.png" width="64" height="64" alt="Pocket AI logo" /><span>Ask, in English or French</span></h1>
+          <p class="lead">It reads your transactions and answers with your own figures.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Chat with Pocket AI">
+        <div class="container ai">
+          <div class="chatbox" data-chat data-endpoint="/api/v1/ai/public-chat/" data-slot="chat" data-kind="product" data-alt="A conversation with Pocket AI">
+            <ol class="chatlog" role="log" aria-live="polite" aria-label="Conversation" data-chatlog>
+              <li class="msg msg--note">Ask a question about PocketManager or about managing your money. With a free account, Pocket AI also answers with your own transactions.</li>
+            </ol>
+            <form class="composer" data-composer>
+              <div class="chips" aria-label="Questions to try">
+                <button class="chip" type="button" data-ask>Is it really free?</button>
+                <button class="chip" type="button" data-ask>How do I make a budget?</button>
+                <button class="chip" type="button" data-ask>Does it work with MoMo?</button>
+              </div>
+              <label class="visually-hidden" for="question">Your question</label>
+              <div class="composer__row">
+                <input class="input" id="question" name="question" type="text" autocomplete="off" maxlength="500" placeholder="Ask your question" required />
+                <button class="btn btn--primary" type="submit">Send</button>
+              </div>
+            </form>
+          </div>
+
+          <dl class="ai__rules">
+            <div><dt>It reads your numbers</dt><dd>Income, expenses, budgets and goals from your account, nothing else.</dd></div>
+            <div><dt>It does not guess</dt><dd>If a transaction is missing, it says so instead of making up a balance.</dd></div>
+            <div><dt>It only sees you</dt><dd>No data from any other user, ever.</dd></div>
+            <div><dt>It is an assistant</dt><dd>For important decisions, talk to a financial adviser.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="close" id="get-started">
+        <div class="container close__in">
+          <h2>Start with today’s balance</h2>
+          <div class="close__act">
+            <a class="btn btn--primary" href="/en/sign-up.html">Create my free account</a>
+            <p class="terms">An email, a password, your first wallet.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="container foot__in">
+        <p class="foot__letter">Thank you for trusting us with your accounts. They remain yours.</p>
+        <p class="foot__sign">The PocketManager team, <time datetime="2026-12">December 2026</time></p>
+        <nav class="foot__nav" aria-label="Footer">
+          <a href="/en/a-day.html">A day</a>
+          <a href="/en/budgets.html">Budgets</a>
+          <a href="/en/pocket-ai.html">Pocket AI</a>
+          <a href="/en/faq.html">Questions</a>
+          <a href="/pocket-ai.html" hreflang="fr" lang="fr" data-lang-switch="fr">Version française</a>
+        </nav>
+        <p class="foot__legal">© 2026 PocketManager · <a href="/en/privacy.html">Privacy</a> · <a href="/en/terms.html">Terms</a></p>
+      </div>
+    </footer>
+
+    <script type="module" src="../src/landing/landing.ts"></script>
+    <script type="module" src="../src/pages/chat.ts"></script>
+  </body>
+</html>

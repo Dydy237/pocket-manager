@@ -1,0 +1,35 @@
+      <section class="page-head">
+        <div class="container page-head__in">
+          <h1 class="ai-title"><img class="ai-badge" src="/pocket-ai.png" width="64" height="64" alt="Pocket AI logo" /><span>Ask, in English or French</span></h1>
+          <p class="lead">It reads your transactions and answers with your own figures.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Chat with Pocket AI">
+        <div class="container ai">
+          <div class="chatbox" data-chat data-endpoint="/api/v1/ai/public-chat/" data-slot="chat" data-kind="product" data-alt="A conversation with Pocket AI">
+            <ol class="chatlog" role="log" aria-live="polite" aria-label="Conversation" data-chatlog>
+              <li class="msg msg--note">Ask a question about PocketManager or about managing your money. With a free account, Pocket AI also answers with your own transactions.</li>
+            </ol>
+            <form class="composer" data-composer>
+              <div class="chips" aria-label="Questions to try">
+                <button class="chip" type="button" data-ask>Is it really free?</button>
+                <button class="chip" type="button" data-ask>How do I make a budget?</button>
+                <button class="chip" type="button" data-ask>Does it work with MoMo?</button>
+              </div>
+              <label class="visually-hidden" for="question">Your question</label>
+              <div class="composer__row">
+                <input class="input" id="question" name="question" type="text" autocomplete="off" maxlength="500" placeholder="Ask your question" required />
+                <button class="btn btn--primary" type="submit">Send</button>
+              </div>
+            </form>
+          </div>
+
+          <dl class="ai__rules">
+            <div><dt>It reads your numbers</dt><dd>Income, expenses, budgets and goals from your account, nothing else.</dd></div>
+            <div><dt>It does not guess</dt><dd>If a transaction is missing, it says so instead of making up a balance.</dd></div>
+            <div><dt>It only sees you</dt><dd>No data from any other user, ever.</dd></div>
+            <div><dt>It is an assistant</dt><dd>For important decisions, talk to a financial adviser.</dd></div>
+          </dl>
+        </div>
+      </section>

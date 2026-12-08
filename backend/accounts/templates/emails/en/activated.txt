@@ -1,0 +1,8 @@
+{% autoescape off %}
+Hello {{ name }},
+
+Your address is confirmed: your PocketManager account is active.
+Sign in here: {{ login }}
+
+Was this not you? Reply to this email to let us know.
+{% endautoescape %}

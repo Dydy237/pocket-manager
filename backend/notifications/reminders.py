@@ -50,6 +50,14 @@ def _first(name: str) -> str:
 
 def inactive_message(user, stage: int, days: int) -> tuple[str, str]:
     n = _first(user.name)
+    if getattr(user, "language", "fr") == "en":
+        return [
+            (f"{n}, your accounts are waiting", "Two days away: record your latest expenses in 30 seconds."),
+            ("Where did your money go this week?", f"{n}, open PocketManager to see where you stand before the month ends."),
+            ("A week without tracking", "One minute is enough to bring your accounts up to date. Your budgets are waiting."),
+            ("Your budget is moving on without you", f"{n}, it has been two weeks. Take back control: every franc counts."),
+            ("We are keeping your place", "Your data is still here, safe. Come back whenever you like."),
+        ][stage]
     return [
         (f"{n}, vos comptes vous attendent", "Deux jours sans passer : notez vos dernières dépenses en 30 secondes."),
         ("Où est passé votre argent cette semaine ?", f"{n}, ouvrez PocketManager pour voir où vous en êtes avant la fin du mois."),
@@ -88,13 +96,19 @@ def plan_for(u, now) -> Plan | None:
         return None  # absent, mais déjà relancé à ce palier (ou cinq fois) : on attend
     days_no_entry = (now - (u.last_tx or u.date_joined)).days
     if days_no_entry >= NO_ENTRY_DAYS:
-        return Plan(u, ReminderLog.Kind.NO_ENTRY, days_no_entry, f"Rien noté depuis {days_no_entry} jours",
-                    "Une dépense oubliée ? Notez-la pendant que vous y pensez.", f"{APP}#/transactions?ajouter=1")
+        en = getattr(u, "language", "fr") == "en"
+        return Plan(u, ReminderLog.Kind.NO_ENTRY, days_no_entry,
+                    f"Nothing recorded for {days_no_entry} days" if en else f"Rien noté depuis {days_no_entry} jours",
+                    "A forgotten expense? Record it while you think of it." if en else "Une dépense oubliée ? Notez-la pendant que vous y pensez.",
+                    f"{APP}#/transactions?ajouter=1")
     if u.goal_title:
         days_no_save = (now - (u.last_save or u.goal_created)).days
         if days_no_save >= SAVINGS_DAYS:
-            return Plan(u, ReminderLog.Kind.SAVINGS, days_no_save, f"Votre objectif « {u.goal_title[:40]} » vous attend",
-                        "Même 500 FCFA cette semaine le rapprochent. Mettez un peu de côté aujourd’hui.", f"{APP}#/epargne")
+            en = getattr(u, "language", "fr") == "en"
+            return Plan(u, ReminderLog.Kind.SAVINGS, days_no_save,
+                        f"Your goal “{u.goal_title[:40]}” is waiting" if en else f"Votre objectif « {u.goal_title[:40]} » vous attend",
+                        "Even 500 FCFA this week brings it closer. Set a little aside today." if en else "Même 500 FCFA cette semaine le rapprochent. Mettez un peu de côté aujourd’hui.",
+                        f"{APP}#/epargne")
     return None
 
 

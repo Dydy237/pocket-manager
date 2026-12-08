@@ -1,0 +1,8 @@
+{% autoescape off %}
+Hello {{ name }},
+
+We could not validate your identity file, for the following reason:
+{{ reason }}
+
+You can send a new file from the Tontine section: {{ app }}
+{% endautoescape %}

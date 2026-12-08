@@ -159,3 +159,10 @@ select.input { appearance: none; padding-inline-end: var(--space-2xl); backgroun
 /* Sous un lien non valable, le formulaire de renvoi s'affiche sans répéter le titre */
 [data-state="invalid"]:not([hidden]) + [data-state="resend"] > .intro { display: none; }
 .input--otp { font-family: var(--font-outlier); letter-spacing: 0.2em; font-size: var(--text-lg); }
+.lang-switch { display: inline-grid; place-items: center; min-width: 40px; min-height: 36px; margin-inline-start: auto; padding: 0 var(--space-xs); border-radius: var(--radius-pill); box-shadow: 0 0 0 1px var(--color-rule); color: var(--color-ink-2); font: 600 var(--text-xs)/1 var(--font-body); letter-spacing: 0.06em; text-decoration: none; }
+.lang-switch:hover { color: var(--color-accent-deep); box-shadow: 0 0 0 1px var(--color-accent); }
+.lang-switch:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.top__in .lang-switch + .top__link { margin-inline-start: var(--space-sm); }
+.lang-hint { position: fixed; left: var(--space-md); right: var(--space-md); bottom: var(--space-md); z-index: var(--z-toast); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); max-width: 32rem; margin-inline: auto; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); box-shadow: var(--shadow-lift); }
+.lang-hint a { color: var(--color-accent-soft); font-weight: 600; }
+.lang-hint button { border: 0; background: transparent; color: var(--color-paper-3); font: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; }

@@ -2,6 +2,7 @@
 import '../pwa'
 import '../status-banner'
 import '../track'
+import '../lang'
 
 const fcfa = new Intl.NumberFormat('fr-FR')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches

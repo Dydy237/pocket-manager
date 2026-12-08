@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Budgets in CFA francs, PocketManager</title>
+    <meta name="description" content="Split your monthly income by category and get an alert at 75%, 90% and 100% of every limit." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PocketManager" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="https://pocketmanager.shop/en/budgets.html" />
+    <meta property="og:title" content="Budgets in CFA francs, PocketManager" />
+    <meta property="og:description" content="Split your monthly income by category and get an alert at 75%, 90% and 100% of every limit." />
+    <meta property="og:image" content="https://pocketmanager.shop/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PocketManager: where your money goes, down to the last franc. Budgets, savings and debts in CFA francs." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="fr" href="https://pocketmanager.shop/budgets.html" />
+    <link rel="alternate" hreflang="en" href="https://pocketmanager.shop/en/budgets.html" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../src/pages/pages.css" />
+    <script>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <p class="banner"><span class="container">Free for everyone, no subscription, no ads.</span></p>
+    <header class="bar" data-bar>
+      <div class="container bar__in">
+        <a class="wordmark" href="/en/" aria-label="PocketManager, home"><img src="/logo.png" width="40" height="40" alt="" /><span>PocketManager</span></a>
+        <nav class="bar__nav" aria-label="Sections">
+          <a href="/en/a-day.html">A day</a>
+          <a href="/en/budgets.html" aria-current="page">Budgets</a>
+          <a href="/en/pocket-ai.html">Pocket AI</a>
+          <a href="/en/faq.html">Questions</a>
+        </nav>
+        <a class="lang-switch" href="/budgets.html" hreflang="fr" lang="fr" data-lang-switch="fr" aria-label="Version française">FR</a>
+        <a class="btn btn--quiet btn--sm" href="/en/get-started.html">Get started</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="container page-head__in">
+          <h1>One limit per category</h1>
+          <p class="lead">Split the month’s income, then let PocketManager do the counting.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="planner-title">
+        <div class="container">
+          <div class="head">
+            <h2 id="planner-title">Try it with your month</h2>
+            <p class="lead">Nothing is saved: the calculation happens in your browser.</p>
+          </div>
+          <div class="planner" data-planner>
+            <form class="planner__form" onsubmit="return false">
+              <div class="field">
+                <label for="revenu">Monthly income</label>
+                <div class="input-wrap">
+                  <input class="input" id="revenu" name="revenu" type="number" inputmode="numeric" min="0" step="1000" value="150000" aria-describedby="revenu-help" />
+                  <span class="unit-tag">FCFA</span>
+                </div>
+                <p class="help" id="revenu-help">Salary, trade, everything coming in this month.</p>
+              </div>
+
+              <fieldset class="cat-rows">
+                <legend class="rows-legend">Limits by category</legend>
+                <div class="cat"><label for="c-alim">Food<span class="share" data-share="c-alim"></span></label><div class="input-wrap"><input class="input" id="c-alim" type="number" inputmode="numeric" min="0" step="1000" value="50000" data-cat="Food" /><span class="unit-tag">FCFA</span></div></div>
+                <div class="cat"><label for="c-loyer">Rent<span class="share" data-share="c-loyer"></span></label><div class="input-wrap"><input class="input" id="c-loyer" type="number" inputmode="numeric" min="0" step="1000" value="40000" data-cat="Rent" /><span class="unit-tag">FCFA</span></div></div>
+                <div class="cat"><label for="c-transport">Transport<span class="share" data-share="c-transport"></span></label><div class="input-wrap"><input class="input" id="c-transport" type="number" inputmode="numeric" min="0" step="1000" value="25000" data-cat="Transport" /><span class="unit-tag">FCFA</span></div></div>
+                <div class="cat"><label for="c-net">Internet and phone<span class="share" data-share="c-net"></span></label><div class="input-wrap"><input class="input" id="c-net" type="number" inputmode="numeric" min="0" step="1000" value="10000" data-cat="Internet and phone" /><span class="unit-tag">FCFA</span></div></div>
+                <div class="cat"><label for="c-epargne">Savings<span class="share" data-share="c-epargne"></span></label><div class="input-wrap"><input class="input" id="c-epargne" type="number" inputmode="numeric" min="0" step="1000" value="15000" data-cat="Savings" /><span class="unit-tag">FCFA</span></div></div>
+              </fieldset>
+            </form>
+
+            <aside class="planner__result" aria-live="polite" data-slot="budget" data-kind="product" data-alt="The PocketManager monthly budget screen">
+              <p class="result__label">Left to allocate</p>
+              <p class="result__fig"><span class="figure" data-left>10 000</span> <span>FCFA</span></p>
+              <ul class="result__list">
+                <li><span>Income</span><span class="mono" data-income>150 000</span></li>
+                <li><span>Allocated</span><span class="mono" data-spent>140 000</span></li>
+              </ul>
+              <p class="result__state" data-state>Your budget fits within the month’s income.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tint">
+        <div class="container">
+          <div class="head head--split">
+            <h2>Three alerts, no surprises</h2>
+            <p class="lead">At 75%, 90% and 100% of every limit.</p>
+          </div>
+          <ul class="alerts" data-slot="alertes" data-kind="product" data-alt="PocketManager budget notifications">
+            <li>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Alert</span><span class="mono">75%</span></p>
+                  <p class="receipt__title">Transport</p>
+                  <p class="receipt__meta">18 750 of 25 000 FCFA. 6 250 left.</p>
+                </div>
+                <p class="stamp mono">75%</p>
+              </div>
+            </li>
+            <li>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Alert</span><span class="mono">90%</span></p>
+                  <p class="receipt__title">Internet and phone</p>
+                  <p class="receipt__meta">9 000 of 10 000 FCFA. 1 000 left.</p>
+                </div>
+                <p class="stamp mono">90%</p>
+              </div>
+            </li>
+            <li>
+              <div class="receipt">
+                <div class="receipt__body">
+                  <p class="receipt__head"><span>Alert</span><span class="mono">100%</span></p>
+                  <p class="receipt__title">Rent</p>
+                  <p class="receipt__meta">40 000 of 40 000 FCFA. Limit reached.</p>
+                </div>
+                <p class="stamp stamp--grey mono">Reached</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="close" id="get-started">
+        <div class="container close__in">
+          <h2>Start with today’s balance</h2>
+          <div class="close__act">
+            <a class="btn btn--primary" href="/en/sign-up.html">Create my free account</a>
+            <p class="terms">An email, a password, your first wallet.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="container foot__in">
+        <p class="foot__letter">Thank you for trusting us with your accounts. They remain yours.</p>
+        <p class="foot__sign">The PocketManager team, <time datetime="2026-12">December 2026</time></p>
+        <nav class="foot__nav" aria-label="Footer">
+          <a href="/en/a-day.html">A day</a>
+          <a href="/en/budgets.html">Budgets</a>
+          <a href="/en/pocket-ai.html">Pocket AI</a>
+          <a href="/en/faq.html">Questions</a>
+          <a href="/budgets.html" hreflang="fr" lang="fr" data-lang-switch="fr">Version française</a>
+        </nav>
+        <p class="foot__legal">© 2026 PocketManager · <a href="/en/privacy.html">Privacy</a> · <a href="/en/terms.html">Terms</a></p>
+      </div>
+    </footer>
+
+    <script type="module" src="../src/landing/landing.ts"></script>
+    <script type="module" src="../src/pages/budgets.ts"></script>
+  </body>
+</html>

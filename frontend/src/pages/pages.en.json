@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "a-day",
+    "fr": "/une-journee.html",
+    "title": "A day with PocketManager",
+    "desc": "A day of spending in CFA francs, from the morning moto-taxi to the evening check-in, recorded receipt by receipt in PocketManager."
+  },
+  {
+    "slug": "budgets",
+    "fr": "/budgets.html",
+    "title": "Budgets in CFA francs, PocketManager",
+    "desc": "Split your monthly income by category and get an alert at 75%, 90% and 100% of every limit.",
+    "scripts": [
+      "../src/pages/budgets.ts"
+    ]
+  },
+  {
+    "slug": "pocket-ai",
+    "fr": "/pocket-ai.html",
+    "title": "Pocket AI, the PocketManager assistant",
+    "desc": "Ask your money questions in English or French. Pocket AI answers with the figures from your own account.",
+    "scripts": [
+      "../src/pages/chat.ts"
+    ]
+  },
+  {
+    "slug": "faq",
+    "fr": "/questions.html",
+    "title": "Frequently asked questions, PocketManager",
+    "desc": "Price, personal data, Orange Money and MTN MoMo, installing on your phone: the answers."
+  },
+  {
+    "slug": "privacy",
+    "fr": "/confidentialite.html",
+    "title": "Privacy, PocketManager",
+    "desc": "What PocketManager keeps, why, for how long, and what it never does with your data."
+  },
+  {
+    "slug": "terms",
+    "fr": "/conditions.html",
+    "title": "Terms of use, PocketManager",
+    "desc": "The rules for using PocketManager, in plain words."
+  }
+]

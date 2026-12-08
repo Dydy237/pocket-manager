@@ -9,6 +9,7 @@ class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField(max_length=254)
     password = serializers.CharField(write_only=True, max_length=128, trim_whitespace=False, style={"input_type": "password"})
     ref = serializers.CharField(max_length=16, required=False, allow_blank=True)  # code de parrainage, facultatif
+    lang = serializers.ChoiceField(choices=["fr", "en"], required=False, default="fr")  # page d'inscription utilisée
 
     def validate_email(self, value):
         return normalize_email(value)
@@ -57,7 +58,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "name", "currency", "theme", "remind_entry", "is_email_verified", "is_staff", "date_joined", "avatar"]
+        fields = ["id", "email", "name", "currency", "theme", "language", "remind_entry", "is_email_verified", "is_staff", "date_joined", "avatar"]
         read_only_fields = ["id", "email", "is_email_verified", "is_staff", "date_joined", "avatar"]
 
     def get_avatar(self, obj):

@@ -134,7 +134,7 @@ class RegisterView(APIView):
         existing = User.objects.filter(email=data["email"]).first()
         if existing is None:
             with transaction.atomic():
-                user = User.objects.create_user(email=data["email"], password=data["password"], name=data["name"])
+                user = User.objects.create_user(email=data["email"], password=data["password"], name=data["name"], language=data.get("lang", "fr"))
                 raw = EmailVerificationToken.issue(user)
                 referrals.attach(user, data.get("ref", ""), client_ip(request))
             emails.send_verification(user, raw)

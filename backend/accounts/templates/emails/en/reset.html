@@ -1,0 +1,7 @@
+{% include "emails/en/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Hello {{ name }},</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">You asked to choose a new password for PocketManager.</p>
+<p style="margin:0 0 24px"><a href="{{ link }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Choose a new password</a></p>
+<p style="margin:0 0 8px;font-size:14px;color:#4d6159">This link is valid for one hour and works only once.</p>
+<p style="margin:0;font-size:14px;color:#4d6159">Did not ask for this? Ignore this email: your password stays the same.</p>
+{% include "emails/en/_layout_end.html" %}

@@ -1,0 +1,7 @@
+{% include "emails/en/_layout_start.html" %}
+<p style="margin:0 0 16px;font-size:16px">Hello {{ name }},</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5">We could not validate your identity file, for the following reason:</p>
+<p style="margin:0 0 24px;padding:12px 16px;background:#f3f7f5;border-radius:10px;font-size:16px;line-height:1.5">{{ reason }}</p>
+<p style="margin:0 0 24px;font-size:16px;line-height:1.5">You can send a new file from the Tontine section.</p>
+<p style="margin:0 0 24px"><a href="{{ app }}" style="display:inline-block;padding:14px 24px;background:#0b6b4b;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold">Complete my file</a></p>
+{% include "emails/en/_layout_end.html" %}

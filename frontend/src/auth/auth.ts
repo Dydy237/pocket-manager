@@ -4,18 +4,41 @@
 
 import '../status-banner'
 import '../track'
+import '../lang'
 
 const fcfa = new Intl.NumberFormat('fr-FR')
+// Pages anglaises (/en/) : mêmes formulaires ; les messages du serveur, en français, sont traduits par leur code.
+const EN = document.documentElement.lang === 'en'
+const EN_CODES: Record<string, string> = {
+  invalid_credentials: 'Wrong email or password.',
+  email_not_verified: 'Confirm your email address first with the link we sent you. You can ask for a new one.',
+  registration_closed: 'Sign-ups are closed for now. Please come back soon.',
+  throttled: 'Too many attempts. Please wait before trying again.',
+  maintenance: 'PocketManager is under maintenance. Please come back a little later.',
+  invalid_token: 'This link is no longer valid. Ask for a new email.',
+  already_verified: 'Your account is already active. You can sign in.',
+  otp_required: 'Enter the 6-digit code from your authenticator app.',
+  mfa_bad_code: 'Wrong or expired code. Sign in again if needed.',
+  invalid: 'Please check the highlighted fields.',
+}
+const EN_FIELDS: Record<string, string> = {
+  password: 'Choose a stronger password: at least 8 characters, not too common, and not close to your name or email.',
+  email: 'Enter a valid email address.',
+  name: 'Enter your name, without special characters.',
+  token: 'This link is incomplete or no longer valid.',
+}
+const say = (data: { detail?: string; code?: string }, ok: boolean) =>
+  EN ? (ok ? '' : (data.code && EN_CODES[data.code]) || 'That did not work. Please try again in a minute.') : (data.detail ?? (ok ? '' : 'Cela n’a pas abouti. Réessayez dans une minute.'))
 const nbsp = (s: string) => s.replace(/[  ]/g, ' ')
 
 type Field = HTMLInputElement | HTMLSelectElement
 
 function messageFor(el: Field): string {
   const v = el.validity
-  if (v.valueMissing) return el.dataset.msgRequired ?? 'Ce champ est à remplir.'
-  if (v.typeMismatch) return el.dataset.msgType ?? 'Le format ne correspond pas.'
-  if (v.tooShort) return el.dataset.msgShort ?? `Au moins ${(el as HTMLInputElement).minLength} caractères.`
-  if (v.rangeUnderflow || v.badInput || v.patternMismatch) return el.dataset.msgFormat ?? 'Cette valeur ne convient pas.'
+  if (v.valueMissing) return el.dataset.msgRequired ?? (EN ? 'This field is required.' : 'Ce champ est à remplir.')
+  if (v.typeMismatch) return el.dataset.msgType ?? (EN ? 'The format does not match.' : 'Le format ne correspond pas.')
+  if (v.tooShort) return el.dataset.msgShort ?? (EN ? `At least ${(el as HTMLInputElement).minLength} characters.` : `Au moins ${(el as HTMLInputElement).minLength} caractères.`)
+  if (v.rangeUnderflow || v.badInput || v.patternMismatch) return el.dataset.msgFormat ?? (EN ? 'This value is not valid.' : 'Cette valeur ne convient pas.')
   return ''
 }
 
@@ -80,7 +103,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
           const help = f && document.getElementById(f.getAttribute('aria-describedby')?.split(' ')[0] ?? '')
           if (f && help) {
             f.setAttribute('aria-invalid', 'true')
-            help.textContent = msgs.join(' ')
+            help.textContent = EN ? (EN_FIELDS[name] ?? 'Please check this field.') : msgs.join(' ')
             help.classList.add('is-error')
           }
         }
@@ -91,7 +114,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
         return
       }
       if (status) {
-        status.textContent = data.detail ?? (r.ok ? '' : 'Cela n’a pas abouti. Réessayez dans une minute.')
+        status.textContent = say(data, r.ok)
         status.dataset.code = data.code ?? (r.ok ? 'ok' : '')
       }
       if (r.ok && form.dataset.done) {
@@ -101,13 +124,13 @@ document.querySelectorAll<HTMLFormElement>('form[data-endpoint]').forEach((form)
         if (done) {
           done.hidden = false
           const msg = done.querySelector('[data-detail]')
-          if (msg && data.detail) msg.textContent = data.detail
+          if (msg && data.detail && !EN) msg.textContent = data.detail
           done.querySelector<HTMLElement>('h2, [tabindex]')?.focus()
         }
       }
       form.dispatchEvent(new CustomEvent('pm:result', { detail: { ok: r.ok, code: data.code, ticket: data.ticket } }))
     } catch {
-      if (status) status.textContent = 'Pas de connexion au serveur. Vérifiez votre réseau, puis réessayez.'
+      if (status) status.textContent = EN ? 'No connection to the server. Check your network, then try again.' : 'Pas de connexion au serveur. Vérifiez votre réseau, puis réessayez.'
     } finally {
       submit?.removeAttribute('aria-busy')
       if (submit) submit.disabled = false
@@ -123,7 +146,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-reveal]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const show = input.type === 'password'
     input.type = show ? 'text' : 'password'
-    btn.textContent = show ? 'Masquer' : 'Afficher'
+    btn.textContent = show ? (EN ? 'Hide' : 'Masquer') : EN ? 'Show' : 'Afficher'
     btn.setAttribute('aria-pressed', String(show))
   })
 })
@@ -179,7 +202,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-login]').forEach((form) =>
       form.dataset.endpoint = '/api/v1/auth/login/otp/'
       form.querySelectorAll<HTMLInputElement>('#email, #motdepasse').forEach((i) => (i.readOnly = true))
       const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')
-      if (submit) submit.textContent = 'Valider le code'
+      if (submit) submit.textContent = EN ? 'Confirm the code' : 'Valider le code'
       otp.focus()
     }
   })
@@ -208,19 +231,19 @@ if (verifyBox) {
       body: JSON.stringify({ token }),
     })
       .then(async (r) => {
-        const data = (await r.json().catch(() => ({}))) as { detail?: string }
-        if (r.ok) return show('ok', data.detail)
+        const data = (await r.json().catch(() => ({}))) as { detail?: string; code?: string }
+        if (r.ok) return show('ok', EN ? undefined : data.detail)
         // Titre selon la vraie cause : un lien abîmé n'est pas un serveur indisponible.
-        const title = r.status === 429 ? 'Trop de tentatives' : r.status >= 500 ? 'Service indisponible' : 'Lien non valable'
+        const title = EN ? (r.status === 429 ? 'Too many attempts' : r.status >= 500 ? 'Service unavailable' : 'Invalid link') : r.status === 429 ? 'Trop de tentatives' : r.status >= 500 ? 'Service indisponible' : 'Lien non valable'
         const h1 = document.querySelector<HTMLElement>('[data-state="invalid"] h1')
         if (h1) h1.textContent = title
-        show('invalid', data.detail)
+        show('invalid', EN ? say(data as { code?: string }, false) : data.detail)
         document.querySelector<HTMLElement>('[data-state="resend"]')!.hidden = r.status === 429
       })
       .catch(() => {
         const h1 = document.querySelector<HTMLElement>('[data-state="invalid"] h1')
-        if (h1) h1.textContent = 'Serveur injoignable'
-        show('invalid', 'Le serveur ne répond pas. Vérifiez votre connexion, puis rouvrez le lien depuis l’e-mail.')
+        if (h1) h1.textContent = EN ? 'Server unreachable' : 'Serveur injoignable'
+        show('invalid', EN ? 'The server is not responding. Check your connection, then open the link from the email again.' : 'Le serveur ne répond pas. Vérifiez votre connexion, puis rouvrez le lien depuis l’e-mail.')
       })
   }
 }

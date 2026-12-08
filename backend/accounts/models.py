@@ -49,6 +49,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField("adresse e-mail", max_length=254, unique=True)
     name = models.CharField("nom", max_length=120)
     currency = models.CharField(max_length=3, choices=Currency.choices, default=Currency.XAF)
+    language = models.CharField(max_length=2, choices=[("fr", "Français"), ("en", "English")], default="fr")  # e-mails, rappels
     theme = models.CharField(max_length=6, choices=[("system", "Système"), ("light", "Clair"), ("dark", "Sombre")], default="system")
     remind_entry = models.BooleanField(default=True)
     session_version = models.PositiveIntegerField(default=0)  # voir accounts/tokens.py

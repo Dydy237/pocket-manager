@@ -1,0 +1,9 @@
+{% autoescape off %}
+Hello {{ name }},
+
+You asked to choose a new password for PocketManager:
+{{ link }}
+
+This link is valid for one hour and works only once.
+Did not ask for this? Ignore this email: your password stays the same.
+{% endautoescape %}

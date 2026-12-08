@@ -1,7 +1,15 @@
 import react from '@vitejs/plugin-react'
+import { readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import { csp } from './csp-plugin.ts'
+
+// Version anglaise du site : chaque page de en/ est une entrée de plus (en_sign_in, en_a_day…).
+const english = Object.fromEntries(
+  readdirSync(resolve(__dirname, 'en'))
+    .filter((f) => f.endsWith('.html'))
+    .map((f) => [`en_${f.replace('.html', '').replace(/-/g, '_')}`, resolve(__dirname, 'en', f)]),
+)
 
 // Deux pages : le site public (index.html, HTML statique lisible sans JavaScript)
 // et l'application React (app.html).
@@ -26,6 +34,7 @@ export default defineConfig({
         nouveauMotDePasse: resolve(__dirname, 'nouveau-mot-de-passe.html'),
         confidentialite: resolve(__dirname, 'confidentialite.html'),
         conditions: resolve(__dirname, 'conditions.html'),
+        ...english,
       },
     },
   },
