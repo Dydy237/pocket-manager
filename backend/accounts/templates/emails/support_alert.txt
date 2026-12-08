@@ -1,0 +1,7 @@
+{% autoescape off %}
+Nouveau message au support de {{ who }} ({{ topic }}) :
+
+{{ body }}
+
+Répondre depuis l'espace Admin : {{ link }}
+{% endautoescape %}

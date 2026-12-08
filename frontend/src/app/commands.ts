@@ -10,6 +10,8 @@ export const cmd = {
   updateTransaction: (txId: string, t: TxIn) => api.patch(`/transactions/${id(txId)}/`, t),
   setTransactionStatus: (txId: string, status: 'valid' | 'cancelled') => api.post(`/transactions/${id(txId)}/status/`, { status }),
   deleteTransaction: (txId: string) => api.del(`/transactions/${id(txId)}/`),
+  addRecurring: (r: Omit<TxIn, 'date' | 'note'> & { frequency: 'weekly' | 'monthly'; startDate: string }) => api.post('/recurring/', r),
+  stopRecurring: (ruleId: string) => api.del(`/recurring/${id(ruleId)}/`),
 
   addWallet: (w: { name: string; type: WalletType; initial: number }) => api.post('/wallets/', w),
   renameWallet: (wId: string, name: string) => api.patch(`/wallets/${id(wId)}/`, { name }),

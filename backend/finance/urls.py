@@ -22,4 +22,6 @@ urlpatterns = [
     path("categories/", v.Categories.as_view()),
     path("categories/<str:pk>/", v.CategoryDetail.as_view()),
     path("notifications/read/", v.NotificationsRead.as_view()),
+    path("recurring/", v.Recurring.as_view()),
+    path("recurring/<str:pk>/", v.RecurringDetail.as_view()),
 ]

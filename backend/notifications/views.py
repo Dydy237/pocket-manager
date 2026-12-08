@@ -82,6 +82,11 @@ class CronReminders(APIView):
     def get(self, request):
         if not self._authorized(request):
             return Response({"detail": "Introuvable.", "code": "not_found"}, status=status.HTTP_404_NOT_FOUND)
-        return Response(reminders.run(dry=request.query_params.get("dry") == "1"))
+        dry = request.query_params.get("dry") == "1"
+        from finance import recurring
+
+        out = reminders.run(dry=dry)
+        out["recurring"] = {"skipped": "dry"} if dry else recurring.run_due()  # opérations automatiques de tous les comptes
+        return Response(out)
 
     post = get

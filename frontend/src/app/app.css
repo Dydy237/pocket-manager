@@ -543,3 +543,39 @@ select.input { cursor: pointer; }
 .crop__mask { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px oklch(21% 0.025 170 / 0.55); outline: 2px solid var(--color-paper); outline-offset: -2px; pointer-events: none; }
 .crop__zoom { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); font-weight: 500; }
 .crop__zoom input { width: 100%; accent-color: var(--color-accent); }
+
+/* ---------- Aide et contact, support ---------- */
+.help-links { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+.help-links a { display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-input); background: var(--color-paper-2); color: var(--color-ink); text-decoration: none; font-weight: 500; }
+.help-links a:hover { background: var(--color-paper-3); }
+.tickets { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-sm); }
+.ticket { border-radius: var(--radius-input); box-shadow: 0 0 0 1px var(--color-rule); background: var(--color-paper); }
+.ticket summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); min-height: 48px; padding: var(--space-sm) var(--space-md); cursor: pointer; list-style: none; }
+.ticket summary::-webkit-details-marker { display: none; }
+.ticket summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-input); }
+.ticket__subject { flex: 1 1 14rem; font-weight: 600; }
+.ticket .tag { margin-left: 0; }
+.ticket__date { font-size: var(--text-sm); }
+.ticket details > :not(summary) { margin-inline: var(--space-md); }
+.ticket details[open] > :last-child { margin-bottom: var(--space-md); }
+.thread { margin: 0 0 var(--space-sm); padding: 0; list-style: none; display: grid; gap: var(--space-xs); }
+.thread__msg { max-width: 85%; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-2); }
+.thread__msg.is-staff { justify-self: end; background: color-mix(in oklab, var(--color-accent-soft) 45%, var(--color-paper)); }
+.thread__who { margin: 0 0 var(--space-3xs); font-size: var(--text-xs); color: var(--color-muted); }
+.thread__body { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.thread__reply { align-items: end; }
+.thread__reply textarea { flex: 1; min-width: 0; }
+
+/* ---------- SMS Mobile Money, opérations automatiques ---------- */
+.sms-fill { display: grid; gap: var(--space-xs); justify-items: start; }
+.sms-fill textarea { width: 100%; }
+.recurring__list { margin: 0; padding: 0; list-style: none; display: grid; }
+.recurring__list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) 0; border-top: 1px solid var(--color-rule); }
+.recurring__list li:first-child { border-top: 0; padding-top: 0; }
+.recurring__list p { margin: 0; }
+.recurring__name { font-weight: 600; display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: baseline; }
+@media (max-width: 60rem) {
+  .help-links { grid-template-columns: minmax(0, 1fr); }
+  .thread__msg { max-width: 100%; }
+  .recurring__list li { align-items: start; }
+}

@@ -66,6 +66,8 @@ export function Transactions({ route }: { route: Route }) {
         }
       />
 
+      <RecurringPanel />
+
       <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
         <label className="filters__search">
           <span className="visually-hidden">Rechercher</span>
@@ -182,5 +184,29 @@ export function Transactions({ route }: { route: Route }) {
         )}
       </Dialog>
     </>
+  )
+}
+
+/** Opérations automatiques (loyer, salaire…) : prochaine échéance, dernier souci, arrêt en un geste. */
+function RecurringPanel() {
+  const { user, act } = useStore()
+  const rules = user.recurring ?? []
+  if (!rules.length) return null
+  return (
+    <section className="panel recurring" aria-labelledby="rec-title">
+      <h2 className="panel__title" id="rec-title">Opérations automatiques</h2>
+      <ul className="recurring__list">
+        {rules.map((r) => (
+          <li key={r.id}>
+            <div>
+              <p className="recurring__name">{r.description} <Amount n={r.amount} kind={r.kind} /></p>
+              <p className="muted">{r.frequency === 'weekly' ? 'Chaque semaine' : 'Chaque mois'} · {catName(user, r.categoryId)} · {walletName(user, r.walletId)} · prochaine le {dateShort(`${r.nextDate}T12:00:00`)}</p>
+              {r.lastError && <p className="form-error">Non enregistrée le {r.lastError}</p>}
+            </div>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => void act(() => cmd.stopRecurring(r.id), `« ${r.description} » ne sera plus ajoutée.`)}>Arrêter</button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

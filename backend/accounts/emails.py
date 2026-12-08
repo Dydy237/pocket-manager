@@ -98,3 +98,13 @@ def send_admin_message(user, subject: str, body: str) -> None:
 
 def send_reminder(user, title: str, body: str, link: str) -> None:
     return _send(user, title, "reminder", body=body, link=link, settings_url=f"{settings.FRONTEND_URL}/app.html#/parametres")
+
+
+def send_support_alert(staff, ticket, body: str) -> None:
+    return _send(staff, f"Support : {ticket.subject}"[:120], "support_alert", who=f"{ticket.user.name} ({ticket.user.email})",
+                 topic=ticket.get_topic_display(), body=body, link=f"{settings.FRONTEND_URL}/app.html#/admin/support")
+
+
+def send_support_reply(user, ticket, body: str) -> None:
+    return _send(user, f"Réponse à votre demande : {ticket.subject}"[:120], "support_reply", ticket_subject=ticket.subject, body=body,
+                 link=f"{settings.FRONTEND_URL}/app.html#/aide")

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useStore } from '../store'
 import { api, ApiError, id } from '../api'
-import type { AdminConfig, AdminKyc, AdminUser, AuditEntry } from '../types'
+import type { AdminConfig, AdminKyc, AdminUser, AuditEntry, SupportTicket } from '../types'
 import { dateShort, fmt, time, toLocalInput } from '../money'
 import { setQuery, type Route } from '../router'
 import { Dialog, Empty, Field, FormError, PageHead } from '../ui'
@@ -616,5 +616,76 @@ export function AdminNotificationsPage() {
         )}
       </section>
     </>
+  )
+}
+
+// ---------------------------------------------------------------- Support
+
+const SUPPORT_STATUS = { open: 'En attente', answered: 'Répondu', closed: 'Clos' } as const
+
+export function AdminSupportPage({ route }: { route: Route }) {
+  const st = route.query.get('statut') ?? 'open'
+  const { data, error, reload } = useApi<{ items: SupportTicket[]; counts: Record<SupportTicket['status'], number> }>(`/admin/support/?statut=${encodeURIComponent(st)}`)
+  return (
+    <>
+      <PageHead title="Support" lead="Messages des utilisateurs. Votre réponse leur arrive par e-mail et en notification." />
+      <form className="filters" onSubmit={(e) => e.preventDefault()}>
+        <label><span className="visually-hidden">Statut</span>
+          <select className="input" value={st} onChange={(e) => setQuery('/admin/support', { statut: e.target.value })}>
+            {(['open', 'answered', 'closed'] as const).map((s) => <option key={s} value={s}>{SUPPORT_STATUS[s]}{data ? ` (${data.counts[s]})` : ''}</option>)}
+          </select>
+        </label>
+      </form>
+      {!data ? <Loading error={error} retry={reload} /> : data.items.length === 0 ? <Empty title="Aucun message" text={st === 'open' ? 'Personne n’attend de réponse.' : 'Rien dans cette liste.'} /> : (
+        <ul className="tickets">{data.items.map((t) => <AdminTicket key={t.id} t={t} onDone={reload} />)}</ul>
+      )}
+    </>
+  )
+}
+
+function AdminTicket({ t, onDone }: { t: SupportTicket; onDone: () => void }) {
+  const { say } = useStore()
+  const [reply, setReply] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const act = async (payload: object, done: string) => {
+    try {
+      await api.post(`/admin/support/${id(t.id)}/`, payload)
+      setReply('')
+      setErr(null)
+      say(done)
+      onDone()
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : 'L’action n’a pas abouti.')
+    }
+  }
+  return (
+    <li className="ticket">
+      <details open={t.status === 'open'}>
+        <summary>
+          <span className="ticket__subject">{t.subject}</span>
+          <span className="tag tag--grey">{t.topicLabel}</span>
+          <span className="muted ticket__date">{t.name} · {dateShort(t.updatedAt)}</span>
+        </summary>
+        <p className="muted">{t.email}</p>
+        <ol className="thread">
+          {t.messages.map((m, i) => (
+            <li key={i} className={`thread__msg${m.fromStaff ? ' is-staff' : ''}`}>
+              <p className="thread__who">{m.fromStaff ? 'Équipe' : t.name} · {dateShort(m.at)} à {time(m.at)}</p>
+              <p className="thread__body">{m.body}</p>
+            </li>
+          ))}
+        </ol>
+        {t.status !== 'closed' && (
+          <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); void act({ body: reply }, `Réponse envoyée à ${t.email}.`) }}>
+            <Field label="Votre réponse">{(fid) => <textarea className="input" id={fid} rows={4} maxLength={3000} value={reply} onChange={(e) => setReply(e.target.value)} />}</Field>
+            <FormError msg={err} />
+            <div className="form__actions">
+              <button type="button" className="btn btn--ghost" onClick={() => void act({ close: true }, 'Demande close.')}>Clore</button>
+              <button type="submit" className="btn btn--primary" disabled={reply.trim().length < 2}>Répondre</button>
+            </div>
+          </form>
+        )}
+      </details>
+    </li>
   )
 }

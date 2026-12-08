@@ -430,6 +430,14 @@ class AdminNotifications(AdminView):
             oldest = pending.order_by("submitted_at").values_list("submitted_at", flat=True).first()
             items.append({"id": f"kyc-{n}-{oldest:%Y%m%d%H%M}", "kind": "kyc", "title": f"{n} dossier{'s' if n > 1 else ''} KYC à examiner",
                           "text": "Les personnes attendent leur accès à la tontine.", "link": "#/admin/kyc", "date": oldest.isoformat(), "urgent": True})
+        from support.models import Ticket
+
+        waiting = Ticket.objects.filter(status=Ticket.Status.OPEN)
+        w = waiting.count()
+        if w:
+            last = waiting.order_by("-updated_at").values_list("updated_at", flat=True).first()
+            items.append({"id": f"support-{w}-{last:%Y%m%d%H%M%S}", "kind": "support", "title": f"{w} message{'s' if w > 1 else ''} au support en attente",
+                          "text": "Des utilisateurs attendent une réponse.", "link": "#/admin/support", "date": last.isoformat(), "urgent": True})
         if cfg.maintenance:
             items.append({"id": f"maint-{cfg.updated_at:%Y%m%d%H%M}", "kind": "system", "title": "Maintenance en cours",
                           "text": "Les utilisateurs ne peuvent ni se connecter ni s’inscrire.", "link": "#/admin/configuration", "date": cfg.updated_at.isoformat(), "urgent": True})

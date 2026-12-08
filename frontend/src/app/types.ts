@@ -116,6 +116,33 @@ export interface UserState {
   readNotifications: ID[]
   kyc: KycInfo
   referral: ReferralInfo
+  recurring: RecurringRule[]
+}
+
+export interface RecurringRule {
+  id: ID
+  kind: 'income' | 'expense'
+  amount: number
+  categoryId: ID
+  walletId: ID
+  description: string
+  frequency: 'weekly' | 'monthly'
+  nextDate: string
+  active: boolean
+  lastError: string
+}
+
+export interface SupportTicket {
+  id: ID
+  topic: string
+  topicLabel: string
+  subject: string
+  status: 'open' | 'answered' | 'closed'
+  createdAt: string
+  updatedAt: string
+  messages: { fromStaff: boolean; body: string; at: string }[]
+  email?: string
+  name?: string
 }
 
 export interface KycInfo {

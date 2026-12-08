@@ -15,6 +15,8 @@ from accounts.models import PlatformConfig
 from accounts.serializers import UserSerializer
 
 from . import services as S
+from . import recurring
+from .models import RecurringRule
 from .models import Budget, Category, Debt, DebtPayment, NotificationRead, SavingsContribution, SavingsGoal, Transaction, Transfer, Wallet
 
 
@@ -48,6 +50,7 @@ class StateView(APIView):
     def get(self, request):
         u = request.user
         cfg = PlatformConfig.get()
+        recurring.run_due(u)  # échéances arrivées depuis la dernière visite
         wallets = list(Wallet.objects.filter(user=u).order_by("created_at"))
         goals = list(SavingsGoal.objects.filter(user=u).order_by("created_at"))
         debts = list(Debt.objects.filter(user=u).order_by("-created_at"))
@@ -89,6 +92,7 @@ class StateView(APIView):
                 for p in DebtPayment.objects.filter(debt__user=u).select_related("transaction").order_by("-occurred_at")
             ],
             "readNotifications": list(NotificationRead.objects.filter(user=u).values_list("notice_key", flat=True)),
+            "recurring": [recurring.rule_dict(r) for r in RecurringRule.objects.filter(user=u, active=True).order_by("next_date")],
             "kyc": kyc.summary(u),
             "referral": referrals.summary(u),
         })
@@ -200,3 +204,16 @@ class NotificationsRead(Command):
             raise S.RuleError("Liste de notifications invalide.")
         NotificationRead.objects.bulk_create([NotificationRead(user=request.user, notice_key=k) for k in set(keys)], ignore_conflicts=True)
         return self.ok()
+
+
+class Recurring(Command):
+    def post(self, request):
+        return self.ok(recurring.create_rule(request.user, request.data).id, status.HTTP_201_CREATED)
+
+
+class RecurringDetail(Command):
+    def delete(self, request, pk):
+        rule = S.own(RecurringRule, request.user, pk)
+        rule.active = False
+        rule.save(update_fields=["active"])
+        return Response(status=status.HTTP_204_NO_CONTENT)

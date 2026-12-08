@@ -1,0 +1,9 @@
+{% autoescape off %}
+Bonjour {{ name }},
+
+L'équipe PocketManager a répondu à votre demande « {{ ticket_subject }} » :
+
+{{ body }}
+
+Voir la conversation et répondre : {{ link }}
+{% endautoescape %}

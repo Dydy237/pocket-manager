@@ -14,7 +14,8 @@ import { Notifications } from './user/Notifications'
 import { Settings } from './user/Settings'
 import { Tontine } from './user/Tontine'
 import { Referral } from './user/Referral'
-import { AdminActivity, AdminAI, AdminAudit, AdminCategories, AdminConfigPage, AdminKycPage, AdminNotificationsPage, AdminOverview, AdminReferrals, AdminSystem, AdminUsers } from './admin/Admin'
+import { Help } from './user/Help'
+import { AdminActivity, AdminAI, AdminAudit, AdminCategories, AdminConfigPage, AdminKycPage, AdminNotificationsPage, AdminOverview, AdminSupportPage, AdminReferrals, AdminSystem, AdminUsers } from './admin/Admin'
 import { Empty } from './ui'
 
 type Page = { label: string; render: (r: Route) => React.ReactNode }
@@ -32,11 +33,13 @@ const USER: Record<string, Page> = {
   '/parrainage': { label: 'Parrainage', render: () => <Referral /> },
   '/notifications': { label: 'Notifications', render: () => <Notifications /> },
   '/parametres': { label: 'Paramètres', render: () => <Settings /> },
+  '/aide': { label: 'Aide et contact', render: () => <Help /> },
 }
 
 const ADMIN: Record<string, Page> = {
   '/admin': { label: 'Vue d’ensemble', render: () => <AdminOverview /> },
   '/admin/utilisateurs': { label: 'Utilisateurs', render: (r) => <AdminUsers route={r} /> },
+  '/admin/support': { label: 'Support', render: (r) => <AdminSupportPage route={r} /> },
   '/admin/notifications': { label: 'Notifications', render: () => <AdminNotificationsPage /> },
   '/admin/kyc': { label: 'Vérifications KYC', render: (r) => <AdminKycPage route={r} /> },
   '/admin/parrainage': { label: 'Parrainage', render: () => <AdminReferrals /> },

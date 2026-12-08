@@ -232,3 +232,28 @@ class AIMessage(models.Model):
     class Meta:
         db_table = "ai_messages"
         ordering = ["created_at"]
+
+
+class RecurringRule(Owned):
+    """Opération qui revient seule (loyer, salaire, abonnement…). Chaque échéance crée une vraie opération,
+    une seule fois grâce à une clé d'idempotence dérivée de la règle et de la date."""
+
+    class Frequency(models.TextChoices):
+        WEEKLY = "weekly", "Chaque semaine"
+        MONTHLY = "monthly", "Chaque mois"
+
+    kind = models.CharField(max_length=7, choices=Transaction.Kind.choices)
+    amount = models.DecimalField(**AMOUNT)
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="+")
+    wallet = models.ForeignKey(Wallet, on_delete=models.CASCADE, related_name="+")
+    description = models.CharField(max_length=120, blank=True)
+    frequency = models.CharField(max_length=7, choices=Frequency.choices)
+    day = models.PositiveSmallIntegerField(default=1)  # jour du mois (1-31) gardé même si un mois est plus court
+    next_date = models.DateField()
+    active = models.BooleanField(default=True)
+    last_error = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        db_table = "recurring_rules"
+        constraints = [models.CheckConstraint(condition=POSITIVE, name="recurring_amount_positive")]
+        indexes = [models.Index(fields=["active", "next_date"])]
