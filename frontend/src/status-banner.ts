@@ -37,6 +37,8 @@ export async function showStatusBanner() {
     strong.textContent = 'Maintenance en cours. '
     bar.append(strong, document.createTextNode(s.message))
     document.body.prepend(bar)
+    // Un seul bandeau en haut de l'écran : pendant la maintenance, celui de l'offre (ou du site) s'efface.
+    document.querySelector<HTMLElement>('p.banner')?.setAttribute('hidden', '')
   } catch {
     /* hors ligne : rien à afficher */
   }

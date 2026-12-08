@@ -170,10 +170,10 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
 .foot__letter { grid-column: 1 / span 7; font: 700 var(--text-2xl)/1.15 var(--font-display); letter-spacing: var(--tracking-display); max-width: 26ch; }
 .foot__sign { grid-column: 1 / span 7; color: var(--color-ink-2); }
 .foot__nav { grid-column: 9 / span 4; grid-row: 1 / span 2; display: grid; gap: var(--space-xs); align-content: start; }
-.foot__nav a { color: var(--color-ink-2); text-decoration: none; border-radius: var(--space-2xs); }
+.foot__nav a { display: inline-flex; align-items: center; min-height: 32px; color: var(--color-ink-2); text-decoration: none; border-radius: var(--space-2xs); }
 .foot__nav a:hover { color: var(--color-accent-deep); text-decoration: underline; }
 .foot__legal { grid-column: 1 / -1; padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
-.foot__legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.foot__legal a { display: inline-block; padding-block: 4px; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .foot__legal a:hover { color: var(--color-accent-deep); }
 
 /* ---------- Responsive ---------- */
@@ -229,11 +229,15 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
 
 /* Hero background photograph, at reduced opacity: the user asked for it. A paper veil keeps text at full contrast. */
 .hero { position: relative; isolation: isolate; }
-.hero__bg { position: absolute; inset: 0; z-index: -1; background: var(--color-paper); }
+/* Fond du hero sans photo : une page de carnet de comptes (lignes de registre + marge), aux couleurs du site.
+   Une vraie photo du Cameroun pourra se glisser dans [data-slot="hero-bg"] : elle passera sous le voile ::after. */
+.hero__bg { position: absolute; inset: 0; z-index: -1; background:
+  linear-gradient(90deg, transparent calc(var(--gutter) - 14px), color-mix(in oklab, var(--p-mon) 70%, transparent) calc(var(--gutter) - 14px) calc(var(--gutter) - 12px), transparent calc(var(--gutter) - 12px)),
+  repeating-linear-gradient(180deg, transparent 0 39px, color-mix(in oklab, var(--color-rule) 75%, transparent) 39px 40px),
+  radial-gradient(70% 90% at 85% 40%, color-mix(in oklab, var(--color-accent-soft) 55%, transparent), transparent 70%),
+  var(--grain), var(--color-paper); }
 .hero__bg > img { opacity: 0.34; filter: saturate(0.7) contrast(0.9); }
 .hero__bg::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, color-mix(in oklab, var(--color-paper) 80%, transparent) 0%, color-mix(in oklab, var(--color-paper) 45%, transparent) 50%, transparent 100%), linear-gradient(0deg, var(--color-paper) 0%, transparent 18%); }
-.foot__credits { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--color-muted); }
-.foot__credits a { color: inherit; }
 @media (max-width: 60rem) { .hero__bg::after { background: color-mix(in oklab, var(--color-paper) 70%, transparent); } }
 @media (max-width: 40rem) {
   .bar__in { gap: var(--space-sm); }
@@ -248,7 +252,7 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
 /* ---------- Offre de Noël : la bande d'encre du site (comme « Vos chiffres ne regardent que vous »),
    le reçu papier, et les pastels du site pour la touche festive. Aucune couleur hors palette. ---------- */
 .banner__dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--space-xs); border-radius: 50%; background: var(--p-wed); vertical-align: 1px; }
-.banner a { color: inherit; font-weight: 500; text-underline-offset: 3px; }
+.banner a { display: inline-block; padding-block: 4px; color: inherit; font-weight: 500; text-underline-offset: 3px; }
 .xmas { padding-block: var(--section-gap-s); background: var(--color-ink); color: var(--color-paper); }
 .xmas__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); align-items: center; }
 .xmas__text { grid-column: 1 / span 6; display: grid; gap: var(--space-lg); }
