@@ -244,6 +244,11 @@ class LoginView(APIView):
 
 def finish_login(user, request):
     """Ouvre la session : appareil, jetons, cookie, journal. Appelée après le mot de passe (et le code si 2FA)."""
+    # Connexion depuis la page anglaise : l'app s'ouvre en anglais. Jamais l'inverse automatiquement
+    # (un ancien lien vers la page française ne doit pas remettre un compte anglais en français).
+    if str(request.data.get("lang", "")) == "en" and user.language != "en":
+        User.objects.filter(pk=user.pk).update(language="en")
+        user.language = "en"
     refresh = issue(user, devices.open_device(user, request))
     touch_last_seen(user, force=True)
     record(SecurityEvent.Kind.LOGIN_OK, request, user)

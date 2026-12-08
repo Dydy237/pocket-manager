@@ -43,3 +43,39 @@ class EnglishAccountTests(TestCase):
         reminders.run()
         self.assertEqual(mail.outbox[-1].subject, "Grace, your accounts are waiting")
         self.assertIn("Untick “Reminders”", mail.outbox[-1].body)
+
+
+class SignInLanguageTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.u = User.objects.create_user("fr@example.com", "Mot-de-passe-solide-1", name="Awa", is_email_verified=True)
+
+    def login(self, **extra):
+        return APIClient().post("/api/v1/auth/login/", {"email": "fr@example.com", "password": "Mot-de-passe-solide-1", **extra}, format="json")
+
+    def test_signing_in_from_the_english_page_switches_the_app_to_english(self):
+        self.assertEqual(self.login().status_code, 200)
+        self.u.refresh_from_db()
+        self.assertEqual(self.u.language, "fr")  # page française : rien ne change
+        r = self.login(lang="en")
+        self.assertEqual((r.status_code, r.data["user"]["language"]), (200, "en"))
+        self.login(lang="fr")
+        self.u.refresh_from_db()
+        self.assertEqual(self.u.language, "en")  # jamais remis en français automatiquement
+
+    def test_same_with_two_factor_authentication(self):
+        import time
+
+        from . import mfa
+
+        c = APIClient()
+        c.force_authenticate(self.u)
+        sec = c.post("/api/v1/auth/mfa/setup/").data["secret"].replace(" ", "")
+        c.post("/api/v1/auth/mfa/confirm/", {"code": mfa.code_at(sec, int(time.time()) // 30)}, format="json")
+        ticket = self.login(lang="en").data["ticket"]
+        self.u.refresh_from_db()
+        self.assertEqual(self.u.language, "fr")  # pas encore connecté : rien ne change avant le code
+        r = APIClient().post("/api/v1/auth/login/otp/", {"ticket": ticket, "otp": mfa.code_at(sec, int(time.time()) // 30 + 1), "lang": "en"}, format="json")
+        self.assertEqual((r.status_code, r.data["user"]["language"]), (200, "en"))
