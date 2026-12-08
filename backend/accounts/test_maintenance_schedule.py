@@ -26,6 +26,11 @@ class ScheduledMaintenanceTests(TestCase):
         self.assertEqual(self.a.get("/api/v1/state/").status_code, 503)
         st = APIClient().get("/api/v1/status/").data
         self.assertEqual((st["maintenance"], st["until"] is not None), (True, True))
+        self.assertIn("Reprise du service", st["resume"])
+        login = APIClient().post("/api/v1/auth/login/", {"email": "alice@exemple.com", "password": "Mot-de-passe-solide-1"}, format="json")
+        self.assertEqual(login.status_code, 503)
+        local = timezone.localtime(until)
+        self.assertIn(f"{local.hour} h {local.minute:02d}", login.data["detail"])  # heure de Douala dans le refus
         later = until + timedelta(seconds=1)
         with mock.patch("django.utils.timezone.now", return_value=later):
             self.assertEqual(self.a.get("/api/v1/state/").status_code, 200)  # première visite après l'heure : le site est rouvert

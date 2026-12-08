@@ -456,5 +456,6 @@ class PlatformStatus(APIView):
             "maintenance": cfg.maintenance,
             "message": maintenance.message(cfg) if cfg.maintenance else "",
             "until": cfg.maintenance_until.isoformat() if cfg.maintenance and cfg.maintenance_until else None,
+            "resume": maintenance.resume_text(cfg) if cfg.maintenance else "",
             "registrationOpen": cfg.registration_open,
         })
