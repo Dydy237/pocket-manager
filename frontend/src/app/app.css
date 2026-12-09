@@ -606,3 +606,5 @@ select.input { cursor: pointer; }
 .debt-alert p { margin: 0; color: var(--color-ink-2); }
 .debt-alert strong { color: var(--color-error); font-family: var(--font-display); font-size: var(--text-lg); }
 .phead__icon { color: var(--color-accent); flex-shrink: 0; }
+.phead__art { width: 8rem; height: auto; pointer-events: none; }
+@media (max-width: 40rem) { .phead__art { width: 6rem; } }

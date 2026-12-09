@@ -128,6 +128,7 @@ const ANIM = `<style>
 .rain{animation:rain 1.1s linear infinite}@keyframes rain{0%{transform:translateY(-4px);opacity:0}25%{opacity:1}100%{transform:translateY(22px);opacity:0}}
 .leave{animation:leave 3s ease-in infinite}@keyframes leave{0%{transform:translate(0,0);opacity:1}100%{transform:translate(26px,-34px);opacity:0}}
 .conf{animation:conf 3.4s linear infinite}@keyframes conf{0%{transform:translateY(-20px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(190px) rotate(300deg);opacity:0}}
+.fly{animation:fly 3.6s ease-in infinite}@keyframes fly{0%{transform:translate(0,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
 .tw{animation:tw 2s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
 .shake{transform-box:fill-box;transform-origin:center bottom;animation:shake 2.8s ease-in-out infinite}@keyframes shake{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -171,6 +172,34 @@ scenes.debtfree = withAnim(scene(360, 340, 180, 120, (k) => {
   const cc = ['#f2b93c', '#35c48a', '#ff9d92', '#7fe0b2']
   for (let i = 0; i < 8; i++) s += `<rect class="conf" style="animation-delay:${i * 0.42}s" x="${60 + i * 32}" y="${10 + (i % 3) * 12}" width="7" height="11" rx="2" fill="${cc[i % 4]}"/>`
   s += `<g class="tw">` + k.sparkle(300, 70, 12) + `</g><g class="tw" style="animation-delay:.7s">` + k.sparkle(60, 60, 8, '#ffe28f') + '</g>'
+  return s
+}))
+
+// ---- Tontine : un cercle d'épargne, les cotisations rejoignent la cagnotte, chacun son tour ----
+scenes.tontine = withAnim(scene(360, 330, 180, 110, (k) => {
+  let s = platformTint(k, 170, 12, '#e3f7ec')
+  const [cx0, cy0] = k.P(85, 85, 12)
+  s += `<g ${k.top(85, 85, 12)}><circle r="58" fill="none" stroke="#86cfa9" stroke-width="3" stroke-dasharray="7 7"><animate attributeName="stroke-dashoffset" from="0" to="-56" dur="4s" repeatCount="indefinite"/></circle></g>`
+  s += k.shadow(85, 100, 12, 40, 14, 0.2)
+  // cagnotte au centre
+  for (let i = 0; i < 3; i++) s += k.cyl(85, 85, 12 + i * 8, 22, 8, col.Y)
+  s += k.cyl(85, 85, 36, 22, 3, col.G)
+  s += `<g ${k.top(85, 85, 39)}><rect x="-9" y="-2.5" width="18" height="5" rx="2.5" fill="#086040"/></g>`
+  // quatre membres autour
+  const pos = [[85, 27], [143, 85], [85, 143], [27, 85]], cs = [col.G, col.Gd, col.M, col.G]
+  const [tx, ty] = k.P(85, 85, 52)
+  pos.forEach(([x, y], i) => {
+    const [px, py] = k.P(x, y, 12 + 26)
+    s += k.shadow(x, y + 6, 12, 14, 6, 0.2)
+    s += k.cyl(x, y, 12, 9, 22, cs[i])
+    s += `<ellipse cx="${f(px)}" cy="${f(py - 6)}" rx="9.5" ry="9.5" fill="#f6d6b8"/><ellipse cx="${f(px - 3)}" cy="${f(py - 9)}" rx="3" ry="2.5" fill="#fff" opacity=".45"/>`
+    const [sx, sy] = k.P(x, y, 44)
+    s += `<g class="fly" style="--dx:${f(tx - sx)}px;--dy:${f(ty - sy)}px;animation-delay:${i * 0.9}s"><ellipse cx="${f(sx)}" cy="${f(sy)}" rx="7" ry="7" fill="#f2b93c" stroke="#cf9420" stroke-width="2"/></g>`
+  })
+  // le membre qui reçoit ce tour : couronne + pièce
+  const [kx, ky] = k.P(143, 85, 74)
+  s += `<g class="bob"><path d="M${f(kx - 10)},${f(ky + 6)} L${f(kx - 10)},${f(ky - 6)} L${f(kx - 5)},${f(ky)} L${f(kx)},${f(ky - 9)} L${f(kx + 5)},${f(ky)} L${f(kx + 10)},${f(ky - 6)} L${f(kx + 10)},${f(ky + 6)} Z" fill="#f2b93c" stroke="#cf9420" stroke-width="2" stroke-linejoin="round"/></g>`
+  s += `<g class="tw">` + k.sparkle(310, 60, 12) + `</g><g class="tw" style="animation-delay:.8s">` + k.sparkle(50, 50, 8, '#ffe28f') + '</g>'
   return s
 }))
 

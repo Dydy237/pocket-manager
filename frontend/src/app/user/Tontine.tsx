@@ -18,7 +18,7 @@ export function Tontine() {
   const k = user.kyc
   return (
     <>
-      <PageHead title="Tontine" lead="Épargnez seul ou à plusieurs, avec des tours clairs et des cotisations suivies." />
+      <PageHead title="Tontine" lead="Épargnez seul ou à plusieurs, avec des tours clairs et des cotisations suivies." actions={<img className="phead__art" src="/illus/tontine.svg" alt="" width="360" height="330" decoding="async" />} />
 
       <div className="soon-grid">
         <article className="soon-card">
