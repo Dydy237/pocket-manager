@@ -6,7 +6,7 @@ import { api, ApiError, id } from '../api'
 import type { AdminConfig, AdminKyc, AdminUser, AuditEntry, SupportTicket } from '../types'
 import { dateShort, fmt, time, toLocalInput } from '../money'
 import { setQuery, type Route } from '../router'
-import { Dialog, Empty, Field, FormError, PageHead } from '../ui'
+import { Dialog, Empty, Field, FormError, PageHead, PhoneIcon } from '../ui'
 import { useAdminAlerts } from '../Bell'
 
 const STATUS = { active: 'Actif', suspended: 'Suspendu', unverified: 'E-mail non vérifié' } as const
@@ -653,7 +653,7 @@ export function AdminSupportPage({ route }: { route: Route }) {
   const { data, error, reload } = useApi<{ items: SupportTicket[]; counts: Record<SupportTicket['status'], number> }>(`/admin/support/?statut=${encodeURIComponent(st)}`)
   return (
     <>
-      <PageHead title="Support" lead="Messages des utilisateurs. Votre réponse leur arrive par e-mail et en notification." />
+      <PageHead title="Support" icon={<PhoneIcon />} lead="Messages des utilisateurs. Votre réponse leur arrive par e-mail et en notification." />
       <form className="filters" onSubmit={(e) => e.preventDefault()}>
         <label><span className="visually-hidden">Statut</span>
           <select className="input" value={st} onChange={(e) => setQuery('/admin/support', { statut: e.target.value })}>

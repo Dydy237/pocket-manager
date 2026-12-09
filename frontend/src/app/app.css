@@ -596,12 +596,13 @@ select.input { cursor: pointer; }
 @media (max-width: 40rem) { .funnel li { grid-template-columns: 1fr auto; } .funnel__bar { grid-column: 1 / -1; grid-row: 2; } .funnel__rate { display: none; } }
 
 /* Illustrations 2.5D (décor) */
-.empty__art { width: min(100%, 15rem); height: auto; margin-bottom: var(--space-xs); pointer-events: none; }
+.empty__art { width: min(100%, 9rem); height: auto; margin-bottom: var(--space-xs); pointer-events: none; }
 .hero-balance { position: relative; }
-.hero-balance__art { position: absolute; top: calc(var(--space-sm) * -1); right: var(--space-md); width: 7.5rem; height: auto; pointer-events: none; }
+.hero-balance__art { position: absolute; top: calc(var(--space-sm) * -1); right: var(--space-md); width: 5rem; height: auto; pointer-events: none; }
 @media (max-width: 40rem) { .hero-balance__art { display: none; } }
-.welcome__art { width: min(100%, 17rem); height: auto; pointer-events: none; }
+.welcome__art { width: min(100%, 10rem); height: auto; pointer-events: none; }
 .debt-alert { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--space-lg); margin-bottom: var(--space-lg); border-radius: var(--radius-card); background: color-mix(in oklab, var(--color-error) 8%, var(--color-paper)); border: 1px solid color-mix(in oklab, var(--color-error) 25%, var(--color-rule)); }
-.debt-alert__art { width: 7.5rem; height: auto; flex: none; pointer-events: none; }
+.debt-alert__art { width: 5rem; height: auto; flex: none; pointer-events: none; }
 .debt-alert p { margin: 0; color: var(--color-ink-2); }
 .debt-alert strong { color: var(--color-error); font-family: var(--font-display); font-size: var(--text-lg); }
+.phead__icon { color: var(--color-accent); flex-shrink: 0; }

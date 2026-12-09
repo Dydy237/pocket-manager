@@ -4,7 +4,7 @@ import { useStore } from '../store'
 import { api, ApiError, id } from '../api'
 import type { SupportTicket } from '../types'
 import { dateShort, time } from '../money'
-import { Empty, Field, FormError, PageHead } from '../ui'
+import { Empty, Field, FormError, PageHead, PhoneIcon } from '../ui'
 
 const TOPICS: [string, string][] = [
   ['money', 'Portefeuilles et opérations'],
@@ -33,7 +33,7 @@ export function Help() {
 
   return (
     <>
-      <PageHead title="Aide et contact" lead="Une question, un souci, une idée ? Écrivez-nous : l’équipe répond ici et par e-mail, en général dans la journée." />
+      <PageHead title="Aide et contact" icon={<PhoneIcon />} lead="Une question, un souci, une idée ? Écrivez-nous : l’équipe répond ici et par e-mail, en général dans la journée." />
       <section className="panel help-quick">
         <h2 className="panel__title">Réponses rapides</h2>
         <ul className="help-links">

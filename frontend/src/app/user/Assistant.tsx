@@ -52,7 +52,7 @@ export function Assistant() {
 
   return (
     <>
-      <PageHead title="Pocket AI" icon={<AiMark size={44} />} lead={`${remaining === null ? `Jusqu’à ${user.config.aiDailyQuota}` : remaining} question${remaining === 1 ? '' : 's'} ${remaining === null ? 'par jour' : 'restante' + (remaining === 1 ? '' : 's') + ' aujourd’hui'}. Il répond avec vos chiffres et ne remplace pas un conseiller financier.`} />
+      <PageHead title="Pocket AI" icon={<AiMark size={28} />} lead={`${remaining === null ? `Jusqu’à ${user.config.aiDailyQuota}` : remaining} question${remaining === 1 ? '' : 's'} ${remaining === null ? 'par jour' : 'restante' + (remaining === 1 ? '' : 's') + ' aujourd’hui'}. Il répond avec vos chiffres et ne remplace pas un conseiller financier.`} />
       <div className="assistant">
         <section className="chat panel" aria-label="Conversation">
           <ol className="chatlog" role="log" aria-live="polite">
