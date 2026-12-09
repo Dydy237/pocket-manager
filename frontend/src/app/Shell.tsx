@@ -105,7 +105,7 @@ export function Shell({ space, nav, current, children }: { space: 'user' | 'admi
       </a>
       <aside className={`side${open ? ' is-open' : ''}`} aria-label="Navigation principale">
         <a className="side__brand" href={space === 'admin' ? '#/admin' : '#/'}>
-          <Logo size={32} />
+          <Logo size={26} />
           <span>PocketManager</span>
         </a>
         {space === 'admin' && <p className="side__space">Administration</p>}

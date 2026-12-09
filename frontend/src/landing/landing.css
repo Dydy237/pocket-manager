@@ -225,7 +225,7 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
 
 /* Logo beside the wordmark */
 .wordmark { display: inline-flex; align-items: center; gap: var(--space-xs); }
-.wordmark img { width: 40px; height: 40px; flex-shrink: 0; }
+.wordmark img { width: 28px; height: 28px; flex-shrink: 0; }
 
 /* Hero background photograph, at reduced opacity: the user asked for it. A paper veil keeps text at full contrast. */
 .hero { position: relative; isolation: isolate; }
@@ -242,12 +242,12 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
 @media (max-width: 40rem) {
   .bar__in { gap: var(--space-sm); }
   .wordmark { font-size: var(--text-lg); }
-  .wordmark img { width: 32px; height: 32px; }
+  .wordmark img { width: 24px; height: 24px; }
 }
 
 
 /* Logo Pocket AI */
-.ai-badge { display: block; width: 64px; height: 64px; object-fit: contain; }
+.ai-badge { display: block; width: 40px; height: 40px; object-fit: contain; }
 
 /* ---------- Offre de Noël : la bande d'encre du site (comme « Vos chiffres ne regardent que vous »),
    le reçu papier, et les pastels du site pour la touche festive. Aucune couleur hors palette. ---------- */
@@ -305,7 +305,7 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
   .bar__in { gap: var(--space-sm); }
   .bar__in .btn { padding-inline: var(--space-sm); white-space: nowrap; }
   .wordmark { font-size: var(--text-lg); }
-  .wordmark img { width: 32px; height: 32px; }
+  .wordmark img { width: 24px; height: 24px; }
   .seg { display: flex; flex-wrap: wrap; max-width: 100%; }
   .seg button { flex: 1 1 auto; padding-inline: var(--space-sm); }
 }

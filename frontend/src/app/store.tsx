@@ -114,14 +114,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   if (boot.phase === 'loading')
     return (
       <div className="boot" role="status" aria-live="polite">
-        <img src="/logo.png" width="48" height="48" alt="" />
+        <img src="/logo.png" width="36" height="36" alt="" />
         <p>Chargement de votre espace…</p>
       </div>
     )
   if (boot.phase === 'error')
     return (
       <div className="boot" role="alert">
-        <img src="/logo.png" width="48" height="48" alt="" />
+        <img src="/logo.png" width="36" height="36" alt="" />
         <p className="boot__title">{boot.maintenance ? 'Maintenance en cours' : boot.offline ? 'Vous êtes hors connexion' : 'Votre espace n’a pas pu se charger'}</p>
         <p>{boot.offline ? 'Vos comptes s’afficheront dès le retour du réseau. Rien n’est perdu : vos données sont gardées en sécurité sur le serveur.' : boot.message}</p>
         <button type="button" className="btn btn--primary" onClick={() => location.reload()}>
