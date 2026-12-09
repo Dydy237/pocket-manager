@@ -40,3 +40,10 @@ export async function install() {
   listeners.forEach((f) => f())
   return outcome === 'accepted'
 }
+
+// App verrouillée : pas de zoom au pincement ni au double-tap (iOS ignore user-scalable=no)
+if (typeof document !== 'undefined') {
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
+    document.addEventListener(ev, (e) => e.preventDefault())
+  }
+}
