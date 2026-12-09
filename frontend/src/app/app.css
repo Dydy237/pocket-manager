@@ -601,3 +601,7 @@ select.input { cursor: pointer; }
 .hero-balance__art { position: absolute; top: calc(var(--space-sm) * -1); right: var(--space-md); width: 7.5rem; height: auto; pointer-events: none; }
 @media (max-width: 40rem) { .hero-balance__art { display: none; } }
 .welcome__art { width: min(100%, 17rem); height: auto; pointer-events: none; }
+.debt-alert { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-sm) var(--space-lg); margin-bottom: var(--space-lg); border-radius: var(--radius-card); background: color-mix(in oklab, var(--color-error) 8%, var(--color-paper)); border: 1px solid color-mix(in oklab, var(--color-error) 25%, var(--color-rule)); }
+.debt-alert__art { width: 7.5rem; height: auto; flex: none; pointer-events: none; }
+.debt-alert p { margin: 0; color: var(--color-ink-2); }
+.debt-alert strong { color: var(--color-error); font-family: var(--font-display); font-size: var(--text-lg); }

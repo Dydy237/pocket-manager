@@ -117,6 +117,63 @@ scenes.budget = scene(360, 300, 180, 92, (k) => {
   s += k.sparkle(300, 60, 11) + k.sparkle(60, 40, 7, '#ffe28f')
   return s
 })
+// ---- Scènes animées : dette (rouge) et sans dette (vert) ----
+col.R = { t: '#ff9d92', l: '#e24a3d', r: '#a52b23' }
+col.Rd = { t: '#f2705f', l: '#c4372c', r: '#8a211b' }
+col.K = { t: '#d8c5c2', l: '#b59b97', r: '#977d79' }
+const ANIM = `<style>
+.bob{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}
+.press{animation:press 2.6s ease-in-out infinite}@keyframes press{50%{transform:translateY(5px)}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.3s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.18)}}
+.rain{animation:rain 1.1s linear infinite}@keyframes rain{0%{transform:translateY(-4px);opacity:0}25%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+.leave{animation:leave 3s ease-in infinite}@keyframes leave{0%{transform:translate(0,0);opacity:1}100%{transform:translate(26px,-34px);opacity:0}}
+.conf{animation:conf 3.4s linear infinite}@keyframes conf{0%{transform:translateY(-20px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(190px) rotate(300deg);opacity:0}}
+.tw{animation:tw 2s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}
+.shake{transform-box:fill-box;transform-origin:center bottom;animation:shake 2.8s ease-in-out infinite}@keyframes shake{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>`
+const withAnim = (svg) => svg.replace('<defs>', '<defs>' + ANIM)
+const platformTint = (k, size, hgt, tile) => k.shadow(size / 2, size / 2 + 20, 0, size * 0.62, size * 0.3, 0.16) + k.box(0, 0, 0, size, size, hgt, col.W) +
+  `<g ${k.top(0, 0, hgt)}><rect x="10" y="10" width="${size - 20}" height="${size - 20}" rx="12" fill="${tile}"/></g>`
+
+scenes.debt = withAnim(scene(360, 340, 180, 120, (k) => {
+  let s = platformTint(k, 170, 12, '#fde6e2')
+  s += k.shadow(60, 70, 12, 50, 18, 0.22)
+  s += k.box(30, 34, 12, 80, 80, 26, col.Rd)
+  s += k.box(36, 40, 38, 68, 68, 24, col.R)
+  s += `<g class="press">` + k.box(42, 46, 62, 56, 56, 22, col.Rd) +
+    `<g ${k.top(42, 46, 84)}><rect x="16" y="26" width="24" height="5" rx="2.5" fill="#fff"/></g></g>`
+  // pièces qui s'en vont
+  for (let i = 0; i < 3; i++) s += `<g class="leave" style="animation-delay:${i * 1}s">` + k.cyl(132 + i * 6, 128 - i * 4, 14, 13, 5, col.Y) + '</g>'
+  s += k.cyl(40, 140, 12, 12, 5, col.Y)
+  // nuage + pluie
+  const [cx, cy] = k.P(60, 60, 168)
+  s += `<g class="bob"><g fill="${col.K.l}"><ellipse cx="${cx - 26}" cy="${cy + 6}" rx="26" ry="16"/><ellipse cx="${cx + 22}" cy="${cy + 8}" rx="30" ry="17"/><ellipse cx="${cx}" cy="${cy - 8}" rx="28" ry="20"/></g><g fill="${col.K.t}"><ellipse cx="${cx - 4}" cy="${cy - 14}" rx="18" ry="9"/></g></g>`
+  for (let i = 0; i < 5; i++) s += `<line class="rain" style="animation-delay:${i * 0.22}s" x1="${cx - 30 + i * 15}" y1="${cy + 26}" x2="${cx - 33 + i * 15}" y2="${cy + 38}" stroke="#7aa7d6" stroke-width="3" stroke-linecap="round"/>`
+  // alerte
+  const [ax, ay] = k.P(150, 30, 120)
+  s += `<g class="pulse"><path d="M${ax},${ay - 22} L${ax + 22},${ay + 16} L${ax - 22},${ay + 16} Z" fill="#e24a3d" stroke="#e24a3d" stroke-width="6" stroke-linejoin="round"/><rect x="${ax - 2.5}" y="${ay - 8}" width="5" height="14" rx="2.5" fill="#fff"/><circle cx="${ax}" cy="${ay + 10}" r="2.8" fill="#fff"/></g>`
+  return s
+}))
+
+scenes.debtfree = withAnim(scene(360, 340, 180, 120, (k) => {
+  let s = platformTint(k, 170, 12, '#e3f7ec')
+  s += k.shadow(70, 90, 12, 56, 20, 0.2)
+  for (let i = 0; i < 5; i++) s += k.cyl(55, 55, 12 + i * 7, 22, 7, col.Y)
+  s += k.shadow(120, 60, 12, 30, 10, 0.2)
+  s += `<g class="bob">` + k.box(96, 30, 22, 50, 50, 50, col.G) +
+    `<g ${k.front(96, 80, 22)}><circle cx="25" cy="25" r="17" fill="#fff"/><polyline points="16,24 23,17 35,33" stroke="#0e7a52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></g>`
+  // ballons
+  const [bx, by] = k.P(30, 120, 100)
+  const ball = (x, y, c, d) => `<g class="bob" style="animation-delay:${d}s"><line x1="${x}" y1="${y + 26}" x2="${x + 4}" y2="${y + 70}" stroke="#86cfa9" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="18" ry="23" fill="${c}"/><ellipse cx="${x - 6}" cy="${y - 8}" rx="5" ry="8" fill="#fff" opacity=".4"/></g>`
+  s += ball(bx - 10, by - 40, '#f2b93c', 0) + ball(bx + 28, by - 20, '#35c48a', 0.8) + ball(bx - 44, by - 10, '#7fe0b2', 1.6)
+  // confettis
+  const cc = ['#f2b93c', '#35c48a', '#ff9d92', '#7fe0b2']
+  for (let i = 0; i < 8; i++) s += `<rect class="conf" style="animation-delay:${i * 0.42}s" x="${60 + i * 32}" y="${10 + (i % 3) * 12}" width="7" height="11" rx="2" fill="${cc[i % 4]}"/>`
+  s += `<g class="tw">` + k.sparkle(300, 70, 12) + `</g><g class="tw" style="animation-delay:.7s">` + k.sparkle(60, 60, 8, '#ffe28f') + '</g>'
+  return s
+}))
+
 const out = path.join(here, 'svg'); fs.mkdirSync(out, { recursive: true })
 for (const [n, v] of Object.entries(scenes)) fs.writeFileSync(path.join(out, n + '.svg'), v)
 const card = (n, t) => `<figure><div class="p">${scenes[n]}</div><figcaption>${t}</figcaption></figure>`
@@ -125,5 +182,5 @@ body{margin:0;padding:32px;background:#fbfdfb;font-family:system-ui,sans-serif;c
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 figure{margin:0;background:linear-gradient(160deg,#eefaf3,#fff);border:1px solid #d9e8df;border-radius:20px;padding:16px}
 .p svg{width:100%;height:auto;display:block}figcaption{font-size:13px;color:#4a5d54;margin-top:8px}
-</style><h1>Pocket Manager : planche d'essai 2.5D</h1><div class="g">${card('hero', 'Accueil, hero')}${card('empty', 'Dashboard, aucune transaction')}${card('savings', 'Dashboard, épargne')}${card('budget', 'Dashboard, budgets')}</div>`)
+</style><h1>Pocket Manager : planche d'essai 2.5D</h1><div class="g">${card('hero', 'Accueil, hero')}${card('empty', 'Dashboard, aucune transaction')}${card('savings', 'Dashboard, épargne')}${card('budget', 'Dashboard, budgets')}${card('debt', 'Dettes, animée (rouge)')}${card('debtfree', 'Dettes, sans dette (animée)')}</div>`)
 console.log('ok')

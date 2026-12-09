@@ -34,8 +34,15 @@ export function Debts({ route }: { route: Route }) {
       <FormError msg={err} />
 
       {open.length === 0 ? (
-        <Empty art="empty" title={tab === 'debt' ? 'Aucune dette en cours' : 'Aucune créance en cours'} text={tab === 'debt' ? 'Notez un emprunt pour suivre ce qu’il reste à rembourser et ne jamais rater une échéance.' : 'Notez l’argent prêté pour savoir qui doit quoi, et depuis quand.'} />
+        <Empty art={tab === 'debt' ? 'debtfree' : 'empty'} title={tab === 'debt' ? 'Aucune dette en cours' : 'Aucune créance en cours'} text={tab === 'debt' ? 'Notez un emprunt pour suivre ce qu’il reste à rembourser et ne jamais rater une échéance.' : 'Notez l’argent prêté pour savoir qui doit quoi, et depuis quand.'} />
       ) : (
+        <>
+        {tab === 'debt' && (
+          <div className="debt-alert" role="status">
+            <img className="debt-alert__art" src="/illus/debt.svg" alt="" width="360" height="340" decoding="async" />
+            <p><strong>{open.length} dette{open.length > 1 ? 's' : ''} en cours</strong><br />Chaque remboursement vous rapproche du jour où il ne restera rien.</p>
+          </div>
+        )}
         <ul className="debts">
           {open.map((d) => {
             const paid = debtPaid(user, d.id)
@@ -63,6 +70,7 @@ export function Debts({ route }: { route: Route }) {
             )
           })}
         </ul>
+        </>
       )}
 
       {done.length > 0 && (
