@@ -33,7 +33,7 @@ export function Budgets({ route }: { route: Route }) {
       />
 
       {!usage ? (
-        <Empty title={`Pas de budget pour ${monthLabel(month).toLowerCase()}`} text="Fixez un montant global, puis un plafond par catégorie. Les dépenses du mois s’y comparent toutes seules." action={<button type="button" className="btn btn--primary" onClick={() => setEditing(true)}>Définir le budget</button>} />
+        <Empty art="budget" title={`Pas de budget pour ${monthLabel(month).toLowerCase()}`} text="Fixez un montant global, puis un plafond par catégorie. Les dépenses du mois s’y comparent toutes seules." action={<button type="button" className="btn btn--primary" onClick={() => setEditing(true)}>Définir le budget</button>} />
       ) : (
         <>
           <section className="hero-balance">

@@ -55,6 +55,7 @@ export function Dashboard({ route }: { route: Route }) {
       )}
 
       <section className="hero-balance" aria-label="Solde">
+        <img className="hero-balance__art" src="/illus/savings.svg" alt="" width="360" height="340" decoding="async" />
         <div className="hero-balance__main">
           <p className="label">Solde total</p>
           <p className="big num">{fmt(totalBalance(user))}<span className="unit"> FCFA</span></p>
@@ -165,6 +166,7 @@ function FirstWallet() {
   const first = user.profile.name.split(/\s+/)[0]
   return (
     <div className="welcome">
+      <img className="welcome__art" src="/illus/hero.svg" alt="" width="400" height="380" decoding="async" />
       <PageHead title={`Bienvenue, ${first}`} lead="Commencez par le portefeuille où se trouve votre argent aujourd’hui." />
       <form
         className="panel form welcome__form"

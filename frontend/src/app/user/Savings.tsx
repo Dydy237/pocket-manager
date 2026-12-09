@@ -26,7 +26,7 @@ export function Savings() {
       <p className="muted note">Mettre de l’argent de côté pour un objectif le réserve, sans le compter une deuxième fois : le solde total ne change pas.</p>
 
       {goals.length === 0 ? (
-        <Empty title="Aucun objectif pour l’instant" text="Un ordinateur, un fonds d’urgence, la rentrée scolaire : donnez un montant cible et suivez la progression." action={<button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>Nouvel objectif</button>} />
+        <Empty art="savings" title="Aucun objectif pour l’instant" text="Un ordinateur, un fonds d’urgence, la rentrée scolaire : donnez un montant cible et suivez la progression." action={<button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>Nouvel objectif</button>} />
       ) : (
         <ul className="goals">
           {goals.map((g) => {

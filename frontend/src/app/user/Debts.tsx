@@ -34,7 +34,7 @@ export function Debts({ route }: { route: Route }) {
       <FormError msg={err} />
 
       {open.length === 0 ? (
-        <Empty title={tab === 'debt' ? 'Aucune dette en cours' : 'Aucune créance en cours'} text={tab === 'debt' ? 'Notez un emprunt pour suivre ce qu’il reste à rembourser et ne jamais rater une échéance.' : 'Notez l’argent prêté pour savoir qui doit quoi, et depuis quand.'} />
+        <Empty art="empty" title={tab === 'debt' ? 'Aucune dette en cours' : 'Aucune créance en cours'} text={tab === 'debt' ? 'Notez un emprunt pour suivre ce qu’il reste à rembourser et ne jamais rater une échéance.' : 'Notez l’argent prêté pour savoir qui doit quoi, et depuis quand.'} />
       ) : (
         <ul className="debts">
           {open.map((d) => {

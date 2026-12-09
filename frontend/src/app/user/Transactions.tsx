@@ -105,6 +105,7 @@ export function Transactions({ route }: { route: Route }) {
 
       {rows.length === 0 ? (
         <Empty
+          art="empty"
           title={filtered ? 'Aucune opération ne correspond' : 'Aucune opération pour l’instant'}
           text={filtered ? 'Élargissez la période ou retirez un filtre.' : 'Notez votre première dépense : le solde se met à jour tout seul.'}
           action={filtered ? <button type="button" className="btn btn--quiet" onClick={() => setQuery(PATH, {})}>Effacer les filtres</button> : <a className="btn btn--primary" href="#/transactions?ajouter=1">Nouvelle opération</a>}

@@ -312,3 +312,12 @@ html:not(.js) .panel + .panel { margin-top: var(--space-lg); }
 @media (max-width: 22.5rem) {
   .bar .wordmark span { display: none; } /* très petit écran : le logo seul */
 }
+
+/* Illustrations 2.5D : décor, jamais porteur d'information (alt vide) */
+.hero__art { width: min(100%, 17rem); height: auto; margin-top: var(--space-xs); pointer-events: none; }
+.close__in h2, .close__act { grid-column: 1 / span 7; }
+.close__art { grid-column: 8 / span 5; grid-row: 1 / span 2; width: min(100%, 22rem); height: auto; justify-self: end; pointer-events: none; }
+@media (max-width: 60rem) {
+  .hero__art { display: none; }
+  .close__art { grid-column: 1 / -1; grid-row: auto; justify-self: center; width: min(70%, 16rem); order: -1; margin-bottom: var(--space-md); }
+}

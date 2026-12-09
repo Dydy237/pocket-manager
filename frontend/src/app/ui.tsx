@@ -34,9 +34,10 @@ export function Meter({ value, label, muted }: { value: number; label: string; m
   )
 }
 
-export function Empty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
+export function Empty({ title, text, action, art }: { title: string; text: string; action?: ReactNode; art?: 'empty' | 'savings' | 'budget' | 'hero' }) {
   return (
     <div className="empty">
+      {art && <img className="empty__art" src={`/illus/${art}.svg`} alt="" width="320" height="270" loading="lazy" decoding="async" />}
       <p className="empty__title">{title}</p>
       <p>{text}</p>
       {action}

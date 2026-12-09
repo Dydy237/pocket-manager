@@ -594,3 +594,10 @@ select.input { cursor: pointer; }
 .funnel__bar span { display: block; height: 100%; background: var(--color-accent); transform-origin: left; }
 .funnel__rate { font-size: var(--text-xs); text-align: right; }
 @media (max-width: 40rem) { .funnel li { grid-template-columns: 1fr auto; } .funnel__bar { grid-column: 1 / -1; grid-row: 2; } .funnel__rate { display: none; } }
+
+/* Illustrations 2.5D (décor) */
+.empty__art { width: min(100%, 15rem); height: auto; margin-bottom: var(--space-xs); pointer-events: none; }
+.hero-balance { position: relative; }
+.hero-balance__art { position: absolute; top: calc(var(--space-sm) * -1); right: var(--space-md); width: 7.5rem; height: auto; pointer-events: none; }
+@media (max-width: 40rem) { .hero-balance__art { display: none; } }
+.welcome__art { width: min(100%, 17rem); height: auto; pointer-events: none; }
